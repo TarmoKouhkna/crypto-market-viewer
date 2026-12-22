@@ -150,7 +150,6 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .terms dd { margin: 0; }
 .topic { margin: 0; }
 .topic h3 { display: inline; }
-#method > h3 { margin: 1.5rem 0 .25rem; }
 #method ul { margin: .25rem 0 1rem; padding-left: 1.25rem; }
 #method li { max-width: 66ch; }
 .filters[hidden] { display: none; }

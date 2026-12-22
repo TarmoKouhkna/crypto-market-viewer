@@ -411,9 +411,6 @@ $('filters').addEventListener('submit', (e) => e.preventDefault());
 // Brauser võib lehe uuesti avamisel vana valiku taastada.
 $('f-sort').value = `${view.key}:${view.direction}`;
 
-// Ilma skriptita on metoodika lahti; kitsal ekraanil alustab see kinni.
-if (narrow.matches) for (const d of document.querySelectorAll('.topic')) d.open = false;
-
 let current = null;
 const reveal = () => document.querySelector('main').classList.remove('loading');
 

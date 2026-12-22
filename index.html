@@ -116,7 +116,7 @@
 
   <section id="method" aria-labelledby="h-method">
     <h2 id="h-method">Metoodika ja allikad</h2>
-    <details class="terms topic" open>
+    <details class="terms topic">
     <summary><h3>Kuidas ootused arvutatakse</h3></summary>
     <ul>
       <li>Aluseks on Polymarketi sulgemisturud: kas hind on kindlaks määratud hetkel üle taseme. Turg laheneb Binance'i BTC/USDT hinna järgi kell 12.00 New Yorgi aja järgi.</li>
@@ -126,7 +126,7 @@
       <li>Kui täpset tähtaega turul ei ole, kasutatakse lähimat ja see on rea juures kirjas.</li>
     </ul>
     </details>
-    <details class="terms topic" open>
+    <details class="terms topic">
     <summary><h3>Kuidas panuste tulu arvutatakse</h3></summary>
     <ul>
       <li>Oodatav tulu on tõenäosus jagatud ostuhinnaga, miinus üks ja miinus tasud. Ostuhind on hind, millega tehing kohe täitub, mitte keskmine. See kehtib väikese summa kohta, suurem panus võib hinda muuta.</li>
@@ -136,7 +136,7 @@
       <li>Uuesti avatud puudutusturg loeb hinda alates enda avamisest. See on rea juures kirjas.</li>
     </ul>
     </details>
-    <details class="terms topic" open>
+    <details class="terms topic">
     <summary><h3>Kuidas täpsust mõõdetakse</h3></summary>
     <ul>
       <li>Iga päev kella 8 ja 12 vahel salvestatakse sulgemis- ja puudutusturgude tõenäosused, nii turu kui ka mudeli omad. Salvestatud ridu hiljem ei muudeta. Tulemused lisatakse eraldi kirjetena, kui turg on lahenenud.</li>
@@ -146,7 +146,8 @@
       <li>Sama tähtaja tasemed sõltuvad samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku tähtajad ei ole üksteisest täiesti sõltumatud.</li>
     </ul>
     </details>
-    <h3>Allikad</h3>
+    <details class="terms topic">
+    <summary><h3>Allikad</h3></summary>
     <ul>
       <li>Ennustusturud: Polymarketi avalik API.</li>
       <li>BTC hind: Binance BTC/USDT, tõrke korral Kraken BTC/USD.</li>
@@ -155,6 +156,7 @@
       <li>MVRV, MVRV Z-Score ja realiseeritud väärtus: <a href="https://bgeometrics.com/">BGeometrics</a>. MVRV ja Z-Score on tasuta andmetes seitse päeva hilinenud.</li>
     </ul>
     <p>Andmeid kogutakse umbes iga 30 minuti järel. Kogumine võib hilineda või vahele jääda, seepärast on iga näidu juures selle tegelik aeg.</p>
+    </details>
   </section>
   </div>
 </main>

@@ -161,7 +161,7 @@ Skaala: 10px rada ja märk näidu kohal, kriipsud on tsoonide piirid. Mõõdik: 
 Sorditav tabel ilma raamita, ridu eraldab joon. Kitsal ekraanil kaardid: kohe on näha tulemus, tähtaeg, tõenäosus, kaotus, oodatav tulu (turg) ja järjestuse veerg; ülejäänu avab „Rohkem“.
 
 ### Avatavad osad
-Mõisted, metoodika ja kaugemad puudutustasemed. Pealkiri on lingivärviga. Kitsal ekraanil alguses kinni.
+Mõisted, metoodika, allikad ja kaugemad puudutustasemed. Pealkiri on lingivärviga. Alguses kinni; ainult kaugemad puudutustasemed on laial ekraanil lahti.
 
 ### Buttons ja Inputs
 Kõrgus vähemalt 2.75rem, nähtav äär. Põhinuppu ei ole, sest leht ei kutsu tegutsema. Fookus on 3px raam.
