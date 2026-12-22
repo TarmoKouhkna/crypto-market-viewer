@@ -265,6 +265,9 @@ function renderTable() {
   const rows = sortRows(filtered, view.key, view.direction).slice(0, view.limit);
   $('bets-count').textContent = filtered.length ? `Näitan ${rows.length} rida ${filtered.length}-st.` : 'Nende filtritega ridu ei ole.';
   $('bets-more').hidden = rows.length >= filtered.length;
+  // Kui turge üldse ei ole, ei ole põhjus filtrites.
+  $('filters').hidden = view.rows.length === 0;
+  if (view.rows.length === 0) $('bets-count').textContent = view.missing ? 'Ennustusturgude andmed puuduvad.' : 'Praegu ei ole ühtegi avatud turgu.';
   fill('bets-caution', view.key === 'returnModel' && rows.length > 0 && el('div', { className: 'notes' },
     el('p', {}, el('strong', {}, 'See järjestus on katselise mudeli järgi ega näita, mis tasub.'),
       ' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.'),
@@ -293,6 +296,7 @@ function renderTable() {
 function renderBets(data, states, rows) {
   view.rows = rows;
   view.log = data.log;
+  view.missing = states.markets.state === 'missing';
   const chosen = $('f-deadline').value;
   const deadlines = [...new Set(rows.map((r) => r.resolvesAt))].sort();
   $('f-deadline').replaceChildren(el('option', { value: '' }, 'Kõik'), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));

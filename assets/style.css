@@ -125,6 +125,7 @@ h4 { font-size: .9375rem; margin: .75rem 0 .25rem; }
 .terms dl { margin: 0 0 1rem; max-width: 68ch; }
 .terms dt { color: var(--ink); font-size: 1rem; font-weight: 600; margin-top: .75rem; }
 .terms dd { font-weight: 400; }
+.filters[hidden] { display: none; }
 .filters { display: grid; gap: .75rem 1rem; margin: 1rem 0 .75rem; }
 .filters label { font-size: .875rem; color: var(--muted); }
 .filters .check { color: var(--ink); font-size: 1rem; display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
