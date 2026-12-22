@@ -3,3 +3,4 @@ node_modules/
 tests/fixtures/kalshi-*
 data-out/
 _site/
+/data/

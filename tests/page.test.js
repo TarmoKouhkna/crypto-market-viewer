@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as f from '../lib/format.js';
+import { sourceState } from '../lib/freshness.js';
+import { summarySentence } from '../lib/summary.js';
+import { zone, parseHistory, chartSvg } from '../lib/zscore.js';
+
+const plain = (s) => s.replace(/[\u00a0\u202f]/g, ' ');
+const NOW = new Date('2026-12-22T07:10:00Z');
+
+test('eesti vorming', () => {
+  assert.equal(plain(f.usd(44750.4)), '44 750 $');
+  assert.equal(plain(f.percent(0.572)), '57,2%');
+  assert.equal(plain(f.change(-0.0209)), '−2,1%');
+  assert.equal(plain(f.change(0.0209)), '+2,1%');
+  assert.equal(plain(f.usdBillions(902378527748)), '902 mld $');
+  assert.equal(f.decimal(-0.2065), '−0,21');
+  assert.equal(f.dateTime('2026-12-22T07:03:00Z'), '22.12.2026 kell 09.03');
+  assert.equal(f.dateTime('2026-07-01T07:03:00Z'), '01.07.2026 kell 10.03');
+  assert.equal(f.plainDate('2026-12-15T00:00:00.000Z'), '15.12.2026');
+  for (const fn of [f.usd, f.percent, f.change, f.decimal, f.usdBillions]) assert.equal(fn(null), 'puudub');
+});
+
+test('andmete vanus', () => {
+  const at = (h) => new Date(NOW - h * 3600000).toISOString();
+  const s = (name, h, ok = true) => sourceState(name, { ok, fetchedAt: at(h), data: { observedAt: at(h) } }, NOW).state;
+  assert.equal(s('price', 1.9), 'ok');
+  assert.equal(s('price', 2.1), 'stale');
+  assert.equal(s('price', 1, false), 'failed');
+  assert.equal(s('price', 3, false), 'stale');
+  assert.equal(s('fearGreed', 47), 'ok');
+  assert.equal(s('fearGreed', 49), 'stale');
+  assert.equal(s('zScore', 24 * 8), 'ok');
+  assert.equal(s('zScore', 24 * 10 + 1), 'stale');
+  assert.equal(sourceState('price', { ok: false, fetchedAt: null, data: null }, NOW).state, 'missing');
+  assert.equal(sourceState('fearGreed', { ok: true, fetchedAt: at(0), data: {} }, NOW).state, 'stale'); // aeg teadmata
+});
+
+test('kokkuvõtte reeglid', () => {
+  const e = (median, up) => ({ median, up, resolvesAt: '2026-12-27T17:00:00Z' });
+  const say = (change24h, expectation) => plain(summarySentence({ price: { value: 45000, change24h }, expectation, now: NOW }));
+  assert.equal(say(-0.021, e(45100, 0.51)),
+    'Hind on ööpäevaga langenud 2,1%. Ennustusturud ootavad ajaks 27.12.2026 kell 19.00 ligikaudu praegust taset ning peavad tõusu ja langust peaaegu võrdselt tõenäoliseks.');
+  assert.match(say(0.03, e(46350, 0.6)), /tõusnud 3,0%.*3,0% kõrgemat taset ning peavad tõusu langusest tõenäolisemaks/);
+  assert.match(say(0.001, e(43650, 0.4)), /peaaegu paigal.*3,0% madalamat taset ning peavad langust tõusust/);
+  assert.equal(say(null, e(null, null)), 'Kokkuvõtte koostamiseks ei ole praegu piisavalt värskeid andmeid.');
+  assert.doesNotMatch(say(0.03, { ...e(46000, 0.6), resolvesAt: '2026-12-22T07:00:00Z' }), /ootavad/);
+  assert.match(plain(summarySentence({ price: null, expectation: e(46000, 0.6), now: NOW })), /ei ole praegu piisavalt/);
+});
+
+test('Z-Score: tsoonid ja graafik ilma algandmeteta', () => {
+  assert.match(zone(-0.2), /^madal/);
+  assert.match(zone(0), /^vahepealne/);
+  assert.match(zone(7.1), /^kõrge/);
+  const rows = Array.from({ length: 1455 }, (_, i) => ({ d: new Date(Date.UTC(2022, 11, 22 + i)).toISOString().slice(0, 10), mvrvZscore: 1.2345 + Math.sin(i / 90) }));
+  const svg = chartSvg(parseHistory(rows), 340);
+  const points = svg.match(/points="([^"]+)"/)[1].split(' ');
+  assert.ok(points.length <= 297 && points.every((p) => /^\d+,\d+$/.test(p)));
+  assert.ok(!svg.includes('NaN') && !svg.includes(String(rows[0].mvrvZscore)));
+  assert.throws(() => parseHistory([]));
+  assert.throws(() => parseHistory([{ d: '2026-01-01', mvrvZscore: 1 }, { d: '2026-01-02' }]));
+});
+
+test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const [html, app, css] = ['index.html', 'assets/app.js', 'assets/style.css'].map(read);
+  const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js');
+  assert.doesNotMatch(text, /soovitus|parim panus|(?<!\p{L})kindel(?!\p{L})|(?<!\p{L})osta(?!\p{L})/iu);
+  assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.match(html, /default-src 'none'/);
+  assert.doesNotMatch(html + app, /(?:href|src)="?\//);
+  assert.doesNotMatch(html + app, /polymarket\.com|kalshi/i);
+  assert.doesNotMatch(css, /url\(/);
+});

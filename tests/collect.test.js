@@ -31,7 +31,7 @@ function network({ now = NOW, down = [], resolved = [] } = {}) {
     if (url.includes('kraken')) return fixture('kraken-daily-60');
     if (url.includes('fng')) return fixture('alternative-fng');
     if (url.includes('coingecko')) return fixture('coingecko-price');
-    if (url.includes('mvrv-zscore')) return fixture('bgeometrics-mvrv-zscore-last');
+    if (url.includes('mvrv-zscore')) return fixture('bgeometrics-mvrv-zscore-history-5rows');
     if (url.includes('/mvrv/')) return fixture('bgeometrics-mvrv-last');
     if (url.includes('realized-cap')) return fixture('bgeometrics-realized-cap-last');
     if (url.includes('/events')) return EVENTS;

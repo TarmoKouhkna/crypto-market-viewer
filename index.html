@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Bitcoini turuülevaade</title>
+<meta name="description" content="Bitcoini hind, ennustusturgude hinnaootused ja turu seis.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <h1>Bitcoini turuülevaade</h1>
+  <p id="updated" class="muted">Andmete aeg: laadin…</p>
+</header>
+<main class="wrap">
+  <div id="alert" class="alert" role="status" hidden></div>
+  <noscript><p class="alert">Andmete näitamiseks on vaja JavaScripti.</p></noscript>
+
+  <section id="summary" aria-labelledby="h-summary">
+    <h2 id="h-summary" class="visually-hidden">Kokkuvõte</h2>
+    <div id="summary-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <aside class="notice" aria-label="Oluline teave">
+    <p><strong>See ei ole investeerimisnõuanne.</strong> Leht ainult näitab andmeid.</p>
+    <p>Ennustusturud võivad Eestis olla loata hasartmäng. Polymarketi domeen on Maksu- ja Tolliameti blokeeritud lehtede nimekirjas (kontrollitud 22.12.2026). Vaata <a href="https://emta.ee/ariklient/registreerimine-ettevotlus/hasartmangukorraldajale/blokeeritud-hasartmangu">EMTA nimekirja</a>.</p>
+  </aside>
+
+  <section id="expectations" aria-labelledby="h-expectations">
+    <h2 id="h-expectations">Turu ootused</h2>
+    <p class="muted">Ennustusturgude hindadest tuletatud Bitcoini hind kolmel tähtajal. Joon näitab 80% vahemikku, täpp mediaani.</p>
+    <div id="expectations-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="state" aria-labelledby="h-state">
+    <h2 id="h-state">Turu seis</h2>
+    <div id="state-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="method" aria-labelledby="h-method">
+    <h2 id="h-method">Metoodika ja allikad</h2>
+    <h3>Kuidas ootused arvutatakse</h3>
+    <ul>
+      <li>Aluseks on Polymarketi sulgemisturud: kas hind on kindlaks määratud hetkel üle taseme. Turg laheneb Binance'i BTC/USDT hinna järgi kell 12.00 New Yorgi aja järgi.</li>
+      <li>Tõenäosus on parima ostu- ja müügihinna keskmine. Kui üks pool puudub või vahe on üle 5 protsendipunkti, jääb tase arvutusest välja.</li>
+      <li>Vastuolulised naabertasemed ühtlustatakse isotoonilise regressiooniga. Vahepealsed väärtused leitakse lineaarselt. Tasemete vahemikust välja jäävat arvu ei oletata: siis on kirjas „puudub“.</li>
+      <li>80% vahemik on 10. ja 90. protsentiili vahe. Tõus ja langus on võrreldud andmete kogumise hetke hinnaga.</li>
+      <li>Kui täpset tähtaega turul ei ole, kasutatakse lähimat ja see on rea juures kirjas.</li>
+    </ul>
+    <h3>Allikad</h3>
+    <ul>
+      <li>Ennustusturud: Polymarketi avalik API.</li>
+      <li>BTC hind: Binance BTC/USDT, tõrke korral Kraken BTC/USD.</li>
+      <li>Hirmuindeks: <a href="https://alternative.me/crypto/fear-and-greed-index/">alternative.me</a>. See ei pruugi kattuda teiste samanimeliste indeksitega.</li>
+      <li>Turuväärtus: <a href="https://www.coingecko.com/">CoinGecko</a>.</li>
+      <li>MVRV, MVRV Z-Score ja realiseeritud väärtus: <a href="https://bgeometrics.com/">BGeometrics</a>. MVRV ja Z-Score on tasuta andmetes seitse päeva hilinenud.</li>
+    </ul>
+    <p>Andmeid kogutakse umbes iga 30 minuti järel. Kogumine võib hilineda või vahele jääda, seepärast on iga näidu juures selle tegelik aeg.</p>
+  </section>
+</main>
+</body>
+</html>

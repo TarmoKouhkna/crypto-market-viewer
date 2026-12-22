@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. **Pooleli:** andmete kogumine on olemas, leht veel mitte.
+Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. **Pooleli:** olemas on kokkuvõte, ootused ja turu seis; puudutustasemed, panuste võrdlus ja täpsuse logi vaade veel mitte.
 
 ## Kohalik käivitamine
 Vaja on Node.js 22 või uuemat; sõltuvusi ei ole.
@@ -10,8 +10,14 @@ node --test
 ```
 
 ```bash
-node scripts/collect.mjs data-out
+node scripts/collect.mjs data
 ```
+
+```bash
+python3 -m http.server 8000
+```
+
+Leht avaneb aadressil http://localhost:8000/. Otse failist avades see ei tööta, sest kasutab ES-mooduleid.
 
 Ühe allika tõrget saab proovida lipuga `--fail=markets` (nimed: `price`, `binance`, `fearGreed`, `marketCap`, `zScore`, `mvrv`, `realizedCap`, `markets`).
 

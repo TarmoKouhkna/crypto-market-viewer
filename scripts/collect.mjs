@@ -1,5 +1,6 @@
 // Kogub andmed ja kirjutab kausta:
 //   <väljund>/latest.json                 lehe andmed, ka iga allika viimane hea väärtus
+//   <väljund>/charts/zscore-*.svg         Z-Score graafik valmis pildina
 //   <väljund>/history/YYYY-MM.jsonl       koondnäitajad, ainult lisamine
 //   <väljund>/log/forecasts-YYYY-MM.jsonl prognoosid, ainult lisamine
 //   <väljund>/log/outcomes-YYYY-MM.jsonl  tegelikud tulemused, ainult lisamine
@@ -8,6 +9,7 @@ import { appendFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as c from '../lib/collect.js';
+import { parseHistory, chartSvg } from '../lib/zscore.js';
 
 const GAMMA = 'https://gamma-api.polymarket.com';
 const BINANCE = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT';
@@ -48,7 +50,7 @@ async function appendLines(file, rows) {
 export async function collect({ out, now = new Date(), get = getJson, fail = [] }) {
   const nowIso = now.toISOString();
   const month = nowIso.slice(0, 7);
-  await Promise.all(['history', 'log'].map((d) => mkdir(join(out, d), { recursive: true })));
+  await Promise.all(['history', 'log', 'charts'].map((d) => mkdir(join(out, d), { recursive: true })));
   const previous = await readFile(join(out, 'latest.json'), 'utf8').then(JSON.parse)
     .catch((e) => { if (e.code === 'ENOENT') return null; throw e; });
 
@@ -83,11 +85,25 @@ export async function collect({ out, now = new Date(), get = getJson, fail = [] 
 
   // BGeometrics lubab 15 päringut päevas ja andmed on päevased: üks edukas päring päevas,
   // tõrke järel uus katse kõige varem kahe tunni pärast.
-  const daily = async (name, path, field) => {
+  const daily = async (name, load) => {
     const old = previous?.sources?.[name];
     const recent = old?.triedAt && now - Date.parse(old.triedAt) < 2 * 3600000;
     if (old && !fail.includes(name) && (recent || (old.ok && old.triedAt?.slice(0, 10) === nowIso.slice(0, 10)))) return old;
-    return { ...await source(name, async () => c.parseMetric(await get(`${BGEOMETRICS}/${path}/last`), field)), triedAt: nowIso };
+    return { ...await source(name, load), triedAt: nowIso };
+  };
+
+  const metric = (path, field) => async () => c.parseMetric(await get(`${BGEOMETRICS}/${path}/last`), field);
+  const loadZScore = async () => {
+    const history = parseHistory(await get(`${BGEOMETRICS}/mvrv-zscore`));
+    for (const width of [340, 720]) await writeFile(join(out, 'charts', `zscore-${width}.svg`), chartSvg(history, width));
+    const values = history.map((h) => h.z);
+    return {
+      value: history.at(-1).z,
+      observedAt: new Date(history.at(-1).time).toISOString(),
+      from: new Date(history[0].time).toISOString(),
+      min: Math.min(...values),
+      max: Math.max(...values),
+    };
   };
 
   const loadEvents = async () => {
@@ -105,9 +121,9 @@ export async function collect({ out, now = new Date(), get = getJson, fail = [] 
     source('price', loadPrice),
     source('fearGreed', async () => c.parseFearGreed(await get('https://api.alternative.me/fng/?limit=1'))),
     source('marketCap', async () => c.parseMarketCap(await get('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_market_cap=true&include_last_updated_at=true'))),
-    daily('zScore', 'mvrv-zscore', 'mvrvZscore'),
-    daily('mvrv', 'mvrv', 'mvrv'),
-    daily('realizedCap', 'realized-cap', 'realizedCap'),
+    daily('zScore', loadZScore),
+    daily('mvrv', metric('mvrv', 'mvrv')),
+    daily('realizedCap', metric('realized-cap', 'realizedCap')),
   ]);
   const freshPrice = price.ok ? price.data : null;
   const markets = await source('markets', async () => {
