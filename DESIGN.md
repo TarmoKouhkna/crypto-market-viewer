@@ -101,7 +101,7 @@ Lehe algus on taevas. Viimase 30 päeva hind on mäehari, praegune hind on päik
 ## Colors
 Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja `data-theme="dark"`. Väärtused on selle faili päises.
 
-- **Taevas:** ainult lehe ülaosa taust. Selle peal on kogu tekst tindi värvi, ka hinnamuutus: roheline ja punane ei oleks sinisel piisavalt loetavad.
+- **Taevas:** ainult lehe ülaosa taust. Selle peal on tekst tindi värvi. Ainult ööpäevane hinnamuutus on värvilisel sildil: tõus #39c5bb tumeda, langus #c4383f valge tekstiga, mõlemas režiimis samad. Tekstivärvina ei oleks need toonid taeval piisavalt loetavad.
 - **Andmesinine:** mõõdikud, skaala märk ja graafiku joon. **Mäehari** ja **lehvik** on maastiku pinnad.
 - **Päike ja kuu:** ainult praegune hind. Mujal seda värvi ei kasutata.
 - **Tint** ja **vaikne tint:** sinakas tekst, mitte hall.
