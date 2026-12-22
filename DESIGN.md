@@ -2,108 +2,84 @@
 name: Bitcoini turuülevaade
 description: Rahulik eestikeelne ülevaade Bitcoini hinnaootustest, nagu ilmateade
 colors:
-  taevasinine: "#257de0"
-  taevasinine-dark: "#338ced"
-  lingisinine: "#1757ac"
-  lingisinine-dark: "#84b9f3"
-  hele-rada: "#dbe8f9"
-  hele-rada-dark: "#22364d"
-  udu: "#f5f6f8"
-  udu-dark: "#121416"
-  pind: "#ffffff"
-  pind-dark: "#1b1d20"
-  tint: "#17191c"
-  tint-dark: "#eff1f3"
-  vaikne-tint: "#5c6169"
-  vaikne-tint-dark: "#a3a9b1"
-  joon: "#e3e5e8"
-  joon-dark: "#33373c"
-  juhtelemendi-aar: "#83888f"
-  juhtelemendi-aar-dark: "#7d838b"
-  hoiatuse-pind: "#fff4d9"
-  hoiatuse-pind-dark: "#352b14"
-  hoiatuse-aar: "#b87900"
+  taevas: "#bfe0fb"
+  taevas-dark: "#12264d"
+  leht: "#ffffff"
+  leht-dark: "#0a1730"
+  tint: "#0c2348"
+  tint-dark: "#eaf2ff"
+  vaikne-tint: "#4a5f80"
+  vaikne-tint-dark: "#a5b8d8"
+  andmesinine: "#1b56b8"
+  andmesinine-dark: "#5b9bf5"
+  mahari: "#1b56b8"
+  mahari-dark: "#2f66bd"
+  lehvik: "#7db6ef"
+  lehvik-dark: "#2a4b87"
+  paike-kuu: "#ffc42e"
+  paike-kuu-dark: "#fff0b8"
+  hele-rada: "#dbeafa"
+  hele-rada-dark: "#1f3665"
+  joon: "#cfdff0"
+  joon-dark: "#24375e"
+  juhtelemendi-aar: "#6b81a3"
+  juhtelemendi-aar-dark: "#7088b5"
+  lingisinine: "#1b56b8"
+  lingisinine-dark: "#9cc4ff"
+  fookus: "#0c2348"
+  fookus-dark: "#fff0b8"
+  hoiatuse-pind: "#fff1c9"
+  hoiatuse-pind-dark: "#3a2f12"
+  hoiatuse-aar: "#a86b00"
   hoiatuse-aar-dark: "#fbb315"
-  tousu-roheline: "#00705f"
-  tousu-roheline-dark: "#6fd9b5"
-  languse-punane: "#c4391f"
-  languse-punane-dark: "#e8705e"
+  tousu-roheline: "#00695c"
+  tousu-roheline-dark: "#6fdcbb"
+  languse-punane: "#b3341c"
+  languse-punane-dark: "#ff9a85"
 typography:
   display:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "clamp(2.5rem, 11vw, 4rem)"
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "min(clamp(2.5rem, 7.4vw, 6rem), 13vw)"
+    fontWeight: 750
+    lineHeight: 0.98
+    letterSpacing: "-0.035em"
+  figure:
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "min(2.75rem, 12vw)"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "clamp(2rem, 4vw, 2.5rem)"
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  figure:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 650
-    lineHeight: 1.25
-  headline:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.375rem"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "1.1875rem"
     fontWeight: 700
     lineHeight: 1.3
-  lead:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.1875rem"
+  body:
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
-  title:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 700
-    lineHeight: 1.55
-  body:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.55
   label:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "0.875rem"
+    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.55
-  caption:
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.5
 rounded:
-  bar: "4px"
-  control: "6px"
-  panel: "10px"
+  bar: "6px"
+  control: "10px"
+  pill: "22px"
 spacing:
-  xs: "0.25rem"
   sm: "0.5rem"
   md: "0.75rem"
-  lg: "1rem"
-  xl: "1.5rem"
-  section: "2.5rem"
-components:
-  panel:
-    backgroundColor: "{colors.pind}"
-    rounded: "{rounded.panel}"
-    padding: "{spacing.lg}"
-  button-secondary:
-    backgroundColor: "{colors.pind}"
-    textColor: "{colors.tint}"
-    rounded: "{rounded.control}"
-    padding: "4px 20px"
-  select:
-    backgroundColor: "{colors.pind}"
-    textColor: "{colors.tint}"
-    rounded: "{rounded.control}"
-    padding: "4px 10px"
-  alert:
-    backgroundColor: "{colors.hoiatuse-pind}"
-    textColor: "{colors.tint}"
-    padding: "12px 16px"
-  meter:
-    backgroundColor: "{colors.hele-rada}"
-    rounded: "{rounded.bar}"
-    height: "8px"
+  lg: "1.25rem"
+  xl: "2.5rem"
+  section: "5.5rem"
 ---
 
 # Design System: Bitcoini turuülevaade
@@ -111,131 +87,90 @@ components:
 ## Overview
 **Creative North Star: "Ilmateade"**
 
-Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid neile, kes tahavad süveneda.
+Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid.
 
-Välimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, sinine andmeid ning roheline ja punane suunda. Miski ei liigu, helenda ega kiirusta takka.
-
-Leht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.
+Lehe algus on taevas. Viimase 30 päeva hind on mäehari, praegune hind on päike (tumedas režiimis kuu) ja turu ootus hajub sellest edasi lehvikuna. Allpool on leht tasane ja vaikne: suured arvud, palju õhku, kastideta.
 
 **Key Characteristics:**
-- Suur hind ja vastus, kas mõni panus tasub, on esimene asi, mida nähakse.
-- Sinine andmetele, roheline ja punane ainult suunale, kõik muu neutraalne.
-- Varjudeta pinnad, mida eraldab peenike joon.
-- Arvud võrdse laiusega, tabelis paremale joondatud.
+- Vastus, kas mõni panus tasub, on lehe kõige suurem tekst; hind on kõrval või selle all.
+- Taevas ja maastik on ainus pilt ja see on päris graafik, mitte kaunistus.
+- Hele režiim on päev, tume öö. Mõlemad on võrdselt läbi mõeldud.
+- Osi eraldab õhk ja peenike joon, mitte raam ega vari.
 - Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas.
 
 ## Colors
-Neutraalne hallskaala sinise, vaoshoitud rohelise ja punase ning hoiatuskollasega; igal värvil on eraldi tumeda režiimi väärtus (`-dark`).
+Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja `data-theme="dark"`. Väärtused on selle faili päises.
 
-### Primary
-- **Taevasinine** (#257de0, tume #338ced): andmemärgid (vahemik, mediaan, mõõdik, graafiku joon) ja fookuse raam. Ei ole tekstivärv.
-- **Lingisinine** (#1757ac, tume #84b9f3): ainult lingid tekstis.
-- **Hele rada** (#dbe8f9, tume #22364d): mõõdiku täitmata osa.
-
-### Secondary
-- **Tõusu roheline** (#00705f, tume #6fd9b5) ja **languse punane** (#c4391f, tume #e8705e): hinnamuutus, tõusu ja languse tõenäosus ning oodatav tulu turu järgi. Ainult tekst või väike nool, mitte pind. Toonid on valitud nii, et need eristuvad ka punarohelise värvipimeduse korral. Nulliks ümarduv arv jääb neutraalseks.
-
-### Neutral
-- **Udu** (#f5f6f8, tume #121416): lehe taust.
-- **Pind** (#ffffff, tume #1b1d20): paneelid, tabel ja juhtelemendid.
-- **Tint** (#17191c, tume #eff1f3): põhitekst, arvud ja praeguse hinna katkendjoon.
-- **Vaikne tint** (#5c6169, tume #a3a9b1): sildid, selgitused ja ajad.
-- **Joon** (#e3e5e8, tume #33373c): paneeli äär ja ridade vahe. Ainult kaunistav eraldaja.
-- **Juhtelemendi äär** (#83888f, tume #7d838b): valikute ja nuppude äär, mis peab olema nähtav.
-- **Hoiatuse pind** (#fff4d9, tume #352b14) ja **hoiatuse äär** (#b87900, tume #fbb315): vananenud või puuduvate andmete teade.
+- **Taevas:** ainult lehe ülaosa taust. Selle peal on kogu tekst tindi värvi, ka hinnamuutus: roheline ja punane ei oleks sinisel piisavalt loetavad.
+- **Andmesinine:** mõõdikud, skaala märk ja graafiku joon. **Mäehari** ja **lehvik** on maastiku pinnad.
+- **Päike ja kuu:** ainult praegune hind. Mujal seda värvi ei kasutata.
+- **Tint** ja **vaikne tint:** sinakas tekst, mitte hall.
+- **Tõusu roheline** ja **languse punane:** ainult tekst või väike nool valgel või öösinisel taustal. Nulliks ümarduv arv jääb neutraalseks.
+- **Hoiatus:** kollane pind ja äär ainult andmete vea või vananemise korral.
 
 ### Named Rules
-**The Sinine On Andmed Rule.** Sinine täide tähendab alati mõõdetud väärtust. Kaunistuseks seda ei kasutata.
+**The Sinine On Andmed Rule.** Sinine täide tähendab alati mõõdetud väärtust.
 
 **The Märk Enne Värvi Rule.** Suund ja tulu on loetavad ka ilma värvita: märk (+ või −) või nool (▲ ▼) on alati olemas.
 
 **The Mudel Jääb Neutraalseks Rule.** Katselise mudeli tulu on alati tindi värvi. Roheline jätaks tõestamata arvust liiga hea mulje.
 
 ## Typography
-**Display / Body / Label Fonts:** süsteemi kirjatüüp (`system-ui`, varuks `-apple-system`, `Segoe UI`, `Roboto`). Üks pere kõigele; hierarhia tuleb suurusest ja raskusest. Välist kirjatüüpi ei laadita, sest CSP seda ei luba.
+Üks pere: **Bricolage Grotesque** (muutuva raskuse ja optilise suurusega), varuks süsteemi kiri. Failid on repos, välist teenust ei kasutata.
 
-### Hierarchy
-- **Display** (700, clamp(2.5rem, 11vw, 4rem), 1.1, −0.02em): ainult praegune hind.
-- **Figure** (650, 1.75rem, 1.25): turu seisu põhiarvud.
-- **Headline** (700, 1.375rem, 1.3): lehe osade pealkirjad.
-- **Lead** (1.1875rem, 1.5): kokkuvõtte põhivastus, kas mõni panus tasub (700), ja link võrdluseni.
-- **Title** (700, 1rem): paneeli ja alaosa pealkiri; neljas tase on 0.9375rem.
-- **Body** (400, 1rem, 1.55): tekst, rida kuni 68 tähemärki.
-- **Label** (400, 0.875rem): väljade ja arvude sildid, tabeli tekst laial ekraanil. Selgitustekst on veidi suurem (0.9375rem).
-- **Caption** (400, 0.8125rem): tabeli lisarida ja telje arvud. Väiksemat teksti ei ole, välja arvatud Z-Score'i pildi 12px.
+- **Display:** ainult vastus maastiku kohal, kuni 11 tähemärki real.
+- **Figure:** hind, turu ootuse mediaan (veidi suurem) ja turu seisu arvud.
+- **Headline**, **Title:** osade ja alaosade pealkirjad.
+- **Body:** rida kuni 66 tähemärki. **Label:** selgitused ja sildid; väikseim tekst on 0.8125rem, välja arvatud Z-Score'i graafiku 12px.
 
-### Named Rules
-**The Joondatud Arvud Rule.** Võrreldavad arvud on `tabular-nums` ja tabelis paremal.
+**The Joondatud Arvud Rule.** Arvud on `tabular-nums` ja tabelis paremal.
 
 ## Layout
-Üks veerg, kuni 70rem lai, ääred 1rem. Osade vahe on 2.5rem, paneelide vahe 0.75rem, paneeli sisemus 1rem.
+Sisu laius kuni 75rem, taevas ja maastik üle kogu ekraani. Äär 1.25rem, alates 42rem 2.5rem. Osade vahe on 4rem, alates 56rem 5.5rem.
 
 - **Alla 42rem:** kõik ühes veerus.
-- **Alates 42rem:** ootuste rida, puudutustasemed ja mõõdikud kahes, filtrid kolmes veerus.
+- **Alates 42rem:** puudutustasemed kahes, filtrid kolmes veerus.
+- **Alates 56rem:** ootused ja turu seis kolmes veerus, hind vastusest paremal.
 - **Alates 64rem:** panuste võrdlus on tabel; kitsamal ekraanil on iga rida kaart.
 
-Leht toimib alates 360 px laiusest ilma külgsuunas kerimiseta.
+Leht toimib alates 360 px laiusest ilma külgsuunas kerimiseta. Jaotiste järjekorra määrab omanik.
 
 ## Elevation & Depth
-Varje ei ole. Sügavus tuleb kahest toonist: pind on udust heledam ja seda piirab 1px joon. Tumedas režiimis kehtib sama järjekord.
-
-### Named Rules
-**The Tasane Pind Rule.** Ükski element ei hõlju. Kui midagi on vaja esile tuua, aitab suurus, raskus või koht.
+Varje ei ole. Sügavuse annab ainult maastik: tumedam mägi heleda taeva ees.
 
 ## Shapes
-Nurgad on kergelt ümarad: paneel 10px, juhtelement 6px, mõõdik ja vahemikuriba 4px. Mediaan on täpp (14px) pinnavärvi rõngaga. Katkendjoon (1.5px) tähendab võrdlust, näiteks praegust hinda. Paksem vasak äär (4px) tähistab märkust või hoiatust.
+Mõõdikud on ümarate otstega (12px kõrged), juhtelemendid 10px nurkadega, nupud pillikujulised. Katkendjoon tähendab ootust või võrdluspiiri.
 
 ## Components
-### Panel
-Vaikne konteiner: pinnavärv, 1px joon, 10px nurgad, 1rem sisemus. Read selle sees eraldab ülemine joon. Paneeli paneeli sisse ei panda.
+### Landscape
+`lib/landscape.js` arvutab kohad protsentides. Praegune hetk on 60% peal. Mõõtkava ei alga nullist, seepärast on 30 päeva madalaim ja kõrgeim hind pildil kirjas; väike kõikumine ei tohi paista mäestikuna (vahemik vähemalt 12% hinnast). Puuduvat osa ei joonistata ja selle asemel on tekst „puudub“. Kogu sisu on ka ekraanilugeja tekstina. Väga suure kirjaga jäävad sildid ära, sest samad arvud on allpool.
 
-### Buttons
-Üks teisene nupp („Näita rohkem“): pinnavärv, nähtav äär, 6px nurgad, kõrgus vähemalt 2.75rem. Hõljumisel ja vajutamisel oma stiili praegu ei ole. Tabeli päise nupud on teksti moodi ja saavad hõljumisel allajoone; järjestuse suunda näitab nool. Põhinuppu ei ole, sest leht ei kutsu tegutsema.
+### Mode Button
+Päises paremal, tekst ütleb, mis režiim tuleb vajutamisel. Alguses kehtib seadme seade; valik jääb brauserisse. Skriptita on nupp peidus.
 
-### Inputs
-Brauseri enda valikumenüü ja märkeruut, silt kohal. Kõrgus vähemalt 2.75rem, märkeruut 1.25rem sinise täitega. Fookus: 3px sinine raam 2px vahega.
+### Expectations
+Kolm veergu, mida eraldab püstjoon: pealkiri, tähtaeg, suur mediaan, 80% vahemik, tõus ja langus.
 
-### Expectation Range
-Lehe tunnusmärk, nagu ilmateate temperatuurivahemik: 8px sinine riba (45% läbipaistvus) on 80% vahemik, täpp mediaan ja katkendjoon praegune hind. Kõik tähtajad on samal teljel ning arvud on alati ka tekstina.
-
-### Meter
-8px rada ja sinine täide tõenäosusele või indeksile. Arv on alati kõrval; mõõdik ise on ekraanilugeja eest peidetud.
+### Scale ja Meter
+Skaala: 10px rada ja märk näidu kohal, kriipsud on tsoonide piirid. Mõõdik: täide tõenäosusele. Arv on alati kõrval tekstina.
 
 ### Tables
-Panuste võrdlus on sorditav tabel (0.875rem) või kitsal ekraanil kaardid. Kaardil on kohe näha tulemus, tähtaeg, tõenäosus, kaotus, oodatav tulu (turg) ja järjestuse veerg; ülejäänu avab nupp „Rohkem“. Kaardi tekst on vasakul. Täpsuse logi tabelid on raamita, ridu eraldab joon, laius kuni 34rem.
+Sorditav tabel ilma raamita, ridu eraldab joon. Kitsal ekraanil kaardid: kohe on näha tulemus, tähtaeg, tõenäosus, kaotus, oodatav tulu (turg) ja järjestuse veerg; ülejäänu avab „Rohkem“.
 
-### Terms
-Avatav selgitus („Mida need sõnad tähendavad?“) filtrite ees, vaikimisi kinni. Pealkiri on lingivärviga, mõiste 600, seletus tavaline tekst kuni 68ch.
+### Avatavad osad
+Mõisted, metoodika ja kaugemad puudutustasemed. Pealkiri on lingivärviga. Kitsal ekraanil alguses kinni.
 
-### Methodology
-Teemad on avatavad osad: kitsal ekraanil kinni, laial ja ilma skriptita lahti. Allikad on alati nähtaval.
-
-### Section Links
-Teate all on üks murduv rida tekstilinke jaotisteni, samas järjekorras kui leht. Lingi puuteala on vähemalt 44 px kõrge. Riba ei ole kleepuv ega raamitud.
-
-### Touch Levels
-Igas suunas kolm hinnale lähimat taset; kaugemad on avatavas osas, mis on kitsal ekraanil kinni ja laial lahti.
-
-### Notices
-- **Hoiatus:** kollane pind ja 4px äär lehe ülaosas, ainult andmete vea või vananemise korral.
-- **Märge allika juures:** väike tekst märgiga ⚠.
-- **Selgitus:** 4px hall vasak äär ilma pinnata.
-- **Püsiteade:** peenike joon üleval ja all, tavaline tekst.
-
-### Navigation
-Puudub: üks leht, ainult pealkirjad.
+### Buttons ja Inputs
+Kõrgus vähemalt 2.75rem, nähtav äär. Põhinuppu ei ole, sest leht ei kutsu tegutsema. Fookus on 3px raam.
 
 ## Do's and Don'ts
 ### Do:
 - **Do** näita ebakindlust vahemikuna ja kirjuta sama arv ka tekstina.
 - **Do** hoia kaotus ja oodatav tulu suure tõenäosuse kõrval nähtaval.
-- **Do** kasuta sinist (#257de0 / #338ced) ainult andmetele ja fookusele.
-- **Do** anna igale uuele värvile ka tumeda režiimi väärtus.
-- **Do** hoia puudutatavad juhtelemendid vähemalt 2.75rem kõrged.
+- **Do** anna igale uuele värvile mõlema režiimi väärtus.
 
 ### Don't:
 - **Don't** kasuta üleminekuvärve, helendust ega mündipilte: leht ei ole krüptoreklaam.
-- **Don't** lisa varje; eraldajaks on toon ja 1px joon.
+- **Don't** lisa raame ega varje sisu ümber.
 - **Don't** näita suunda ega tulu ainult värviga.
-- **Don't** kasuta halli joont (#e3e5e8) juhtelemendi äärena, see on liiga nõrk.
-- **Don't** näita võrreldavaid arve ebavõrdse laiusega numbritega.
+- **Don't** lisa taevasse pilvi, tähti ega muud, mis ei ole andmed.

@@ -1,8 +1,9 @@
 import * as f from '../lib/format.js';
 import { SOURCES, sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
-import { zone } from '../lib/zscore.js';
-import { betRows, filterRows, sortRows, positiveCounts, betVerdict, closestNote, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
+import { landscape, SPLIT } from '../lib/landscape.js';
+import { zone, LOW, HIGH } from '../lib/zscore.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
 
 const DATA_URL = 'data/latest.json';
 const RELOAD_MS = 5 * 60000;
@@ -52,26 +53,48 @@ function renderSummary(data, states, rows, now) {
     const tone = f.tone(text);
     change = el('span', {}, el('span', { className: tone }, `${{ up: '▲ ', down: '▼ ' }[tone] ?? ''}${text}`), ' ööpäevaga');
   }
+  const counts = positiveCounts(rows);
+  const none = usableState(states.markets) && counts.total > 0 && counts.market === 0;
   fill('summary-body',
-    price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
-      : el('p', { className: 'price' }, el('span', {}, 'BTC hind puudub')),
-    price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price)),
-    el('p', { className: 'lead' }, el('strong', {}, betVerdict(positiveCounts(rows), states.markets.state)), ' ', el('a', { href: '#bets' }, 'Vaata panuste võrdlust')),
-    usableState(states.markets) && closestNote(positiveCounts(rows)) && el('p', {}, closestNote(positiveCounts(rows))),
+    el('div', { className: 'answer' },
+      el('p', { className: 'verdict' }, betHeadline(counts, states.markets.state)),
+      el('p', { className: 'lead' }, none ? `Nii on see turu hindade järgi ja pärast tasusid. ${closestNote(counts)}` : betVerdict(counts, states.markets.state),
+        ' ', el('a', { href: '#bets' }, 'Vaata panuste võrdlust'))),
+    el('div', { className: 'now' },
+      price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
+        : el('p', { className: 'price' }, el('span', {}, 'BTC hind puudub')),
+      price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price))),
     el('p', {}, sentence));
 }
 
-/** Ühine hinnatelg kõigi ridade jaoks. */
-function priceScale(values) {
-  const [lo, hi] = [Math.min(...values), Math.max(...values)];
-  const pad = Math.max((hi - lo) * 0.04, hi * 0.005);
-  const [min, max] = [lo - pad, hi + pad];
-  const step = [500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((s) => (max - min) / s <= 5) ?? 100000;
-  const ticks = [];
-  for (let t = Math.ceil(min / step) * step; t <= max; t += step) ticks.push(t);
-  const pos = (v) => ((v - min) / (max - min)) * 100;
-  // Liiga serva lähedal olev silt ulatuks paneelist välja.
-  return { pos, ticks: ticks.filter((t) => pos(t) > 6 && pos(t) < 94) };
+function svg(tag, attrs, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+/** Maastik: möödunud hinnad mäeharjana, praegune hetk päikese või kuuna, turu ootus lehvikuna. */
+function renderLand(data, states, now) {
+  const price = data.sources.price.data;
+  if (!price) { fill('land'); return; }
+  const rows = usableState(states.markets) ? expectationRows(data.expectations) : [];
+  const { spot, ridge, fan } = landscape({ price, time: states.price.time, rows, now });
+  const at = (node, top) => { node.style.top = `${top}%`; return node; };
+  const orb = percentLeft(at(el('i', { className: 'orb' }), spot), SPLIT);
+  const text = [
+    ridge ? `Hind oli ${ridge.days} päeva tagasi ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.` : 'Möödunud päevade hinnad puuduvad.',
+    fan ? `Turg ootab ajaks ${f.dateTime(fan.last.resolvesAt)} hinda vahemikus ${f.usd(fan.last.p10)} kuni ${f.usd(fan.last.p90)} umbes 80% tõenäosusega.` : 'Turu ootus puudub.'];
+  fill('land', el('div', { className: 'scene', attrs: { role: 'img', 'aria-label': text.join(' ') } },
+    svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+      fan && svg('polygon', { class: 'fan', points: fan.points }),
+      ridge && svg('polygon', { class: 'ridge', points: ridge.points }),
+      fan && svg('polyline', { class: 'median', points: fan.median })),
+    orb,
+    fan && at(el('span', { className: 'tag high' }, f.usd(fan.last.p90)), fan.high),
+    fan && at(el('span', { className: 'tag low' }, f.usd(fan.last.p10)), fan.low),
+    el('span', { className: ridge ? 'past' : 'past none' }, ridge ? `${ridge.days} päeva: ` : '30 päeva hinnad puuduvad', ridge && el('span', {}, `${f.usd(ridge.low)} – ${f.usd(ridge.high)}`)),
+    el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, 'Turu ootus '), `${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, el('span', { className: 'wide' }, ', 80% vahemik')] : ['Turu ootus puudub']))));
 }
 
 function rangeText(e) {
@@ -79,34 +102,21 @@ function rangeText(e) {
   return `${e.p10 === null ? 'alumine piir puudub' : f.usd(e.p10)} – ${e.p90 === null ? 'ülemine piir puudub' : f.usd(e.p90)}`;
 }
 
-function expectationRow({ label, e, missing }, scale, spot, now) {
-  const where = el('div', { className: 'where' }, el('h3', {}, label));
+function expectationColumn({ label, e, missing }, now) {
+  const box = el('div', {}, el('h3', {}, label));
   if (!e?.resolvesAt) {
-    where.append(el('p', { className: 'muted' }, 'Sobivat turgu ei ole.'));
-    return el('div', { className: 'row' }, where);
+    box.append(el('p', { className: 'muted' }, 'Sobivat turgu ei ole.'));
+    return box;
   }
-  where.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)));
-  for (const date of missing) where.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(date)} turul ei ole, kasutan lähimat.`));
-  if (Date.parse(e.resolvesAt) <= now) where.append(el('span', { className: 'flag' }, 'See tähtaeg on juba möödas'));
-  const pair = (k, ...v) => el('div', {}, el('dt', {}, k), el('dd', {}, ...v));
-  const figures = el('dl', { className: 'figures' },
-    pair('Mediaan', f.usd(e.median)),
-    pair('80% vahemik', rangeText(e)),
-    pair('Tõus / langus', ...(e.up === null ? ['puudub'] : [
-      el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)}`), ' / ',
-      el('span', { className: 'down' }, `▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)}`)])));
-  let chart = null;
-  if (scale && e.median !== null) {
-    chart = el('div', { className: 'range', attrs: { 'aria-hidden': 'true' } }, el('i', { className: 'base' }));
-    if (e.p10 !== null && e.p90 !== null) {
-      const bar = percentLeft(el('i', { className: 'bar' }), scale.pos(e.p10));
-      bar.style.width = `${scale.pos(e.p90) - scale.pos(e.p10)}%`;
-      chart.append(bar);
-    }
-    if (spot) chart.append(percentLeft(el('i', { className: 'spot' }), scale.pos(spot)));
-    chart.append(percentLeft(el('i', { className: 'median' }), scale.pos(e.median)));
-  }
-  return el('div', { className: 'row' }, where, figures, chart);
+  box.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)),
+    el('p', { className: 'big' }, e.median === null ? 'Mediaan puudub' : f.usd(e.median)),
+    el('p', {}, `80% vahemik: ${rangeText(e)}`),
+    e.up === null ? el('p', {}, 'Tõus ja langus: puudub') : el('p', { className: 'balance' },
+      el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)} tõus`), ' ',
+      el('span', { className: 'down' }, `▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)} langus`)));
+  for (const date of missing) box.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(date)} turul ei ole, kasutan lähimat.`));
+  if (Date.parse(e.resolvesAt) <= now) box.append(el('span', { className: 'flag' }, 'See tähtaeg on juba möödas'));
+  return box;
 }
 
 function renderExpectations(data, states, now) {
@@ -116,16 +126,10 @@ function renderExpectations(data, states, now) {
     return;
   }
   const spot = data.sources.price.data?.value ?? null;
-  const targets = expectationRows(exp);
-  const values = targets.flatMap(({ e }) => [e?.p10, e?.median, e?.p90]).concat(spot).filter((v) => typeof v === 'number');
-  const scale = values.length > 1 ? priceScale(values) : null;
-  const rows = targets.map((t) => expectationRow(t, scale, spot, now));
-  const axis = scale && el('div', { className: 'row axis-row', attrs: { 'aria-hidden': 'true' } }, el('div', { className: 'where' }),
-    el('div', { className: 'axis' }, ...scale.ticks.map((t) => percentLeft(el('span', {}, f.usd(t)), scale.pos(t)))));
   fill('expectations-body',
     flag(states.markets),
-    el('div', { className: 'panel' }, ...rows, axis),
-    spot && el('p', { className: 'key' }, el('span', {}, el('i', { attrs: { 'aria-hidden': 'true' } }), `Praegune hind ${f.usd(spot)}`)));
+    el('div', { className: 'days' }, ...expectationRows(exp).map((t) => expectationColumn(t, now))),
+    spot && el('p', { className: 'muted' }, `Tõus ja langus on võrreldud hinnaga ${f.usd(spot)}.`));
 }
 
 const FEAR_LABELS = {
@@ -134,18 +138,19 @@ const FEAR_LABELS = {
 
 function renderState(data, states) {
   const s = data.sources;
-  const tile = (title, ...body) => el('div', { className: 'panel' }, el('h3', {}, title), ...body);
+  const tile = (title, ...body) => el('div', {}, el('h3', {}, title), ...body);
+  // Näit on märk skaalal; kriipsud on tsoonide piirid.
+  const scale = (value, ...limits) => el('div', { className: 'scale', attrs: { 'aria-hidden': 'true' } },
+    ...limits.map((v) => percentLeft(el('b'), v)), percentLeft(el('i'), Math.min(100, Math.max(0, value))));
   const none = () => el('p', {}, 'Andmed puuduvad.');
 
   const fg = s.fearGreed.data;
   let fear = [none()];
   if (fg) {
-    const bar = el('i');
-    bar.style.width = `${fg.value}%`;
     const label = FEAR_LABELS[fg.label];
     fear = [
       el('p', { className: 'big' }, String(fg.value), el('small', {}, ` / 100${label ? `, ${label}` : ''}`)),
-      el('div', { className: 'meter', attrs: { 'aria-hidden': 'true' } }, bar),
+      scale(fg.value),
       el('p', { className: 'muted' }, '0 on äärmine hirm, 100 äärmine ahnus. Allikas: ',
         el('a', { href: 'https://alternative.me/crypto/fear-and-greed-index/' }, 'alternative.me'), `, ${f.date(fg.observedAt)}`),
       flag(states.fearGreed)];
@@ -161,23 +166,43 @@ function renderState(data, states) {
     realized && flag(states.realizedCap)];
 
   const z = s.zScore.data;
-  const score = [el('h3', {}, 'MVRV Z-Score')];
+  let score = [none()];
+  let chart = null;
   if (z) {
-    const alt = `MVRV Z-Score ${f.plainDate(z.from)} kuni ${f.plainDate(z.observedAt)}: madalaim ${f.decimal(z.min)}, kõrgeim ${f.decimal(z.max)}, viimane ${f.decimal(z.value)}.`;
-    score.push(
+    const place = (v) => ((v - LOW + 1) / (HIGH - LOW + 2)) * 100;
+    score = [
       el('p', { className: 'big' }, f.decimal(z.value), el('small', {}, `, ${zone(z.value)}`)),
+      scale(place(z.value), place(LOW), place(HIGH)),
       el('p', { className: 'muted' }, `Seis ${f.plainDate(z.observedAt)}. Allikas: BGeometrics, tasuta andmed on seitse päeva hilinenud.`),
-      flag(states.zScore),
-      el('picture', {},
-        el('source', { attrs: { srcset: 'data/charts/zscore-340.svg', media: '(max-width: 32rem)' } }),
-        el('img', { alt, width: 720, height: 240, src: 'data/charts/zscore-720.svg' })),
-      el('p', {}, `Viimase nelja aasta madalaim näit on ${f.decimal(z.min)} ja kõrgeim ${f.decimal(z.max)}. ${s.mvrv.data ? `MVRV suhe oli ${f.plainDate(s.mvrv.data.observedAt)} ${f.decimal(s.mvrv.data.value)}.` : 'MVRV suhe puudub.'}`),
-      el('p', {}, 'Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi. Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.'));
-  } else score.push(none());
+      flag(states.zScore)];
+    const picture = el('div', { className: 'zchart', attrs: { role: 'img', 'aria-label': `MVRV Z-Score ${f.plainDate(z.from)} kuni ${f.plainDate(z.observedAt)}: madalaim ${f.decimal(z.min)}, kõrgeim ${f.decimal(z.max)}, viimane ${f.decimal(z.value)}.` } });
+    loadChart(z.observedAt).then((node) => node && picture.replaceChildren(node.cloneNode(true)));
+    chart = el('div', { className: 'zscore' }, picture, el('div', {},
+      el('h3', {}, 'Z-Score nelja aasta jooksul'),
+      el('p', {}, `Madalaim näit on ${f.decimal(z.min)} ja kõrgeim ${f.decimal(z.max)}. ${s.mvrv.data ? `MVRV suhe oli ${f.plainDate(s.mvrv.data.observedAt)} ${f.decimal(s.mvrv.data.value)}.` : 'MVRV suhe puudub.'}`),
+      el('p', {}, 'Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi. Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.')));
+  }
 
   fill('state-body',
-    el('div', { className: 'tiles' }, tile('Hirmu ja ahnuse indeks', ...fear), tile('Turuväärtus', ...capital)),
-    el('div', { className: 'panel zscore' }, ...score));
+    el('div', { className: 'tiles' }, tile('Hirmu ja ahnuse indeks', ...fear), tile('Turuväärtus', ...capital), tile('MVRV Z-Score', ...score)),
+    chart);
+}
+
+// Graafik pannakse lehe sisse, sest <img> ei tea lugeja valitud režiimi. Värvid tulevad lehe stiilist.
+const charts = new Map();
+function loadChart(version) {
+  if (!charts.has(version)) {
+    charts.set(version, fetch(`data/charts/zscore-${matchMedia('(max-width: 32rem)').matches ? 340 : 720}.svg`, { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((text) => {
+        const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        if (root.localName !== 'svg') throw new Error('Graafik on vigane');
+        root.querySelectorAll('style, script').forEach((n) => n.remove());
+        return document.importNode(root, true);
+      })
+      .catch(() => { charts.delete(version); return null; }));
+  }
+  return charts.get(version);
 }
 
 const reissuedNote = (m) => m.reissued && `loeb hinda alates ${f.date(m.windowStart)}`;
@@ -217,7 +242,7 @@ function touchList(direction, title, id, rows) {
 
 function renderTouch(rows, states) {
   const groups = touchGroups(rows);
-  fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'panel touch' },
+  fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'touch' },
     el('h3', {}, `Tähtaeg ${f.dateTime(g.resolvesAt)}`),
     el('div', { className: 'pair' }, touchList('up', 'Tõuseb tasemele', `${g.resolvesAt} up`, g.up), touchList('down', 'Langeb tasemele', `${g.resolvesAt} down`, g.down))))
     : [el('p', {}, 'Puudutusturgude andmed puuduvad.')]));
@@ -416,6 +441,7 @@ async function load() {
   if (error) document.getElementById('updated').append('. Uuendamine ebaõnnestus.');
   const rows = betRows(current.sources.markets.data?.markets ?? [], now);
   renderSummary(current, states, rows, now);
+  renderLand(current, states, now);
   renderExpectations(current, states, now);
   renderState(current, states);
   keepFocus(() => renderTouch(rows, states));

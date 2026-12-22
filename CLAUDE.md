@@ -7,6 +7,9 @@ GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. 
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
 - `index.html`, `assets/` – leht; API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
+- `assets/theme.js` – hele/tume režiim enne stiile; värvid ainult `style.css` muutujatena (`data-theme`), mitte `prefers-color-scheme`
+- `assets/fonts/` – Bricolage Grotesque (OFL); teises failis on ainult š ja ž
+- `lib/landscape.js` – päise maastik: 30 päeva hind (`price.history`), praegune hind, turu 80% vahemik
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
 - `lib/accuracy.js` – Brieri skoor ja kalibreerimine, arvutatakse kogumisel (`latest.json` väli `log`)
 - `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`
@@ -19,7 +22,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 ## Andmeallikate otsused
 - Turud: ainult Polymarket. Kalshi arendajaleping ei luba andmeid koguda ega jagada; ära lisa ilma kirjaliku loata.
 - Hind ja päevahinnad: `data-api.binance.vision` (BTC/USDT, sama allikas lahendab Polymarketi turud), varuks Kraken.
-- BGeometrics: tasuta MVRV ja Z-Score on 7 päeva vanad. Ajaloo andmefaili ei tohi avaldada; graafik ainult pildina (`lib/zscore.js`, tehakse kogumisel).
+- BGeometrics: tasuta MVRV ja Z-Score on 7 päeva vanad. Ajaloo andmefaili ei tohi avaldada; graafik ainult SVG-pildina (`lib/zscore.js`, tehakse kogumisel); leht paneb selle DOM-i ja värvib ise.
 - Vananemise piirid on failis `lib/freshness.js`: 2 h, päevased 48 h, MVRV ja Z-Score 9 päeva.
 - Gamma API: üle 50 kirjega lehed nõuavad gzip-päist.
 

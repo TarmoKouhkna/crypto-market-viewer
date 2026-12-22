@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import * as f from '../lib/format.js';
 import { sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
+import { landscape, SPLIT } from '../lib/landscape.js';
+import { betHeadline } from '../lib/bets.js';
 import { zone, parseHistory, chartSvg } from '../lib/zscore.js';
 
 const plain = (s) => s.replace(/[\u00a0\u202f]/g, ' ');
@@ -72,7 +74,8 @@ test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   assert.match(html, /default-src 'none'/);
   assert.doesNotMatch(html + app, /(?:href|src)="?\//);
   assert.doesNotMatch(html + app, /polymarket\.com|kalshi/i);
-  assert.doesNotMatch(css, /url\(/);
+  assert.ok([...css.matchAll(/url\(([^)]*)\)/g)].every((m) => /^"fonts\/[\w-]+\.woff2"$/.test(m[1])));
+  assert.doesNotMatch(read('assets/theme.js'), /innerHTML|https?:/);
 });
 
 test('ootuste pealkiri vastab tegelikule tähtajale', () => {
@@ -83,4 +86,32 @@ test('ootuste pealkiri vastab tegelikule tähtajale', () => {
   assert.deepEqual(labels({ today: e('2026-12-22', 23, false), weekEnd: null, monthEnd: null }), ['Lähim tähtaeg', 'Nädala lõpp', 'Kuu lõpp']);
   const sunday = expectationRows({ today: e('2026-12-27', 27, true), weekEnd: e('2026-12-27', 27, true), monthEnd: e('2026-12-31', 27, false) });
   assert.deepEqual(sunday.map((r) => [r.label, r.missing]), [['Täna ja nädala lõpp', ['2026-12-31']]]);
+});
+
+test('maastik: mõõtkava, puuduvad osad ja möödunud tähtaeg', () => {
+  const time = '2026-12-22T07:00:00Z';
+  const history = { from: '2026-11-22T00:00:00.000Z', closes: Array.from({ length: 31 }, (_, i) => 70000 - i * 800) };
+  const e = (day, p10, median, p90) => ({ e: { resolvesAt: `2026-12-${day}T17:00:00.000Z`, p10, median, p90 } });
+  const rows = [e(28, 40700, 45700, 50000), e(27, 41000, 45500, 49500), e(21, 1, 2, 3), e(26, null, 45000, 49000)];
+  const make = (x) => landscape({ price: { value: 45482, history }, time, rows, now: NOW, ...x });
+  const { spot, ridge, fan } = make({});
+  assert.deepEqual([ridge.first, ridge.high, ridge.low, ridge.days], [70000, 70000, 45482, 30]);
+  assert.equal(ridge.points.split(' ').length, 34);
+  assert.ok(ridge.points.includes(` ${SPLIT}.00,${spot.toFixed(2)} `));
+  assert.equal(fan.points.split(' ').length, 5); // möödunud ja puuduliku vahemikuga tähtaeg jääb välja
+  assert.equal(fan.last.p90, 50000);
+  assert.ok(fan.high < spot && spot < fan.low);
+  assert.equal(make({ rows: [] }).fan, null);
+  assert.equal(make({ price: { value: 45482 } }).ridge, null);
+  assert.ok(Math.abs(make({ price: { value: 45482, history: null }, rows: [] }).spot - 57) < 1e-9);
+  const calm = make({ price: { value: 45000, history: { ...history, closes: history.closes.map((_, i) => 45000 + (i % 2) * 90) } }, rows: [] });
+  const ys = calm.ridge.points.split(' ').slice(1, -1).map((p) => Number(p.split(',')[1]));
+  assert.ok(Math.max(...ys) - Math.min(...ys) < 1);
+});
+
+test('vastuse pealkiri ei luba rohkem kui andmed', () => {
+  const n = (total, market) => ({ total, market });
+  assert.equal(betHeadline(n(10, 0), 'ok'), 'Praegu ei tasu ükski panus.');
+  assert.equal(betHeadline(n(10, 2), 'ok'), 'Kontrollimist väärt erinevus.');
+  for (const [c, s] of [[n(10, 0), 'stale'], [n(0, 0), 'missing'], [n(0, 0), 'ok']]) assert.equal(betHeadline(c, s), 'Vastust praegu ei ole.');
 });

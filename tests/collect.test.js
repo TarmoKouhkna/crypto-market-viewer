@@ -185,3 +185,14 @@ test('getJson kordab ainult ajutisi vigu', async () => {
   assert.deepEqual(await run([404, 200]), ['x.test: HTTP 404', 1]);
   assert.deepEqual(await run([500, 500, 500, 200]), ['x.test: HTTP 500', 3]);
 });
+
+test('30 päeva hinnad: ainult lõppenud päevad ja ilma auguta', () => {
+  const day = 86400000;
+  const start = Date.UTC(2026, 10, 1);
+  const candles = Array.from({ length: 40 }, (_, i) => ({ time: start + i * day, close: 100.4 + i }));
+  const h = c.priceHistory(candles);
+  assert.equal(h.closes.length, 31);
+  assert.deepEqual([h.closes[0], h.closes.at(-1), h.from], [109, 139, new Date(start + 10 * day).toISOString()]);
+  assert.equal(c.priceHistory(candles.slice(0, 30)), null);
+  assert.equal(c.priceHistory(candles.filter((_, i) => i !== 20)), null);
+});

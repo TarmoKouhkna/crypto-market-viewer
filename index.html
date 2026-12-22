@@ -2,22 +2,28 @@
 <html lang="et">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <title>Bitcoini turuülevaade</title>
 <meta name="description" content="Bitcoini hind, ennustusturgude hinnaootused ja turu seis.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script src="assets/theme.js"></script>
+<link rel="preload" href="assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bricolage-zs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-<header class="wrap">
+<header class="sky"><div class="wrap">
   <h1>Bitcoini turuülevaade</h1>
   <p id="updated" class="muted">Andmete aeg: laadin…</p>
-</header>
-<main class="wrap loading">
+  <button type="button" id="mode"><span class="to-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Tume režiim</span><span class="to-light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Hele režiim</span></button>
+</div></header>
+<main class="loading">
+  <div class="sky">
+  <div class="wrap">
   <div id="alert" class="alert" role="status" hidden></div>
   <noscript><p class="alert">Andmete näitamiseks on vaja JavaScripti.</p></noscript>
 
@@ -25,7 +31,11 @@
     <h2 id="h-summary" class="visually-hidden">Kokkuvõte</h2>
     <div id="summary-body"><p class="muted">Laadin andmeid…</p></div>
   </section>
+  </div>
+  <div id="land"></div>
+  </div>
 
+  <div class="wrap content">
   <aside class="notice" aria-label="Oluline teave">
     <p><strong>See ei ole investeerimisnõuanne.</strong> Leht ainult näitab andmeid.</p>
     <p>Ennustusturud võivad Eestis olla loata hasartmäng. Polymarketi domeen on Maksu- ja Tolliameti blokeeritud lehtede nimekirjas (kontrollitud 22.12.2026). Vaata <a href="https://emta.ee/ariklient/registreerimine-ettevotlus/hasartmangukorraldajale/blokeeritud-hasartmangu">EMTA nimekirja</a>.</p>
@@ -43,7 +53,7 @@
   <section id="expectations" aria-labelledby="h-expectations">
     <h2 id="h-expectations">Turu ootused</h2>
     <p class="muted">Ennustusturgude hindadest tuletatud Bitcoini hind kuni kolmel tähtajal.</p>
-    <p class="muted">Mediaan (täpp) on keskpunkt: turg peab sama tõenäoliseks, et hind on sellest üle või alla. 80% vahemik (sinine riba) tähendab, et turu hinnangul jääb hind selle sisse umbes 80% tõenäosusega.</p>
+    <p class="muted">Suur arv on mediaan ehk keskpunkt: turg peab sama tõenäoliseks, et hind on sellest üle või alla. 80% vahemikku jääb hind turu hinnangul umbes 80% tõenäosusega.</p>
     <div id="expectations-body"><p class="muted">Laadin andmeid…</p></div>
   </section>
 
@@ -146,6 +156,7 @@
     </ul>
     <p>Andmeid kogutakse umbes iga 30 minuti järel. Kogumine võib hilineda või vahele jääda, seepärast on iga näidu juures selle tegelik aeg.</p>
   </section>
+  </div>
 </main>
 </body>
 </html>
