@@ -197,7 +197,7 @@ function touchList(direction, title, id, rows) {
         el('span', { className: 'meter', attrs: { 'aria-hidden': 'true' } }, bar),
         el('strong', {}, f.percent(r.probability)),
         el('span', { className: 'muted detail' },
-          `100 $ panusel kaotus ${f.usdCents(r.loss)}, oodatav tulu `, signed(r.returnMarket),
+          `kaotus ${f.usdCents(r.loss)}, tulu `, signed(r.returnMarket),
           r.liquid ? null : '; vähe likviidne', reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
   }));
   const rest = shown.slice(NEAREST);
@@ -322,13 +322,13 @@ function renderBets(data, states, rows) {
     notes.push(n.market === 0 && el('p', {}, 'Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja lisandub tasu. Turu hinnad üksi ei saa seega eelist näidata.'),
       el('p', {}, modelNote(n, enoughLog(data.log))));
   }
-  if (data.log) notes.push(el('p', {}, logStatus(data.log)));
+  if (data.log) notes.push(el('p', {}, logStatus(data.log), ' ', el('a', { href: '#log' }, 'Vaata logi')));
   fill('bets-notes', flag(states.markets), el('div', { className: 'notes' }, ...notes));
   keepFocus(renderTable);
 }
 
 const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close, log) && !tooFew(log.types.touch, log);
-const logStatus = (log) => `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}. Sõltumatuid tähtaegu: sulgemine ${log.types.close.deadlines}, puudutus ${log.types.touch.deadlines}.${enoughLog(log) ? '' : ' Andmeid on järelduste tegemiseks liiga vähe.'}`;
+const logStatus = (log) => `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}.${enoughLog(log) ? '' : ' Andmeid on järelduste tegemiseks liiga vähe.'}`;
 const tooFew = (t, log) => t.deadlines < log.minDeadlines;
 const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
 const rowCount = (n) => (n === 1 ? '1 rida' : `${n} rida`);
