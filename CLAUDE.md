@@ -1,0 +1,32 @@
+# Bitcoini turuülevaade
+
+Eestikeelne staatiline leht (GitHub Pages, alamkaust `/btc-ulevaade/`). Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
+
+## Arhitektuur
+GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. Brauser ei päri väliseid API-sid.
+Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
+- `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
+- `tests/`, `tests/fixtures/` – testid ja päris API-vastused (22.12.2026)
+
+## Käsud
+- `node --test`
+
+## Andmeallikate otsused
+- Turud: ainult Polymarket. Kalshi arendajaleping ei luba andmeid koguda ega jagada; ära lisa ilma kirjaliku loata.
+- Hind ja päevahinnad: `data-api.binance.vision` (BTC/USDT, sama allikas lahendab Polymarketi turud), varuks Kraken.
+- BGeometrics: tasuta MVRV ja Z-Score on 7 päeva vanad. Ajaloo andmefaili ei tohi avaldada; graafik ainult pildina.
+- Gamma API: üle 50 kirjega lehed nõuavad gzip-päist.
+
+## Arvutusreeglid
+- Kolm turutüüpi (`close`, `range`, `touch`) hoitakse lahus. Jaotus ainult `close` turgudest.
+- Tõenäosus = ostu- ja müügihinna keskmine. Puuduv pool või vahe üle 0,05 = vähe likviidne, koondist väljas.
+- Redel isotoonilise regressiooniga mittekasvavaks, siis lineaarne interpoleerimine. Redelist väljas = `null`, mitte ekstrapoleerimine.
+- Vahemikud normaliseeritakse 100%-le ainult siis, kui kõik vahemikud on olemas ja likviidsed.
+- Oodatav tulu = p / ask - 1 - tasu / ask. Tasu määr turu väljast `feeSchedule`; tundmatu tasu = `null`.
+- Mudel: lognormaalne, E[S_T] = S_0, 30 päevatootluse volatiilsus. `touch` barjääri valemiga.
+- Puudutusturu aken loetakse iga turu reeglitest: uuesti avatud turg loeb hinda alates enda loomisest. Välja jääb lahendatud turg, mitte tase.
+- Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.
+
+## Sõnastus
+Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ei lisata.
+Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba.
