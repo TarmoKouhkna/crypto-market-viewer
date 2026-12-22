@@ -178,12 +178,13 @@ function renderState(data, states) {
 const reissuedNote = (m) => m.reissued && `loeb hinda alates ${f.date(m.windowStart)}`;
 const MIN_TOUCH = 0.01;
 
-function touchList(title, rows) {
+const NEAREST = 3;
+const touchOpen = new Map(); // lugeja enda valik jääb andmete uuendamisel alles
+
+function touchList(title, id, rows) {
   const shown = rows.filter((r) => (r.probability ?? r.ask ?? 1) >= MIN_TOUCH);
   const hidden = rows.length - shown.length;
-  return el('div', {},
-    el('h4', {}, title),
-    shown.length ? el('ul', { className: 'levels' }, ...shown.map((r) => {
+  const list = (part) => el('ul', { className: 'levels' }, ...part.map((r) => {
       const bar = el('i');
       bar.style.width = `${(r.probability ?? 0) * 100}%`;
       return el('li', {},
@@ -193,15 +194,26 @@ function touchList(title, rows) {
         el('span', { className: 'muted detail' },
           `100 $ panusel kaotus ${f.usdCents(r.loss)}, oodatav tulu ${f.change(r.returnMarket)}`,
           r.liquid ? null : '; vähe likviidne', reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
-    })) : el('p', { className: 'muted' }, 'Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.'),
-    hidden > 0 && shown.length > 0 && el('p', { className: 'muted' }, `Lisaks ${hidden} ${hidden === 1 ? 'tase' : 'taset'} tõenäosusega alla 1%.`));
+  }));
+  const rest = shown.slice(NEAREST);
+  const unlikely = hidden > 0 && shown.length > 0 && el('p', { className: 'muted' }, `Lisaks ${hidden} ${hidden === 1 ? 'tase' : 'taset'} tõenäosusega alla 1%.`);
+  let more = unlikely;
+  if (rest.length) {
+    const summary = el('summary', {}, `Veel ${rest.length} ${rest.length === 1 ? 'kaugem tase' : 'kaugemat taset'}`);
+    more = el('details', { className: 'terms', open: touchOpen.get(id) ?? !narrow.matches }, summary, list(rest), unlikely);
+    summary.addEventListener('click', () => touchOpen.set(id, !more.open));
+  }
+  return el('div', {},
+    el('h4', {}, title),
+    shown.length ? list(shown.slice(0, NEAREST)) : el('p', { className: 'muted' }, 'Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.'),
+    more);
 }
 
 function renderTouch(rows, states) {
   const groups = touchGroups(rows);
   fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'panel touch' },
     el('h3', {}, `Tähtaeg ${f.dateTime(g.resolvesAt)}`),
-    el('div', { className: 'pair' }, touchList('▲ Tõuseb tasemele', g.up), touchList('▼ Langeb tasemele', g.down))))
+    el('div', { className: 'pair' }, touchList('▲ Tõuseb tasemele', `${g.resolvesAt} up`, g.up), touchList('▼ Langeb tasemele', `${g.resolvesAt} down`, g.down))))
     : [el('p', {}, 'Puudutusturgude andmed puuduvad.')]));
 }
 
