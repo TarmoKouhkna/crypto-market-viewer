@@ -141,6 +141,10 @@ h4 { font-size: .9375rem; margin: .75rem 0 .25rem; }
 .terms dl { margin: 0 0 1rem; max-width: 68ch; }
 .terms dt { color: var(--ink); font-size: 1rem; font-weight: 600; margin-top: .75rem; }
 .terms dd { font-weight: 400; }
+.topic { margin: 0; }
+.topic h3 { display: inline; }
+#method ul { margin: .25rem 0 1rem; padding-left: 1.25rem; }
+#method li { max-width: 68ch; }
 .filters[hidden] { display: none; }
 .filters { display: grid; gap: .75rem 1rem; margin: 1rem 0 .75rem; }
 .filters label { font-size: .875rem; color: var(--muted); }

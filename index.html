@@ -106,7 +106,8 @@
 
   <section id="method" aria-labelledby="h-method">
     <h2 id="h-method">Metoodika ja allikad</h2>
-    <h3>Kuidas ootused arvutatakse</h3>
+    <details class="terms topic" open>
+    <summary><h3>Kuidas ootused arvutatakse</h3></summary>
     <ul>
       <li>Aluseks on Polymarketi sulgemisturud: kas hind on kindlaks määratud hetkel üle taseme. Turg laheneb Binance'i BTC/USDT hinna järgi kell 12.00 New Yorgi aja järgi.</li>
       <li>Tõenäosus on parima ostu- ja müügihinna keskmine. Kui üks pool puudub või vahe on üle 5 protsendipunkti, jääb tase arvutusest välja.</li>
@@ -114,7 +115,9 @@
       <li>80% vahemik on 10. ja 90. protsentiili vahe. Tõus ja langus on võrreldud andmete kogumise hetke hinnaga.</li>
       <li>Kui täpset tähtaega turul ei ole, kasutatakse lähimat ja see on rea juures kirjas.</li>
     </ul>
-    <h3>Kuidas panuste tulu arvutatakse</h3>
+    </details>
+    <details class="terms topic" open>
+    <summary><h3>Kuidas panuste tulu arvutatakse</h3></summary>
     <ul>
       <li>Oodatav tulu on tõenäosus jagatud ostuhinnaga, miinus üks ja miinus tasud. Ostuhind on hind, millega tehing kohe täitub, mitte keskmine. See kehtib väikese summa kohta, suurem panus võib hinda muuta.</li>
       <li>„Turg“ kasutab turu enda tõenäosust. See tulu on peaaegu alati negatiivne, sest ostuhind on keskmisest kõrgem ja lisandub tasu.</li>
@@ -122,7 +125,9 @@
       <li>Tasu on Polymarketi avaldatud valemi järgi praegu 1% × hind × (1 − hind) osaku kohta. Määr loetakse iga turu andmetest.</li>
       <li>Uuesti avatud puudutusturg loeb hinda alates enda avamisest. See on rea juures kirjas.</li>
     </ul>
-    <h3>Kuidas täpsust mõõdetakse</h3>
+    </details>
+    <details class="terms topic" open>
+    <summary><h3>Kuidas täpsust mõõdetakse</h3></summary>
     <ul>
       <li>Iga päev kella 8 ja 12 vahel salvestatakse sulgemis- ja puudutusturgude tõenäosused, nii turu kui ka mudeli omad. Salvestatud ridu hiljem ei muudeta. Tulemused lisatakse eraldi kirjetena, kui turg on lahenenud.</li>
       <li>Rida läheb arvesse alles pärast tähtaega. Puudutusturg saab varem laheneda ainult siis, kui tase puudutati, ja varasem lugemine kallutaks tulemust.</li>
@@ -130,6 +135,7 @@
       <li>Kalibreerimine näitab, kui tihti prognoosid täitusid: 80–90% prognoosidest peaks täituma umbes 80–90%.</li>
       <li>Sama tähtaja tasemed sõltuvad samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku tähtajad ei ole üksteisest täiesti sõltumatud.</li>
     </ul>
+    </details>
     <h3>Allikad</h3>
     <ul>
       <li>Ennustusturud: Polymarketi avalik API.</li>
