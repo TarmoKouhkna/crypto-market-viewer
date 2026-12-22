@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T08:01:57.869Z",
+  "title": "Design System: Bitcoini turuülevaade",
+  "extensions": {
+    "colorMeta": {
+      "taevasinine": {
+        "role": "primary",
+        "displayName": "Taevasinine",
+        "canonical": "#257de0",
+        "tonalRamp": [
+          "oklch(15% 0.077 255)",
+          "oklch(27% 0.120 255)",
+          "oklch(39% 0.154 255)",
+          "oklch(51% 0.171 255)",
+          "oklch(63% 0.171 255)",
+          "oklch(75% 0.128 255)",
+          "oklch(86% 0.077 255)",
+          "oklch(95% 0.034 255)"
+        ]
+      },
+      "taevasinine-dark": {
+        "role": "primary",
+        "displayName": "Taevasinine (tume)",
+        "canonical": "#338ced",
+        "tonalRamp": [
+          "oklch(15% 0.075 254)",
+          "oklch(27% 0.117 254)",
+          "oklch(39% 0.151 254)",
+          "oklch(51% 0.168 254)",
+          "oklch(63% 0.168 254)",
+          "oklch(75% 0.126 254)",
+          "oklch(86% 0.075 254)",
+          "oklch(95% 0.034 254)"
+        ]
+      },
+      "lingisinine": {
+        "role": "primary",
+        "displayName": "Lingisinine",
+        "canonical": "#1757ac",
+        "tonalRamp": [
+          "oklch(15% 0.068 258)",
+          "oklch(27% 0.105 258)",
+          "oklch(39% 0.135 258)",
+          "oklch(51% 0.150 258)",
+          "oklch(63% 0.150 258)",
+          "oklch(75% 0.113 258)",
+          "oklch(86% 0.068 258)",
+          "oklch(95% 0.030 258)"
+        ]
+      },
+      "lingisinine-dark": {
+        "role": "primary",
+        "displayName": "Lingisinine (tume)",
+        "canonical": "#84b9f3",
+        "tonalRamp": [
+          "oklch(15% 0.045 251)",
+          "oklch(27% 0.070 251)",
+          "oklch(39% 0.091 251)",
+          "oklch(51% 0.101 251)",
+          "oklch(63% 0.101 251)",
+          "oklch(75% 0.075 251)",
+          "oklch(86% 0.045 251)",
+          "oklch(95% 0.020 251)"
+        ]
+      },
+      "hele-rada": {
+        "role": "primary",
+        "displayName": "Hele rada",
+        "canonical": "#dbe8f9",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(27% 0.019 255)",
+          "oklch(39% 0.024 255)",
+          "oklch(51% 0.027 255)",
+          "oklch(63% 0.027 255)",
+          "oklch(75% 0.020 255)",
+          "oklch(86% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "hele-rada-dark": {
+        "role": "primary",
+        "displayName": "Hele rada (tume)",
+        "canonical": "#22364d",
+        "tonalRamp": [
+          "oklch(15% 0.022 253)",
+          "oklch(27% 0.034 253)",
+          "oklch(39% 0.044 253)",
+          "oklch(51% 0.049 253)",
+          "oklch(63% 0.049 253)",
+          "oklch(75% 0.036 253)",
+          "oklch(86% 0.022 253)",
+          "oklch(95% 0.010 253)"
+        ]
+      },
+      "udu": {
+        "role": "neutral",
+        "displayName": "Udu",
+        "canonical": "#f5f6f8",
+        "tonalRamp": [
+          "oklch(15% 0.001 265)",
+          "oklch(27% 0.002 265)",
+          "oklch(39% 0.003 265)",
+          "oklch(51% 0.003 265)",
+          "oklch(63% 0.003 265)",
+          "oklch(75% 0.002 265)",
+          "oklch(86% 0.001 265)",
+          "oklch(95% 0.001 265)"
+        ]
+      },
+      "udu-dark": {
+        "role": "neutral",
+        "displayName": "Udu (tume)",
+        "canonical": "#121416",
+        "tonalRamp": [
+          "oklch(15% 0.002 248)",
+          "oklch(27% 0.004 248)",
+          "oklch(39% 0.005 248)",
+          "oklch(51% 0.005 248)",
+          "oklch(63% 0.005 248)",
+          "oklch(75% 0.004 248)",
+          "oklch(86% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "pind": {
+        "role": "neutral",
+        "displayName": "Pind",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "pind-dark": {
+        "role": "neutral",
+        "displayName": "Pind (tume)",
+        "canonical": "#1b1d20",
+        "tonalRamp": [
+          "oklch(15% 0.003 258)",
+          "oklch(27% 0.005 258)",
+          "oklch(39% 0.006 258)",
+          "oklch(51% 0.007 258)",
+          "oklch(63% 0.007 258)",
+          "oklch(75% 0.005 258)",
+          "oklch(86% 0.003 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Tint",
+        "canonical": "#17191c",
+        "tonalRamp": [
+          "oklch(15% 0.003 258)",
+          "oklch(27% 0.005 258)",
+          "oklch(39% 0.006 258)",
+          "oklch(51% 0.007 258)",
+          "oklch(63% 0.007 258)",
+          "oklch(75% 0.005 258)",
+          "oklch(86% 0.003 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "tint-dark": {
+        "role": "neutral",
+        "displayName": "Tint (tume)",
+        "canonical": "#eff1f3",
+        "tonalRamp": [
+          "oklch(15% 0.002 248)",
+          "oklch(27% 0.002 248)",
+          "oklch(39% 0.003 248)",
+          "oklch(51% 0.003 248)",
+          "oklch(63% 0.003 248)",
+          "oklch(75% 0.003 248)",
+          "oklch(86% 0.002 248)",
+          "oklch(95% 0.001 248)"
+        ]
+      },
+      "vaikne-tint": {
+        "role": "neutral",
+        "displayName": "Vaikne tint",
+        "canonical": "#5c6169",
+        "tonalRamp": [
+          "oklch(15% 0.006 260)",
+          "oklch(27% 0.010 260)",
+          "oklch(39% 0.013 260)",
+          "oklch(51% 0.014 260)",
+          "oklch(63% 0.014 260)",
+          "oklch(75% 0.011 260)",
+          "oklch(86% 0.006 260)",
+          "oklch(95% 0.003 260)"
+        ]
+      },
+      "vaikne-tint-dark": {
+        "role": "neutral",
+        "displayName": "Vaikne tint (tume)",
+        "canonical": "#a3a9b1",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(27% 0.009 256)",
+          "oklch(39% 0.012 256)",
+          "oklch(51% 0.013 256)",
+          "oklch(63% 0.013 256)",
+          "oklch(75% 0.010 256)",
+          "oklch(86% 0.006 256)",
+          "oklch(95% 0.003 256)"
+        ]
+      },
+      "joon": {
+        "role": "neutral",
+        "displayName": "Joon",
+        "canonical": "#e3e5e8",
+        "tonalRamp": [
+          "oklch(15% 0.002 258)",
+          "oklch(27% 0.003 258)",
+          "oklch(39% 0.004 258)",
+          "oklch(51% 0.005 258)",
+          "oklch(63% 0.005 258)",
+          "oklch(75% 0.003 258)",
+          "oklch(86% 0.002 258)",
+          "oklch(95% 0.001 258)"
+        ]
+      },
+      "joon-dark": {
+        "role": "neutral",
+        "displayName": "Joon (tume)",
+        "canonical": "#33373c",
+        "tonalRamp": [
+          "oklch(15% 0.005 254)",
+          "oklch(27% 0.007 254)",
+          "oklch(39% 0.009 254)",
+          "oklch(51% 0.010 254)",
+          "oklch(63% 0.010 254)",
+          "oklch(75% 0.008 254)",
+          "oklch(86% 0.005 254)",
+          "oklch(95% 0.002 254)"
+        ]
+      },
+      "juhtelemendi-aar": {
+        "role": "neutral",
+        "displayName": "Juhtelemendi äär",
+        "canonical": "#83888f",
+        "tonalRamp": [
+          "oklch(15% 0.005 257)",
+          "oklch(27% 0.008 257)",
+          "oklch(39% 0.011 257)",
+          "oklch(51% 0.012 257)",
+          "oklch(63% 0.012 257)",
+          "oklch(75% 0.009 257)",
+          "oklch(86% 0.005 257)",
+          "oklch(95% 0.002 257)"
+        ]
+      },
+      "juhtelemendi-aar-dark": {
+        "role": "neutral",
+        "displayName": "Juhtelemendi äär (tume)",
+        "canonical": "#7d838b",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(27% 0.010 256)",
+          "oklch(39% 0.013 256)",
+          "oklch(51% 0.014 256)",
+          "oklch(63% 0.014 256)",
+          "oklch(75% 0.011 256)",
+          "oklch(86% 0.006 256)",
+          "oklch(95% 0.003 256)"
+        ]
+      },
+      "hoiatuse-pind": {
+        "role": "warning",
+        "displayName": "Hoiatuse pind",
+        "canonical": "#fff4d9",
+        "tonalRamp": [
+          "oklch(15% 0.017 88)",
+          "oklch(27% 0.026 88)",
+          "oklch(39% 0.033 88)",
+          "oklch(51% 0.037 88)",
+          "oklch(63% 0.037 88)",
+          "oklch(75% 0.028 88)",
+          "oklch(86% 0.017 88)",
+          "oklch(95% 0.007 88)"
+        ]
+      },
+      "hoiatuse-pind-dark": {
+        "role": "warning",
+        "displayName": "Hoiatuse pind (tume)",
+        "canonical": "#352b14",
+        "tonalRamp": [
+          "oklch(15% 0.018 86)",
+          "oklch(27% 0.028 86)",
+          "oklch(39% 0.036 86)",
+          "oklch(51% 0.039 86)",
+          "oklch(63% 0.039 86)",
+          "oklch(75% 0.030 86)",
+          "oklch(86% 0.018 86)",
+          "oklch(95% 0.008 86)"
+        ]
+      },
+      "hoiatuse-aar": {
+        "role": "warning",
+        "displayName": "Hoiatuse äär",
+        "canonical": "#b87900",
+        "tonalRamp": [
+          "oklch(15% 0.060 73)",
+          "oklch(27% 0.093 73)",
+          "oklch(39% 0.120 73)",
+          "oklch(51% 0.133 73)",
+          "oklch(63% 0.133 73)",
+          "oklch(75% 0.100 73)",
+          "oklch(86% 0.060 73)",
+          "oklch(95% 0.027 73)"
+        ]
+      },
+      "hoiatuse-aar-dark": {
+        "role": "warning",
+        "displayName": "Hoiatuse äär (tume)",
+        "canonical": "#fbb315",
+        "tonalRamp": [
+          "oklch(15% 0.075 79)",
+          "oklch(27% 0.116 79)",
+          "oklch(39% 0.149 79)",
+          "oklch(51% 0.166 79)",
+          "oklch(63% 0.166 79)",
+          "oklch(75% 0.124 79)",
+          "oklch(86% 0.075 79)",
+          "oklch(95% 0.033 79)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Ainult praegune hind."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Turu seisu põhiarvud."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Lehe osade pealkirjad."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Kokkuvõtte lause."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Paneeli ja alaosa pealkiri."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Põhitekst."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sildid ja tabeli tekst."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Lisarida ja telje arvud."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "kaks-veergu",
+        "value": "42rem"
+      },
+      {
+        "name": "tabel",
+        "value": "64rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Paneel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Vaikne konteiner ridadele ja mõõdikutele.",
+      "html": "<div class=\"ds-panel\"><strong>Hirmuindeks</strong></div>",
+      "css": ".ds-panel { font: 1rem/1.55 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }"
+    },
+    {
+      "name": "Teisene nupp",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Lehe ainus tavaline nupp: ridade lisamine.",
+      "html": "<button class=\"ds-more\" type=\"button\">Näita rohkem</button>",
+      "css": ".ds-more { font: 1rem/1.55 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 6px; min-height: 2.75rem; padding: .25rem 1.25rem; cursor: pointer; } .ds-more:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Valikumenüü",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Filter või järjestus, silt kohal.",
+      "html": "<label class=\"ds-field\">Turu tüüp <select class=\"ds-select\"><option>Kõik</option></select></label>",
+      "css": ".ds-field { font: 1rem/1.55 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; color: var(--ink); font-size: .875rem; color: var(--muted); } .ds-select { display: block; width: 100%; margin-top: .125rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 6px; min-height: 2.75rem; padding: .25rem .625rem; } .ds-select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hoiatus",
+      "kind": "custom",
+      "refersTo": "alert",
+      "description": "Andmed on vananenud või puuduvad.",
+      "html": "<div class=\"ds-alert\">Mõned andmed on vananenud.</div>",
+      "css": ".ds-alert { font: 1rem/1.55 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; color: var(--ink); background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: .75rem 1rem; }"
+    },
+    {
+      "name": "Mõõdik",
+      "kind": "custom",
+      "refersTo": "meter",
+      "description": "Tõenäosus või indeks, arv on alati kõrval.",
+      "html": "<div class=\"ds-meter\"><i></i></div>",
+      "css": ".ds-meter { position: relative; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; } .ds-meter i { position: absolute; inset: 0 auto 0 0; width: 60%; background: var(--accent); }"
+    },
+    {
+      "name": "Ootuste vahemik",
+      "kind": "custom",
+      "description": "Tunnusmärk: 80% vahemik, mediaan ja praegune hind.",
+      "html": "<div class=\"ds-range\"><i class=\"ds-base\"></i><i class=\"ds-bar\"></i><i class=\"ds-spot\"></i><i class=\"ds-median\"></i></div>",
+      "css": ".ds-range { position: relative; height: 2.25rem; margin: .25rem 9px; } .ds-range i { position: absolute; top: 50%; } .ds-range .ds-base { left: 0; right: 0; height: 1px; background: var(--line); } .ds-range .ds-bar { left: 20%; width: 60%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--accent); opacity: .45; } .ds-range .ds-median { left: 52%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-sizing: border-box; } .ds-range .ds-spot { left: 47%; top: 0; bottom: 0; border-left: 1.5px dashed var(--ink); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ilmateade",
+    "overview": "Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid neile, kes tahavad süveneda.\n\nVälimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, üks sinine kannab andmeid. Miski ei liigu, helenda ega kiirusta takka.\n\nLeht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.",
+    "keyCharacteristics": [
+      "Suur hind ja üks selgitav lause on esimene asi, mida nähakse.",
+      "Üks sinine andmetele, kõik muu neutraalne.",
+      "Varjudeta pinnad, mida eraldab peenike joon.",
+      "Arvud võrdse laiusega, tabelis paremale joondatud.",
+      "Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas."
+    ],
+    "rules": [
+      {
+        "name": "The Sinine On Andmed Rule",
+        "body": "Sinine täide tähendab alati mõõdetud väärtust. Kaunistuseks seda ei kasutata.",
+        "section": "colors"
+      },
+      {
+        "name": "The Märk Enne Värvi Rule",
+        "body": "Suund ja tulu on loetavad ka ilma värvita: märk (+ või −) või nool (▲ ▼) on alati olemas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Joondatud Arvud Rule",
+        "body": "Võrreldavad arvud on `tabular-nums` ja tabelis paremal.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tasane Pind Rule",
+        "body": "Ükski element ei hõlju. Kui midagi on vaja esile tuua, aitab suurus, raskus või koht.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do näita ebakindlust vahemikuna ja kirjuta sama arv ka tekstina.",
+      "Do hoia kaotus ja oodatav tulu suure tõenäosuse kõrval nähtaval.",
+      "Do kasuta sinist (#257de0 / #338ced) ainult andmetele ja fookusele.",
+      "Do anna igale uuele värvile ka tumeda režiimi väärtus.",
+      "Do hoia puudutatavad juhtelemendid vähemalt 2.75rem kõrged."
+    ],
+    "donts": [
+      "Don't kasuta üleminekuvärve, helendust ega mündipilte: leht ei ole krüptoreklaam.",
+      "Don't lisa varje; eraldajaks on toon ja 1px joon.",
+      "Don't näita suunda ega tulu ainult värviga.",
+      "Don't kasuta halli joont (#e3e5e8) juhtelemendi äärena, see on liiga nõrk.",
+      "Don't näita võrreldavaid arve ebavõrdse laiusega numbritega."
+    ]
+  }
+}
