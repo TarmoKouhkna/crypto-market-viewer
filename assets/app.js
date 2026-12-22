@@ -208,7 +208,6 @@ function renderTouch(rows, states) {
 const COLUMNS = [
   ['resolvesAt', 'Tähtaeg', (r) => [f.dateTime(r.resolvesAt)]],
   ['outcome', 'Tulemus', (r) => [r.outcome, el('small', {}, TYPE_NAMES[r.type], reissuedNote(r.market) ? `, ${reissuedNote(r.market)}` : null)]],
-  ['platform', 'Platvorm', (r) => [r.platform]],
   ['probability', 'Tõenäosus', (r) => [f.percent(r.probability)]],
   ['ask', 'Ostuhind', (r) => [f.price(r.ask)]],
   ['win', 'Võit', (r) => [f.usdCents(r.win)]],
@@ -218,16 +217,35 @@ const COLUMNS = [
   ['returnModel', 'Oodatav tulu (mudel, katseline)', (r) => [f.change(r.returnModel)]],
   ['liquidity', 'Likviidsus', (r) => [f.usd(r.liquidity), r.liquid ? null : el('small', {}, 'vähe likviidne')]],
 ];
-const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome', 'platform']);
-const PAGE_SIZE = 25;
-const view = { rows: [], log: null, key: 'resolvesAt', direction: 'asc', limit: PAGE_SIZE };
+const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome']);
+// Kitsal ekraanil on rida kaart: need väljad on kohe näha, ülejäänud nupu taga.
+const CARD_COLUMNS = new Set(['resolvesAt', 'outcome', 'probability', 'loss', 'returnMarket']);
+const narrow = matchMedia('(max-width: 63.99rem)');
+const pageSize = () => (narrow.matches ? 10 : 25);
+const view = { rows: [], log: null, key: 'resolvesAt', direction: 'asc', limit: pageSize(), open: new Set() };
 const $ = (id) => document.getElementById(id);
 
 function setSort(key, direction) {
-  Object.assign(view, { key, direction, limit: PAGE_SIZE });
+  Object.assign(view, { key, direction, limit: pageSize() });
   const value = `${key}:${direction}`;
   $('f-sort').value = [...$('f-sort').options].some((o) => o.value === value) ? value : 'custom';
   renderTable();
+}
+
+function moreButton(r) {
+  const button = el('button', { type: 'button', onclick: () => {
+    const open = !view.open.has(r.key);
+    if (open) view.open.add(r.key); else view.open.delete(r.key);
+    button.closest('tr').classList.toggle('open', open);
+    label(open);
+  } });
+  const label = (open) => {
+    button.textContent = open ? 'Vähem' : 'Rohkem';
+    button.setAttribute('aria-expanded', open);
+    button.setAttribute('aria-label', `${button.textContent}: ${r.outcome}`);
+  };
+  label(view.open.has(r.key));
+  return button;
 }
 
 function renderTable() {
@@ -247,12 +265,14 @@ function renderTable() {
       label, el('span', { attrs: { 'aria-hidden': 'true' } }, active ? (view.direction === 'asc' ? ' ↑' : ' ↓') : ''));
     button.dataset.sort = key;
     return el('th', { className: TEXT_COLUMNS.has(key) ? '' : 'num', attrs: { role: 'columnheader', scope: 'col', 'aria-sort': active ? (view.direction === 'asc' ? 'ascending' : 'descending') : 'none' } }, button);
-  }));
-  const body = rows.map((r) => el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label, cell]) => {
-    const td = el('td', { className: TEXT_COLUMNS.has(key) ? key : 'num', attrs: { role: 'cell' } }, el('span', {}, ...cell(r).filter(Boolean)));
+  }), el('td', { className: 'more' }));
+  // Järjestuse veerg on kaardil alati nähtav, muidu ei oleks järjekord arusaadav.
+  const extra = (key) => (CARD_COLUMNS.has(key) || key === view.key ? '' : ' extra');
+  const body = rows.map((r) => el('tr', { className: view.open.has(r.key) ? 'open' : '', attrs: { role: 'row' } }, ...COLUMNS.map(([key, label, cell]) => {
+    const td = el('td', { className: (TEXT_COLUMNS.has(key) ? key : 'num') + extra(key), attrs: { role: 'cell' } }, el('span', {}, ...cell(r).filter(Boolean)));
     td.dataset.label = label;
     return td;
-  })));
+  }), el('td', { className: 'more', attrs: { role: 'cell' } }, moreButton(r))));
   fill('bets-body', rows.length > 0 && el('table', { attrs: { role: 'table', 'aria-labelledby': 'h-bets' } },
     el('thead', { attrs: { role: 'rowgroup' } }, head), el('tbody', { attrs: { role: 'rowgroup' } }, ...body)));
   if (focused) document.querySelector(`[data-sort="${focused}"]`)?.focus();
@@ -321,9 +341,9 @@ function renderLog(log) {
     el('div', { className: 'pair' }, ...types.filter(([, t]) => t.resolved > 0).map(([name, t]) => calibrationTable(name, t))));
 }
 
-for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = PAGE_SIZE; renderTable(); });
+for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = pageSize(); renderTable(); });
 $('f-sort').addEventListener('change', (e) => { if (e.target.value !== 'custom') setSort(...e.target.value.split(':')); });
-$('bets-more').addEventListener('click', () => { view.limit += PAGE_SIZE; renderTable(); });
+$('bets-more').addEventListener('click', () => { view.limit += pageSize(); renderTable(); });
 $('filters').addEventListener('submit', (e) => e.preventDefault());
 
 let current = null;

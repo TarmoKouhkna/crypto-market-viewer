@@ -166,7 +166,7 @@ Omanik soovib vaoshoitud rohelist ja punast tõusule ja langusele ning positiivs
 
 - **Alla 42rem:** kõik ühes veerus.
 - **Alates 42rem:** ootuste rida, puudutustasemed ja mõõdikud kahes, filtrid kolmes veerus.
-- **Alates 64rem:** panuste võrdlus on tabel; kitsamal ekraanil on iga rida kahe veeruga kaart, mille ees on tulemus.
+- **Alates 64rem:** panuste võrdlus on tabel; kitsamal ekraanil on iga rida kaart.
 
 Leht toimib alates 360 px laiusest ilma külgsuunas kerimiseta.
 
@@ -196,7 +196,7 @@ Lehe tunnusmärk, nagu ilmateate temperatuurivahemik: 8px sinine riba (45% läbi
 8px rada ja sinine täide tõenäosusele või indeksile. Arv on alati kõrval; mõõdik ise on ekraanilugeja eest peidetud.
 
 ### Tables
-Panuste võrdlus on sorditav tabel (0.875rem) või kitsal ekraanil kaardid. Täpsuse logi tabelid on raamita, ridu eraldab joon, laius kuni 34rem.
+Panuste võrdlus on sorditav tabel (0.875rem) või kitsal ekraanil kaardid. Kaardil on kohe näha tulemus, tähtaeg, tõenäosus, kaotus, oodatav tulu (turg) ja järjestuse veerg; ülejäänu avab nupp „Rohkem“. Kaardi tekst on vasakul. Täpsuse logi tabelid on raamita, ridu eraldab joon, laius kuni 34rem.
 
 ### Terms
 Avatav selgitus („Mida need sõnad tähendavad?“) filtrite ees, vaikimisi kinni. Pealkiri on lingivärviga, mõiste 600, seletus tavaline tekst kuni 68ch.
