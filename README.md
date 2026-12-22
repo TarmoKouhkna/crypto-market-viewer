@@ -42,7 +42,7 @@ Tasuta teenus [cron-job.org](https://cron-job.org/en/) saadab GitHubile iga 30 m
    - Teavitus tõrke korral sisse.
 3. **Katse.** Test run peab vastama `204`. Actionsi lehele ilmub käivitus märkega `workflow_dispatch`.
 
-Võti on ainult cron-job.org-is, mitte repos. Sellega saab käivitada, peatada ja kustutada selle repo töövookäivitusi ning tühjendada vahemälu, aga mitte muuta koodi. Kahtluse korral kustuta võti GitHubis: Settings → Developer settings → Fine-grained tokens. Võti aegub 366 päevaga; siis vastab päring `401` ja vaja on uut. Pärast enam kui 25 järjestikust tõrget lülitab teenus töö ise välja.
+Võti on ainult cron-job.org-is, mitte repos. Sellega saab käivitada, peatada ja kustutada selle repo töövookäivitusi ning tühjendada vahemälu, aga mitte muuta koodi. Kahtluse korral kustuta võti GitHubis: Settings → Developer settings → Fine-grained tokens. Võti aegub vormis valitud kuupäeval (vaata vastuse päisest `github-authentication-token-expiration`); siis vastab päring `401` ja vaja on uut. Pärast enam kui 25 järjestikust tõrget lülitab teenus töö ise välja.
 
 Kui GitHubi enda ajastus hakkab tööle, lülita väline töö välja, muidu kogutakse andmeid topelt.
 
