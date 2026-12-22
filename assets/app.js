@@ -327,6 +327,8 @@ $('bets-more').addEventListener('click', () => { view.limit += PAGE_SIZE; render
 $('filters').addEventListener('submit', (e) => e.preventDefault());
 
 let current = null;
+const reveal = () => document.querySelector('main').classList.remove('loading');
+
 async function load() {
   let error = false;
   try {
@@ -342,6 +344,7 @@ async function load() {
     alert.hidden = false;
     fill('updated', 'Andmete aeg puudub');
     for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body', 'log-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
+    reveal();
     return;
   }
   const now = new Date();
@@ -355,6 +358,7 @@ async function load() {
   renderTouch(rows, states);
   renderBets(current, states, rows);
   renderLog(current.log);
+  reveal();
 }
 
 load();
