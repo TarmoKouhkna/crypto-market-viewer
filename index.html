@@ -72,6 +72,12 @@
     <button type="button" id="bets-more" hidden>Näita rohkem</button>
   </section>
 
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">Täpsuse logi</h2>
+    <p class="muted">Kui hästi on turg ja katseline mudel seni tegelikku tulemust ennustanud.</p>
+    <div id="log-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
   <section id="method" aria-labelledby="h-method">
     <h2 id="h-method">Metoodika ja allikad</h2>
     <h3>Kuidas ootused arvutatakse</h3>
@@ -89,6 +95,14 @@
       <li>„Mudel“ on katseline: lognormaalne jaotus ilma suunaeelduseta, volatiilsus viimase 30 päeva hindadest. Puudutuse jaoks kasutatakse barjääri valemit. Pärast suuri hinnaliikumisi peab see kaugeid tasemeid turust tõenäolisemaks.</li>
       <li>Tasu on Polymarketi avaldatud valemi järgi praegu 1% × hind × (1 − hind) osaku kohta. Määr loetakse iga turu andmetest.</li>
       <li>Uuesti avatud puudutusturg loeb hinda alates enda avamisest. See on rea juures kirjas.</li>
+    </ul>
+    <h3>Kuidas täpsust mõõdetakse</h3>
+    <ul>
+      <li>Iga päev kella 8 ja 12 vahel salvestatakse sulgemis- ja puudutusturgude tõenäosused, nii turu kui ka mudeli omad. Salvestatud ridu hiljem ei muudeta. Tulemused lisatakse eraldi kirjetena, kui turg on lahenenud.</li>
+      <li>Rida läheb arvesse alles pärast tähtaega. Puudutusturg saab varem laheneda ainult siis, kui tase puudutati, ja varasem lugemine kallutaks tulemust.</li>
+      <li>Brieri skoor on prognoosi ja tulemuse (1 või 0) vahe ruudu keskmine. 0 on täiuslik; kes ütleb alati 50%, saab 0,250. Suur osa tasemeid on hinnast kaugel ja kerged ennustada, seega võrdle skoori teise veeruga, mitte ainult nulliga.</li>
+      <li>Kalibreerimine näitab, kui tihti prognoosid täitusid: 80–90% prognoosidest peaks täituma umbes 80–90%.</li>
+      <li>Sama tähtaja tasemed sõltuvad samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku tähtajad ei ole üksteisest täiesti sõltumatud.</li>
     </ul>
     <h3>Allikad</h3>
     <ul>

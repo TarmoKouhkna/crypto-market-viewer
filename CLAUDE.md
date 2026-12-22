@@ -8,6 +8,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
 - `index.html`, `assets/` – leht; API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
+- `lib/accuracy.js` – Brieri skoor ja kalibreerimine, arvutatakse kogumisel (`latest.json` väli `log`)
 - `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`
 - `tests/`, `tests/fixtures/` – testid ja päris API-vastused (22.12.2026)
 
@@ -35,6 +36,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Oodatav tulu = p / ask - 1 - tasu / ask. Tasu määr turu väljast `feeSchedule`; tundmatu tasu = `null`.
 - Mudel: lognormaalne, E[S_T] = S_0, 30 päevatootluse volatiilsus. `touch` barjääri valemiga.
 - Puudutusturu aken loetakse iga turu reeglitest: uuesti avatud turg loeb hinda alates enda loomisest. Välja jääb lahendatud turg, mitte tase.
+- Täpsuse skoor: rida loeb alles pärast tähtaega (varem laheneks puudutusturg ainult „jah“-iga), `close` ja `touch` eraldi, alla 30 tähtaja = liiga vähe.
 - Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.
 
 ## Sõnastus

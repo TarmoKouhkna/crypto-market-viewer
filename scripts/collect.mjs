@@ -9,6 +9,7 @@ import { appendFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as c from '../lib/collect.js';
+import { accuracy } from '../lib/accuracy.js';
 import { parseHistory, chartSvg } from '../lib/zscore.js';
 
 const GAMMA = 'https://gamma-api.polymarket.com';
@@ -162,7 +163,7 @@ export async function collect({ out, now = new Date(), get = getJson, fail = [] 
     console.warn(`HOIATUS tulemused: ${e.message}`); // järgmine käivitus proovib uuesti
   }
 
-  snapshot.log = c.logStatus(forecasts, outcomes);
+  snapshot.log = accuracy(forecasts, outcomes, now);
 
   await appendLines(join(out, 'history', `${month}.jsonl`), [c.historyRow(snapshot)]);
   await writeFile(join(out, 'latest.json.tmp'), JSON.stringify(snapshot));

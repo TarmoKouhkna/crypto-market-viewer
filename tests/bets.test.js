@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { betRows, filterRows, sortRows, positiveCounts, touchGroups, outcomeText } from '../lib/bets.js';
-import { logStatus } from '../lib/collect.js';
 import { parseEvent } from '../lib/polymarket.js';
 import { fixture, near, NOW } from './helpers.js';
 
@@ -70,11 +69,4 @@ test('tulemuse sõnastus eristab turutüüpe', () => {
   assert.equal(say({ type: 'touch', strike: 44000, direction: 'down' }, 'no'), 'Ei lange tasemele 44 000 $');
   assert.equal(say({ type: 'range', low: null, high: 36000 }, 'yes'), 'Alla 36 000 $');
   assert.equal(say({ type: 'range', low: 42000, high: 44000 }, 'no'), 'Väljaspool 42 000 $ – 44 000 $');
-});
-
-test('logi seis loeb seotud tasemed ühe tähtajana', () => {
-  const fc = [['1', 'a'], ['2', 'a'], ['3', 'b'], ['1', 'a']].map(([id, r]) => ({ id, r, day: '2026-12-22' }));
-  const s = logStatus(fc, [{ id: '1', y: 1 }, { id: '2', y: 0 }, { id: '3', y: null }]);
-  assert.deepEqual(s, { since: '2026-12-22', forecasts: 4, resolved: 3, deadlines: 1, minDeadlines: 30 });
-  assert.equal(logStatus([], []).since, null);
 });

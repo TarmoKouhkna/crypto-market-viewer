@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. **Pooleli:** puudu on täpsuse logi vaade (Brieri skoor ja kalibreerimine). Logi ise koguneb alates 22.12.2026.
+Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. Avalik leht: https://tarmokouhkna.github.io/crypto-market-viewer/
 
 ## Kohalik käivitamine
 Vaja on Node.js 22 või uuemat; sõltuvusi ei ole.
@@ -43,4 +43,6 @@ Kalshit ei kasutata: selle arendajaleping ei luba API andmeid koguda ega jagada.
 - Ajastatud töö võib hilineda või vahele jääda.
 - GitHub lülitab avalikus repos ajastatud töö välja, kui [60 päeva ei ole olnud tegevust](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Kas haru `data` commit'id loevad tegevusena, ei ole kinnitatud. Uuesti sisse saab töö lülitada Actions-lehelt.
 - Prognoosid logitakse kord päevas kell 8–12 Eesti aja järgi. Kui kõik selle akna käivitused ebaõnnestuvad, jääb päev vahele.
+- Täpsuse logi algab 22.12.2026. Järeldusteks on vaja vähemalt 30 tähtaega iga turutüübi kohta: sulgemisturgudel umbes kuu, puudutusturgudel (umbes viis tähtaega kuus) pool aastat.
+- Platvormide erinevusi leht ei näita, sest teist võrreldavat platvormi ei ole.
 - Andmemaht on hinnanguliselt alla 15 MB aastas.

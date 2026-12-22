@@ -271,11 +271,52 @@ function renderBets(data, states, rows) {
         : `Katseline mudel näitab positiivset tulu ${n.model} real ${n.modelTotal}-st. See ei ole tõend eelisest: mudel lähtub viimase 30 päeva kõikumisest ja võib turust süstemaatiliselt erineda.`));
   }
   if (log) {
-    notes.push(el('p', {}, `Täpsuse logi: ${log.forecasts} prognoosi, neist lahenenud ${log.resolved}, sõltumatuid tähtaegu ${log.deadlines}. `,
-      log.deadlines < log.minDeadlines ? 'Andmeid on järelduste tegemiseks liiga vähe.' : null));
+    notes.push(el('p', {}, `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}. Sõltumatuid tähtaegu: sulgemine ${log.types.close.deadlines}, puudutus ${log.types.touch.deadlines}. `,
+      tooFew(log.types.close, log) || tooFew(log.types.touch, log) ? 'Andmeid on järelduste tegemiseks liiga vähe.' : null));
   }
   fill('bets-notes', flag(states.markets), notes.length > 0 && el('div', { className: 'notes' }, ...notes));
   renderTable();
+}
+
+const tooFew = (t, log) => t.deadlines < log.minDeadlines;
+const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
+const rowCount = (n) => (n === 1 ? '1 rida' : `${n} rida`);
+
+function calibrationTable(name, t) {
+  const cell = (c) => el('td', { className: 'num' }, c.n ? f.percent(c.actual, 0) : '–', c.n > 0 && el('small', {}, rowCount(c.n)));
+  const bins = t.calibration.market.map((m, i) => ({ i, m, model: t.calibration.model[i] })).filter((b) => b.m.n || b.model.n);
+  return el('table', { className: 'plain' },
+    el('caption', {}, `${name}: kui tihti prognoosid täitusid`),
+    el('thead', {}, el('tr', {}, th('Prognoos', 'col'), th('Turg', 'col', 'num'), th('Mudel', 'col', 'num'))),
+    el('tbody', {}, ...bins.map((b) => el('tr', {}, th(`${b.i * 10}–${b.i * 10 + 10}%`, 'row'), cell(b.m), cell(b.model)))));
+}
+
+function renderLog(log) {
+  if (!log?.types || log.forecasts === 0) {
+    fill('log-body', el('p', {}, 'Logis ei ole veel ühtegi prognoosi.'));
+    return;
+  }
+  const status = el('p', {}, `Alates ${f.plainDate(log.since)} on kirjas ${log.forecasts} prognoosi ${log.days === 1 ? 'ühelt päevalt' : `${log.days} päevalt`}. `,
+    `Tulemus on teada ${rowCount(log.resolved).replace('rida', 'real')}, ootel on ${log.waiting}.`,
+    log.voided > 0 && ` Tühistatud turge jäi välja: ${log.voided}.`);
+  if (log.resolved === 0) {
+    fill('log-body', status, el('p', {}, el('strong', {}, 'Andmeid on järelduste tegemiseks liiga vähe.'),
+      log.nextDeadline && ` Järgmine tähtaeg on ${f.dateTime(log.nextDeadline)}, tulemused lisanduvad pärast seda.`));
+    return;
+  }
+  const types = [['close', 'Sulgemine'], ['touch', 'Puudutus']].map(([key, name]) => [name, log.types[key]]);
+  const few = types.filter(([, t]) => tooFew(t, log));
+  fill('log-body', status,
+    few.length > 0 && el('p', {}, el('strong', {}, 'Andmeid on järelduste tegemiseks liiga vähe'),
+      ` (${few.map(([name, t]) => `${name.toLowerCase()}: ${t.deadlines} tähtaega ${log.minDeadlines}-st`).join('; ')}).`),
+    el('table', { className: 'plain' },
+      el('caption', {}, 'Brieri skoor: väiksem on täpsem'),
+      el('thead', {}, el('tr', {}, th('Turu tüüp', 'col'), th('Turg', 'col', 'num'), th('Mudel', 'col', 'num'))),
+      el('tbody', {}, ...types.map(([name, t]) => el('tr', {},
+        el('th', { attrs: { scope: 'row' } }, name, el('small', {}, `${rowCount(t.resolved)}, tähtaegu ${t.deadlines}`)),
+        el('td', { className: 'num' }, f.score(t.brier.market)),
+        el('td', { className: 'num' }, f.score(t.brier.model)))))),
+    el('div', { className: 'pair' }, ...types.filter(([, t]) => t.resolved > 0).map(([name, t]) => calibrationTable(name, t))));
 }
 
 for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = PAGE_SIZE; renderTable(); });
@@ -298,7 +339,7 @@ async function load() {
     alert.replaceChildren(el('p', {}, 'Andmeid ei õnnestunud laadida. Proovi lehte mõne minuti pärast uuesti avada.'));
     alert.hidden = false;
     fill('updated', 'Andmete aeg puudub');
-    for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
+    for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body', 'log-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
     return;
   }
   const now = new Date();
@@ -311,6 +352,7 @@ async function load() {
   const rows = betRows(current.sources.markets.data?.markets ?? [], now);
   renderTouch(rows, states);
   renderBets(current, states, rows);
+  renderLog(current.log);
 }
 
 load();
