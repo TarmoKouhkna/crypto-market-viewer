@@ -12,6 +12,8 @@
   --page: #ffffff; --sky: #bfe0fb; --ink: #0c2348; --muted: #4a5f80; --line: #cfdff0; --control: #6b81a3;
   --data: #1b56b8; --track: #dbeafa; --ridge: #1b56b8; --on-ridge: #ffffff; --fan: #7db6ef; --orb: #ffc42e;
   --link: #1b56b8; --focus: #0c2348; --warn-bg: #fff1c9; --warn-line: #a86b00; --up: #00695c; --down: #b3341c;
+  /* Hinnamuutuse silt: samad toonid mõlemas režiimis, sest tekst on värvilisel pinnal, mitte taeval. */
+  --rise: #39c5bb; --on-rise: #0c2348; --fall: #c4383f; --on-fall: #ffffff;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -71,9 +73,8 @@ header p { margin: 0; order: 3; flex-basis: 100%; }
 .price { font-size: 1.125rem; }
 .price strong { display: block; font-size: min(2.75rem, 14vw); line-height: 1.1; letter-spacing: -.02em; }
 .price :is(.up, .down) { display: inline-block; padding: 0 .5rem; border-radius: 6px; font-weight: 650; }
-/* Samad toonid mõlemas režiimis: tekst on värvilisel pinnal, sest taeva peal ei oleks need loetavad. */
-.price .up { background: #39c5bb; color: #0c2348; }
-.price .down { background: #c4383f; color: #ffffff; }
+.price .up { background: var(--rise); color: var(--on-rise); }
+.price .down { background: var(--fall); color: var(--on-fall); }
 .scene { position: relative; height: 100%; overflow: hidden; }
 main:not(.loading) #land:empty { height: 2rem; margin: 0; }
 main:not(.loading):has(#land:empty) #summary { min-height: 0; }

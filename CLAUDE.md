@@ -7,7 +7,7 @@ GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. 
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
 - `index.html`, `assets/` – leht; API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
-- `assets/theme.js` – hele/tume režiim enne stiile; värvid ainult `style.css` muutujatena (`data-theme`), mitte `prefers-color-scheme`
+- `assets/theme.js` – hele/tume režiim enne stiile; värvid ainult `style.css` muutujatena (`data-theme`), mitte `prefers-color-scheme`; hinnamuutuse sildi toonid (`--rise`, `--fall`) valis omanik ja need on mõlemas režiimis samad
 - `assets/fonts/` – Bricolage Grotesque (OFL); teises failis on ainult š ja ž
 - `lib/landscape.js` – päise maastik: 30 päeva hind (`price.history`), praegune hind, turu 80% vahemik
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
@@ -45,4 +45,5 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 ## Sõnastus
 Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures täpsuse logi seis.
 Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba (kõik kolm on 22.12.2026 antud).
+Iga push `main`-i avaldab lehe: tee muudatus tööharus ja küsi iga kord enne luba.
 Push'i `main` ja tööharu eraldi käskudega: ühes käsus koos ei käivitanud GitHub `main`-i tööd.
