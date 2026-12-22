@@ -1,6 +1,6 @@
 import * as f from '../lib/format.js';
 import { SOURCES, sourceState } from '../lib/freshness.js';
-import { summarySentence } from '../lib/summary.js';
+import { summarySentence, expectationRows } from '../lib/summary.js';
 import { zone } from '../lib/zscore.js';
 import { betRows, filterRows, sortRows, positiveCounts, betVerdict, closestNote, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
 
@@ -61,8 +61,6 @@ function renderSummary(data, states, rows, now) {
     el('p', {}, sentence));
 }
 
-const TARGETS = [['today', 'Täna'], ['weekEnd', 'Nädala lõpp'], ['monthEnd', 'Kuu lõpp']];
-
 /** Ühine hinnatelg kõigi ridade jaoks. */
 function priceScale(values) {
   const [lo, hi] = [Math.min(...values), Math.max(...values)];
@@ -81,14 +79,14 @@ function rangeText(e) {
   return `${e.p10 === null ? 'alumine piir puudub' : f.usd(e.p10)} – ${e.p90 === null ? 'ülemine piir puudub' : f.usd(e.p90)}`;
 }
 
-function expectationRow(label, e, scale, spot, now) {
+function expectationRow({ label, e, missing }, scale, spot, now) {
   const where = el('div', { className: 'where' }, el('h3', {}, label));
   if (!e?.resolvesAt) {
     where.append(el('p', { className: 'muted' }, 'Sobivat turgu ei ole.'));
     return el('div', { className: 'row' }, where);
   }
   where.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)));
-  if (!e.exact) where.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(e.target)} turul ei ole, kasutan lähimat.`));
+  for (const date of missing) where.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(date)} turul ei ole, kasutan lähimat.`));
   if (Date.parse(e.resolvesAt) <= now) where.append(el('span', { className: 'flag' }, 'See tähtaeg on juba möödas'));
   const pair = (k, ...v) => el('div', {}, el('dt', {}, k), el('dd', {}, ...v));
   const figures = el('dl', { className: 'figures' },
@@ -118,9 +116,10 @@ function renderExpectations(data, states, now) {
     return;
   }
   const spot = data.sources.price.data?.value ?? null;
-  const values = TARGETS.flatMap(([k]) => [exp[k]?.p10, exp[k]?.median, exp[k]?.p90]).concat(spot).filter((v) => typeof v === 'number');
+  const targets = expectationRows(exp);
+  const values = targets.flatMap(({ e }) => [e?.p10, e?.median, e?.p90]).concat(spot).filter((v) => typeof v === 'number');
   const scale = values.length > 1 ? priceScale(values) : null;
-  const rows = TARGETS.map(([k, label]) => expectationRow(label, exp[k], scale, spot, now));
+  const rows = targets.map((t) => expectationRow(t, scale, spot, now));
   const axis = scale && el('div', { className: 'row axis-row', attrs: { 'aria-hidden': 'true' } }, el('div', { className: 'where' }),
     el('div', { className: 'axis' }, ...scale.ticks.map((t) => percentLeft(el('span', {}, f.usd(t)), scale.pos(t)))));
   fill('expectations-body',

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as f from '../lib/format.js';
 import { sourceState } from '../lib/freshness.js';
-import { summarySentence } from '../lib/summary.js';
+import { summarySentence, expectationRows } from '../lib/summary.js';
 import { zone, parseHistory, chartSvg } from '../lib/zscore.js';
 
 const plain = (s) => s.replace(/[\u00a0\u202f]/g, ' ');
@@ -73,4 +73,14 @@ test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   assert.doesNotMatch(html + app, /(?:href|src)="?\//);
   assert.doesNotMatch(html + app, /polymarket\.com|kalshi/i);
   assert.doesNotMatch(css, /url\(/);
+});
+
+test('ootuste pealkiri vastab tegelikule tähtajale', () => {
+  const e = (target, day, exact) => ({ target, resolvesAt: `2026-12-${day}T17:00:00.000Z`, exact });
+  const labels = (x) => expectationRows(x).map((r) => r.label);
+  const month = e('2026-12-31', 28, false);
+  assert.deepEqual(labels({ today: e('2026-12-22', 22, true), weekEnd: e('2026-12-27', 27, true), monthEnd: month }), ['Täna', 'Nädala lõpp', 'Kuu lõpule lähim']);
+  assert.deepEqual(labels({ today: e('2026-12-22', 23, false), weekEnd: null, monthEnd: null }), ['Lähim tähtaeg', 'Nädala lõpp', 'Kuu lõpp']);
+  const sunday = expectationRows({ today: e('2026-12-27', 27, true), weekEnd: e('2026-12-27', 27, true), monthEnd: e('2026-12-31', 27, false) });
+  assert.deepEqual(sunday.map((r) => [r.label, r.missing]), [['Täna ja nädala lõpp', ['2026-12-31']]]);
 });
