@@ -33,7 +33,8 @@
 
   <section id="expectations" aria-labelledby="h-expectations">
     <h2 id="h-expectations">Turu ootused</h2>
-    <p class="muted">Ennustusturgude hindadest tuletatud Bitcoini hind kolmel tähtajal. Joon näitab 80% vahemikku, täpp mediaani.</p>
+    <p class="muted">Ennustusturgude hindadest tuletatud Bitcoini hind kolmel tähtajal. </p>
+    <p class="muted">Mediaan (täpp) on keskpunkt: turg peab sama tõenäoliseks, et hind on sellest üle või alla. 80% vahemik (sinine riba) tähendab, et turu hinnangul jääb hind selle sisse umbes 80% tõenäosusega.</p>
     <div id="expectations-body"><p class="muted">Laadin andmeid…</p></div>
   </section>
 
@@ -52,6 +53,21 @@
     <h2 id="h-bets">Panuste võrdlus</h2>
     <p class="muted">Iga turu „jah“ ja „ei“ pool. Võit, kaotus ja tasu on 100 $ panuse kohta.</p>
     <div id="bets-notes"></div>
+    <details class="terms">
+      <summary>Mida need sõnad tähendavad?</summary>
+      <dl>
+        <dt>Sulgemine, vahemik, puudutus</dt>
+        <dd>Sulgemine: kas hind on tähtajal üle taseme. Vahemik: kas hind on tähtajal kahe taseme vahel. Puudutus: kas hind käib enne tähtaega korrakski sellel tasemel.</dd>
+        <dt>Ostuhind</dt>
+        <dd>Mitu senti maksab osak, mille eest saab 1 $, kui tulemus täitub. Kui ei täitu, on osak väärtusetu.</dd>
+        <dt>Võit ja kaotus</dt>
+        <dd>Mida 100 $ panus tooks või maksaks. Tasu lisandub panusele, seepärast on kaotus veidi üle 100 $.</dd>
+        <dt>Oodatav tulu</dt>
+        <dd>Keskmine tulemus, kui sama panust saaks korrata väga palju kordi. −2% tähendab keskmiselt 2 $ kaotust iga 100 $ kohta. „Turg“ arvestab turu tõenäosust, „mudel“ meie katselist arvutust.</dd>
+        <dt>Likviidsus</dt>
+        <dd>Kui palju raha on turul pakkumistes. Vähe likviidsel panusel on pakkumisi vähe või hinnavahe suur, seega ei saa selle tõenäosust usaldada.</dd>
+      </dl>
+    </details>
     <form id="filters" class="filters">
       <label>Tähtaeg <select id="f-deadline"><option value="">Kõik</option></select></label>
       <label>Turu tüüp <select id="f-type"><option value="">Kõik</option><option value="close">Sulgemine</option><option value="range">Vahemik</option><option value="touch">Puudutus</option></select></label>

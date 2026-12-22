@@ -198,6 +198,9 @@ Lehe tunnusmärk, nagu ilmateate temperatuurivahemik: 8px sinine riba (45% läbi
 ### Tables
 Panuste võrdlus on sorditav tabel (0.875rem) või kitsal ekraanil kaardid. Täpsuse logi tabelid on raamita, ridu eraldab joon, laius kuni 34rem.
 
+### Terms
+Avatav selgitus („Mida need sõnad tähendavad?“) filtrite ees, vaikimisi kinni. Pealkiri on lingivärviga, mõiste 600, seletus tavaline tekst kuni 68ch.
+
 ### Notices
 - **Hoiatus:** kollane pind ja 4px äär lehe ülaosas, ainult andmete vea või vananemise korral.
 - **Märge allika juures:** väike tekst märgiga ⚠.
