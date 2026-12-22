@@ -145,6 +145,9 @@ Mõõdikud on ümarate otstega (12px kõrged), juhtelemendid 10px nurkadega, nup
 ### Landscape
 `lib/landscape.js` arvutab kohad protsentides. Praegune hetk on 60% peal. Mõõtkava ei alga nullist, seepärast on 30 päeva madalaim ja kõrgeim hind pildil kirjas; väike kõikumine ei tohi paista mäestikuna (vahemik vähemalt 12% hinnast). Puuduvat osa ei joonistata ja selle asemel on tekst „puudub“. Kogu sisu on ka ekraanilugeja tekstina. Väga suure kirjaga jäävad sildid ära, sest samad arvud on allpool.
 
+### Logo
+Bitcoini märk (`assets/icon.svg`, paomedia small-n-flat, avalik omand) on ainult päises nime ees ja brauseri ikoonina. Värve ei muudeta. Märk on kaunistav, seega ekraanilugeja seda ei loe.
+
 ### Mode Button
 Päises paremal, tekst ütleb, mis režiim tuleb vajutamisel. Alguses kehtib seadme seade; valik jääb brauserisse. Skriptita on nupp peidus.
 
@@ -170,7 +173,7 @@ Kõrgus vähemalt 2.75rem, nähtav äär. Põhinuppu ei ole, sest leht ei kutsu 
 - **Do** anna igale uuele värvile mõlema režiimi väärtus.
 
 ### Don't:
-- **Don't** kasuta üleminekuvärve, helendust ega mündipilte: leht ei ole krüptoreklaam.
+- **Don't** kasuta üleminekuvärve, helendust ega muid mündipilte peale logo: leht ei ole krüptoreklaam.
 - **Don't** lisa raame ega varje sisu ümber.
 - **Don't** näita suunda ega tulu ainult värviga.
 - **Don't** lisa taevasse pilvi, tähti ega muud, mis ei ole andmed.
