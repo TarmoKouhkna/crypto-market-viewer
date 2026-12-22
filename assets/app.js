@@ -1,11 +1,12 @@
 import * as f from '../lib/format.js';
-import { SOURCES, sourceState } from '../lib/freshness.js';
+import { t } from '../lib/lang.js';
+import { SOURCES, sourceName, sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
 import { landscape, SPLIT } from '../lib/landscape.js';
-import { zone, LOW, HIGH } from '../lib/zscore.js';
-import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
+import { zone, LOW, HIGH, REF_LABELS } from '../lib/zscore.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, typeName } from '../lib/bets.js';
 
-const DATA_URL = 'data/latest.json';
+const DATA = new URL('../data/', import.meta.url); // sama kaust mõlema keele lehel
 const RELOAD_MS = 5 * 60000;
 
 /** Elemendi loomine ainult tekstisõlmedega: API tekst ei jõua kunagi HTML-ina lehele. */
@@ -23,15 +24,15 @@ const signed = (value) => { const text = f.change(value); return el('span', { cl
 const percentLeft = (node, value) => { node.style.left = `${value}%`; return node; };
 
 function flag({ state, time }) {
-  if (state === 'stale') return el('span', { className: 'flag' }, `Vananenud: seis ${f.dateTime(time)}`);
-  if (state === 'failed') return el('span', { className: 'flag' }, `Viimane päring ebaõnnestus, seis ${f.dateTime(time)}`);
+  if (state === 'stale') return el('span', { className: 'flag' }, t(`Vananenud: seis ${f.dateTime(time)}`, `Out of date: as of ${f.dateTime(time)}`));
+  if (state === 'failed') return el('span', { className: 'flag' }, t(`Viimane päring ebaõnnestus, seis ${f.dateTime(time)}`, `Last request failed, as of ${f.dateTime(time)}`));
   return null;
 }
 
 function renderHeader(data, states, now) {
-  fill('updated', `Andmed kogutud ${f.dateTime(data.generatedAt)} (${f.ago(data.generatedAt, now)})`);
-  const names = (s) => Object.keys(SOURCES).filter((k) => states[k].state === s).map((k) => SOURCES[k].name).join(', ');
-  const lines = [['stale', 'Vananenud andmed'], ['failed', 'Viimane päring ebaõnnestus, näitan eelmist väärtust'], ['missing', 'Andmed puuduvad']]
+  fill('updated', t(`Andmed kogutud ${f.dateTime(data.generatedAt)} (${f.ago(data.generatedAt, now)})`, `Data collected ${f.dateTime(data.generatedAt)} Estonian time (${f.ago(data.generatedAt, now)})`));
+  const names = (s) => Object.keys(SOURCES).filter((k) => states[k].state === s).map((k) => sourceName(k)).join(', ');
+  const lines = [['stale', t('Vananenud andmed', 'Out-of-date data')], ['failed', t('Viimane päring ebaõnnestus, näitan eelmist väärtust', 'Last request failed, showing the previous value')], ['missing', t('Andmed puuduvad', 'Data not available')]]
     .map(([s, label]) => names(s) && el('p', {}, el('strong', {}, `${label}: `), names(s))).filter(Boolean);
   const alert = document.getElementById('alert');
   alert.replaceChildren(...lines);
@@ -51,18 +52,18 @@ function renderSummary(data, states, rows, now) {
   if (price && price.change24h !== null) {
     const text = f.change(price.change24h);
     const tone = f.tone(text);
-    change = el('span', {}, el('span', { className: tone }, `${{ up: '▲ ', down: '▼ ' }[tone] ?? ''}${text}`), ' ööpäevaga');
+    change = el('span', {}, el('span', { className: tone }, `${{ up: '▲ ', down: '▼ ' }[tone] ?? ''}${text}`), t(' ööpäevaga', ' in 24 hours'));
   }
   const counts = positiveCounts(rows);
   const none = usableState(states.markets) && counts.total > 0 && counts.market === 0;
   fill('summary-body',
     el('div', { className: 'answer' },
       el('p', { className: 'verdict' }, betHeadline(counts, states.markets.state)),
-      el('p', { className: 'lead' }, none ? `Nii on see turu hindade järgi ja pärast tasusid. ${closestNote(counts)}` : betVerdict(counts, states.markets.state),
-        ' ', el('a', { href: '#bets' }, 'Vaata panuste võrdlust'))),
+      el('p', { className: 'lead' }, none ? t(`Nii on see turu hindade järgi ja pärast tasusid. ${closestNote(counts)}`, `That is by market prices and after fees. ${closestNote(counts)}`) : betVerdict(counts, states.markets.state),
+        ' ', el('a', { href: '#bets' }, t('Vaata panuste võrdlust', 'See the bet comparison')))),
     el('div', { className: 'now' },
       price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
-        : el('p', { className: 'price' }, el('span', {}, 'BTC hind puudub')),
+        : el('p', { className: 'price' }, el('span', {}, t('BTC hind puudub', 'BTC price not available'))),
       price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price))),
     el('p', {}, sentence));
 }
@@ -83,8 +84,8 @@ function renderLand(data, states, now) {
   const at = (node, top) => { node.style.top = `${top}%`; return node; };
   const orb = percentLeft(at(el('i', { className: 'orb' }), spot), SPLIT);
   const text = [
-    ridge ? `Hind oli ${ridge.days} päeva tagasi ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.` : 'Möödunud päevade hinnad puuduvad.',
-    fan ? `Turg ootab ajaks ${f.dateTime(fan.last.resolvesAt)} hinda vahemikus ${f.usd(fan.last.p10)} kuni ${f.usd(fan.last.p90)} umbes 80% tõenäosusega.` : 'Turu ootus puudub.'];
+    ridge ? t(`Hind oli ${ridge.days} päeva tagasi ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.`, `The price was ${f.usd(ridge.first)} ${ridge.days} days ago and is now ${f.usd(price.value)}; in between it ranged from ${f.usd(ridge.low)} to ${f.usd(ridge.high)}.`) : t('Möödunud päevade hinnad puuduvad.', 'Prices for past days are not available.'),
+    fan ? t(`Turg ootab ajaks ${f.dateTime(fan.last.resolvesAt)} hinda vahemikus ${f.usd(fan.last.p10)} kuni ${f.usd(fan.last.p90)} umbes 80% tõenäosusega.`, `By ${f.dateTime(fan.last.resolvesAt)}, the market expects a price between ${f.usd(fan.last.p10)} and ${f.usd(fan.last.p90)} with about 80% probability.`) : t('Turu ootus puudub.', 'Market expectation not available.')];
   fill('land', el('div', { className: 'scene', attrs: { role: 'img', 'aria-label': text.join(' ') } },
     svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
       fan && svg('polygon', { class: 'fan', points: fan.points }),
@@ -93,47 +94,48 @@ function renderLand(data, states, now) {
     orb,
     fan && at(el('span', { className: 'tag high' }, f.usd(fan.last.p90)), fan.high),
     fan && at(el('span', { className: 'tag low' }, f.usd(fan.last.p10)), fan.low),
-    el('span', { className: ridge ? 'past' : 'past none' }, ridge ? `${ridge.days} päeva: ` : '30 päeva hinnad puuduvad', ridge && el('span', {}, `${f.usd(ridge.low)} – ${f.usd(ridge.high)}`)),
-    el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, 'Turu ootus '), `${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, el('span', { className: 'wide' }, ', 80% vahemik')] : ['Turu ootus puudub']))));
+    el('span', { className: ridge ? 'past' : 'past none' }, ridge ? t(`${ridge.days} päeva: `, `${ridge.days} days: `) : t('30 päeva hinnad puuduvad', '30-day prices not available'), ridge && el('span', {}, `${f.usd(ridge.low)} – ${f.usd(ridge.high)}`)),
+    el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, t('Turu ootus ', 'Market expectation, ')), t(`${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, `${fan.days} ${fan.days === 1 ? 'day' : 'days'} ahead`), el('span', { className: 'wide' }, t(', 80% vahemik', ', 80% range'))] : [t('Turu ootus puudub', 'Market expectation not available')]))));
 }
 
 function rangeText(e) {
-  if (e.p10 === null && e.p90 === null) return 'puudub';
-  return `${e.p10 === null ? 'alumine piir puudub' : f.usd(e.p10)} – ${e.p90 === null ? 'ülemine piir puudub' : f.usd(e.p90)}`;
+  if (e.p10 === null && e.p90 === null) return t('puudub', 'not available');
+  return `${e.p10 === null ? t('alumine piir puudub', 'no lower bound') : f.usd(e.p10)} – ${e.p90 === null ? t('ülemine piir puudub', 'no upper bound') : f.usd(e.p90)}`;
 }
 
 function expectationColumn({ label, e, missing }, now) {
   const box = el('div', {}, el('h3', {}, label));
   if (!e?.resolvesAt) {
-    box.append(el('p', { className: 'muted' }, 'Sobivat turgu ei ole.'));
+    box.append(el('p', { className: 'muted' }, t('Sobivat turgu ei ole.', 'No suitable market.')));
     return box;
   }
   box.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)),
-    el('p', { className: 'big' }, e.median === null ? 'Mediaan puudub' : f.usd(e.median)),
-    el('p', {}, `80% vahemik: ${rangeText(e)}`),
-    e.up === null ? el('p', {}, 'Tõus ja langus: puudub') : el('p', { className: 'balance' },
-      el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)} tõus`), ' ',
-      el('span', { className: 'down' }, `▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)} langus`)));
-  for (const date of missing) box.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(date)} turul ei ole, kasutan lähimat.`));
-  if (Date.parse(e.resolvesAt) <= now) box.append(el('span', { className: 'flag' }, 'See tähtaeg on juba möödas'));
+    el('p', { className: 'big' }, e.median === null ? t('Mediaan puudub', 'Median not available') : f.usd(e.median)),
+    el('p', {}, t(`80% vahemik: ${rangeText(e)}`, `80% range: ${rangeText(e)}`)),
+    e.up === null ? el('p', {}, t('Tõus ja langus: puudub', 'Rise and fall: not available')) : el('p', { className: 'balance' },
+      el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)} ${t('tõus', 'rise')}`), ' ',
+      el('span', { className: 'down' }, `▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)} ${t('langus', 'fall')}`)));
+  for (const date of missing) box.append(el('p', { className: 'muted' }, t(`Tähtaega ${f.plainDate(date)} turul ei ole, kasutan lähimat.`, `The market has no deadline on ${f.plainDate(date)}, so the nearest one is used.`)));
+  if (Date.parse(e.resolvesAt) <= now) box.append(el('span', { className: 'flag' }, t('See tähtaeg on juba möödas', 'This deadline has already passed')));
   return box;
 }
 
 function renderExpectations(data, states, now) {
   const exp = data.expectations;
   if (!exp || states.markets.state === 'missing') {
-    fill('expectations-body', el('p', {}, 'Ennustusturgude andmed puuduvad.'));
+    fill('expectations-body', el('p', {}, t('Ennustusturgude andmed puuduvad.', 'Prediction market data is not available.')));
     return;
   }
   const spot = data.sources.price.data?.value ?? null;
   fill('expectations-body',
     flag(states.markets),
-    el('div', { className: 'days' }, ...expectationRows(exp).map((t) => expectationColumn(t, now))),
-    spot && el('p', { className: 'muted' }, `Tõus ja langus on võrreldud hinnaga ${f.usd(spot)}.`));
+    el('div', { className: 'days' }, ...expectationRows(exp).map((row) => expectationColumn(row, now))),
+    spot && el('p', { className: 'muted' }, t(`Tõus ja langus on võrreldud hinnaga ${f.usd(spot)}.`, `Rise and fall are relative to ${f.usd(spot)}.`)));
 }
 
 const FEAR_LABELS = {
-  'Extreme Fear': 'äärmine hirm', Fear: 'hirm', Neutral: 'neutraalne', Greed: 'ahnus', 'Extreme Greed': 'äärmine ahnus',
+  'Extreme Fear': t('äärmine hirm', 'extreme fear'), Fear: t('hirm', 'fear'), Neutral: t('neutraalne', 'neutral'),
+  Greed: t('ahnus', 'greed'), 'Extreme Greed': t('äärmine ahnus', 'extreme greed'),
 };
 
 function renderState(data, states) {
@@ -142,7 +144,7 @@ function renderState(data, states) {
   // Näit on märk skaalal; kriipsud on tsoonide piirid.
   const scale = (value, ...limits) => el('div', { className: 'scale', attrs: { 'aria-hidden': 'true' } },
     ...limits.map((v) => percentLeft(el('b'), v)), percentLeft(el('i'), Math.min(100, Math.max(0, value))));
-  const none = () => el('p', {}, 'Andmed puuduvad.');
+  const none = () => el('p', {}, t('Andmed puuduvad.', 'Data not available.'));
 
   const fg = s.fearGreed.data;
   let fear = [none()];
@@ -151,7 +153,7 @@ function renderState(data, states) {
     fear = [
       el('p', { className: 'big' }, String(fg.value), el('small', {}, ` / 100${label ? `, ${label}` : ''}`)),
       scale(fg.value),
-      el('p', { className: 'muted' }, '0 on äärmine hirm, 100 äärmine ahnus. Allikas: ',
+      el('p', { className: 'muted' }, t('0 on äärmine hirm, 100 äärmine ahnus. Allikas: ', '0 is extreme fear, 100 is extreme greed. Source: '),
         el('a', { href: 'https://alternative.me/crypto/fear-and-greed-index/' }, 'alternative.me'), `, ${f.date(fg.observedAt)}`),
       flag(states.fearGreed)];
   }
@@ -160,9 +162,9 @@ function renderState(data, states) {
   const realized = s.realizedCap.data;
   const capital = [
     ...(cap ? [el('p', { className: 'big' }, f.usdBillions(cap.value)),
-      el('p', { className: 'muted' }, `Allikas: CoinGecko, ${f.dateTime(cap.observedAt)}`), flag(states.marketCap)] : [none()]),
-    realized && el('p', {}, `Realiseeritud väärtus: ${f.usdBillions(realized.value)}`),
-    realized && el('p', { className: 'muted' }, `Müntide väärtus nende viimase liikumise hinnas. Allikas: BGeometrics, ${f.plainDate(realized.observedAt)}`),
+      el('p', { className: 'muted' }, t(`Allikas: CoinGecko, ${f.dateTime(cap.observedAt)}`, `Source: CoinGecko, ${f.dateTime(cap.observedAt)}`)), flag(states.marketCap)] : [none()]),
+    realized && el('p', {}, t(`Realiseeritud väärtus: ${f.usdBillions(realized.value)}`, `Realized cap: ${f.usdBillions(realized.value)}`)),
+    realized && el('p', { className: 'muted' }, t(`Müntide väärtus nende viimase liikumise hinnas. Allikas: BGeometrics, ${f.plainDate(realized.observedAt)}`, `The value of all coins at the price when each last moved. Source: BGeometrics, ${f.plainDate(realized.observedAt)}`)),
     realized && flag(states.realizedCap)];
 
   const z = s.zScore.data;
@@ -173,31 +175,35 @@ function renderState(data, states) {
     score = [
       el('p', { className: 'big' }, f.decimal(z.value), el('small', {}, `, ${zone(z.value)}`)),
       scale(place(z.value), place(LOW), place(HIGH)),
-      el('p', { className: 'muted' }, `Seis ${f.plainDate(z.observedAt)}. Allikas: BGeometrics, tasuta andmed on seitse päeva hilinenud.`),
+      el('p', { className: 'muted' }, t(`Seis ${f.plainDate(z.observedAt)}. Allikas: BGeometrics, tasuta andmed on seitse päeva hilinenud.`, `As of ${f.plainDate(z.observedAt)}. Source: BGeometrics; the free data is seven days behind.`)),
       flag(states.zScore)];
-    const picture = el('div', { className: 'zchart', attrs: { role: 'img', 'aria-label': `MVRV Z-Score ${f.plainDate(z.from)} kuni ${f.plainDate(z.observedAt)}: madalaim ${f.decimal(z.min)}, kõrgeim ${f.decimal(z.max)}, viimane ${f.decimal(z.value)}.` } });
-    loadChart(z.observedAt).then((node) => node && picture.replaceChildren(node.cloneNode(true)));
+    const picture = el('div', { className: 'zchart', attrs: { role: 'img', 'aria-label': t(`MVRV Z-Score ${f.plainDate(z.from)} kuni ${f.plainDate(z.observedAt)}: madalaim ${f.decimal(z.min)}, kõrgeim ${f.decimal(z.max)}, viimane ${f.decimal(z.value)}.`, `MVRV Z-Score from ${f.plainDate(z.from)} to ${f.plainDate(z.observedAt)}: lowest ${f.decimal(z.min)}, highest ${f.decimal(z.max)}, latest ${f.decimal(z.value)}.`) } });
+    loadChart(z).then((node) => node && picture.replaceChildren(node.cloneNode(true)));
     chart = el('div', { className: 'zscore' }, picture, el('div', {},
-      el('h3', {}, 'Z-Score nelja aasta jooksul'),
-      el('p', {}, `Madalaim näit on ${f.decimal(z.min)} ja kõrgeim ${f.decimal(z.max)}. ${s.mvrv.data ? `MVRV suhe oli ${f.plainDate(s.mvrv.data.observedAt)} ${f.decimal(s.mvrv.data.value)}.` : 'MVRV suhe puudub.'}`),
-      el('p', {}, 'Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi. Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.')));
+      el('h3', {}, t('Z-Score nelja aasta jooksul', 'Z-Score over four years')),
+      el('p', {}, t(`Madalaim näit on ${f.decimal(z.min)} ja kõrgeim ${f.decimal(z.max)}. `, `The lowest reading is ${f.decimal(z.min)} and the highest ${f.decimal(z.max)}. `),
+        s.mvrv.data ? t(`MVRV suhe oli ${f.plainDate(s.mvrv.data.observedAt)} ${f.decimal(s.mvrv.data.value)}.`, `The MVRV ratio was ${f.decimal(s.mvrv.data.value)} on ${f.plainDate(s.mvrv.data.observedAt)}.`)
+          : t('MVRV suhe puudub.', 'The MVRV ratio is not available.')),
+      el('p', {}, t('Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi. Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.', 'The Z-Score compares market cap with realized cap. It describes months and years, not days, and does not affect the probabilities on this page. The 0 and 7 limits are a common convention, not a rule.'))));
   }
 
   fill('state-body',
-    el('div', { className: 'tiles' }, tile('Hirmu ja ahnuse indeks', ...fear), tile('Turuväärtus', ...capital), tile('MVRV Z-Score', ...score)),
+    el('div', { className: 'tiles' }, tile(t('Hirmu ja ahnuse indeks', 'Fear and greed index'), ...fear), tile(t('Turuväärtus', 'Market cap'), ...capital), tile('MVRV Z-Score', ...score)),
     chart);
 }
 
 // Graafik pannakse lehe sisse, sest <img> ei tea lugeja valitud režiimi. Värvid tulevad lehe stiilist.
 const charts = new Map();
-function loadChart(version) {
+function loadChart({ observedAt: version, value }) {
   if (!charts.has(version)) {
-    charts.set(version, fetch(`data/charts/zscore-${matchMedia('(max-width: 32rem)').matches ? 340 : 720}.svg`, { cache: 'no-cache' })
+    charts.set(version, fetch(new URL(`charts/zscore-${matchMedia('(max-width: 32rem)').matches ? 340 : 720}.svg`, DATA), { cache: 'no-cache' })
       .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((text) => {
         const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
         if (root.localName !== 'svg') throw new Error('Graafik on vigane');
         root.querySelectorAll('style, script').forEach((n) => n.remove());
+        // Pildi sildid on eesti keeles: ingliskeelsel lehel vahetatakse need siin.
+        root.querySelectorAll('text').forEach((n) => { n.textContent = n.classList.contains('v') ? f.decimal(value) : t(n.textContent, REF_LABELS[n.textContent] ?? n.textContent); });
         return document.importNode(root, true);
       })
       .catch(() => { charts.delete(version); return null; }));
@@ -205,7 +211,7 @@ function loadChart(version) {
   return charts.get(version);
 }
 
-const reissuedNote = (m) => m.reissued && `loeb hinda alates ${f.date(m.windowStart)}`;
+const reissuedNote = (m) => m.reissued && t(`loeb hinda alates ${f.date(m.windowStart)}`, `counts the price from ${f.date(m.windowStart)}`);
 const MIN_TOUCH = 0.01;
 
 const NEAREST = 3;
@@ -222,44 +228,46 @@ function touchList(direction, title, id, rows) {
         el('span', { className: 'meter', attrs: { 'aria-hidden': 'true' } }, bar),
         el('strong', {}, f.percent(r.probability)),
         el('span', { className: 'muted detail' },
-          `kaotus ${f.usdCents(r.loss)}, tulu `, signed(r.returnMarket),
-          r.liquid ? null : '; vähe likviidne', reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
+          t(`kaotus ${f.usdCents(r.loss)}, tulu `, `loss ${f.usdCents(r.loss)}, return `), signed(r.returnMarket),
+          r.liquid ? null : t('; vähe likviidne', '; low liquidity'), reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
   }));
   const rest = shown.slice(NEAREST);
-  const unlikely = hidden > 0 && shown.length > 0 && el('p', { className: 'muted' }, `Lisaks ${hidden} ${hidden === 1 ? 'tase' : 'taset'} tõenäosusega alla 1%.`);
+  const unlikely = hidden > 0 && shown.length > 0 && el('p', { className: 'muted' }, t(`Lisaks ${hidden} ${hidden === 1 ? 'tase' : 'taset'} tõenäosusega alla 1%.`,
+    `Plus ${hidden} ${hidden === 1 ? 'level' : 'levels'} with a probability below 1%.`));
   let more = unlikely;
   if (rest.length) {
-    const summary = el('summary', {}, `Veel ${rest.length} ${rest.length === 1 ? 'kaugem tase' : 'kaugemat taset'}`);
+    const summary = el('summary', {}, t(`Veel ${rest.length} ${rest.length === 1 ? 'kaugem tase' : 'kaugemat taset'}`,
+      `${rest.length} more distant ${rest.length === 1 ? 'level' : 'levels'}`));
     more = el('details', { className: 'terms', open: touchOpen.get(id) ?? !narrow.matches }, summary, list(rest), unlikely);
     summary.dataset.focus = `touch ${id}`;
     summary.addEventListener('click', () => touchOpen.set(id, !more.open));
   }
   return el('div', {},
     el('h4', {}, el('span', { className: direction }, direction === 'up' ? '▲' : '▼'), ` ${title}`),
-    shown.length ? list(shown.slice(0, NEAREST)) : el('p', { className: 'muted' }, 'Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.'),
+    shown.length ? list(shown.slice(0, NEAREST)) : el('p', { className: 'muted' }, t('Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.', 'No level in this direction has a probability of at least 1%.')),
     more);
 }
 
 function renderTouch(rows, states) {
   const groups = touchGroups(rows);
   fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'touch' },
-    el('h3', {}, `Tähtaeg ${f.dateTime(g.resolvesAt)}`),
-    el('div', { className: 'pair' }, touchList('up', 'Tõuseb tasemele', `${g.resolvesAt} up`, g.up), touchList('down', 'Langeb tasemele', `${g.resolvesAt} down`, g.down))))
-    : [el('p', {}, 'Puudutusturgude andmed puuduvad.')]));
+    el('h3', {}, t(`Tähtaeg ${f.dateTime(g.resolvesAt)}`, `Deadline ${f.dateTime(g.resolvesAt)}`)),
+    el('div', { className: 'pair' }, touchList('up', t('Tõuseb tasemele', 'Rises to'), `${g.resolvesAt} up`, g.up), touchList('down', t('Langeb tasemele', 'Falls to'), `${g.resolvesAt} down`, g.down))))
+    : [el('p', {}, t('Puudutusturgude andmed puuduvad.', 'Touch market data is not available.'))]));
 }
 
 const COLUMNS = [
-  ['resolvesAt', 'Tähtaeg', (r) => [f.dateTime(r.resolvesAt)]],
-  ['outcome', 'Tulemus', (r) => [r.outcome, el('small', {}, TYPE_NAMES[r.type], reissuedNote(r.market) ? `, ${reissuedNote(r.market)}` : null)]],
-  ['probability', 'Tõenäosus', (r) => [f.percent(r.probability)]],
-  ['ask', 'Ostuhind', (r) => [f.price(r.ask)]],
-  ['win', 'Võit', (r) => [f.usdCents(r.win)]],
-  ['loss', 'Kaotus', (r) => [f.usdCents(r.loss)]],
-  ['fee', 'Tasud', (r) => [f.usdCents(r.fee)]],
-  ['returnMarket', 'Oodatav tulu (turg)', (r) => [signed(r.returnMarket)]],
+  ['resolvesAt', t('Tähtaeg', 'Deadline'), (r) => [f.dateTime(r.resolvesAt)]],
+  ['outcome', t('Tulemus', 'Outcome'), (r) => [r.outcome, el('small', {}, typeName(r.type), reissuedNote(r.market) ? `, ${reissuedNote(r.market)}` : null)]],
+  ['probability', t('Tõenäosus', 'Probability'), (r) => [f.percent(r.probability)]],
+  ['ask', t('Ostuhind', 'Ask price'), (r) => [f.price(r.ask)]],
+  ['win', t('Võit', 'Win'), (r) => [f.usdCents(r.win)]],
+  ['loss', t('Kaotus', 'Loss'), (r) => [f.usdCents(r.loss)]],
+  ['fee', t('Tasud', 'Fees'), (r) => [f.usdCents(r.fee)]],
+  ['returnMarket', t('Oodatav tulu (turg)', 'Expected return (market)'), (r) => [signed(r.returnMarket)]],
   // Mudeli tulu jääb neutraalseks: roheline jätaks tõestamata arvust liiga hea mulje.
-  ['returnModel', 'Oodatav tulu (mudel, katseline)', (r) => [f.change(r.returnModel)]],
-  ['liquidity', 'Likviidsus', (r) => [f.usd(r.liquidity), r.liquid ? null : el('small', {}, 'vähe likviidne')]],
+  ['returnModel', t('Oodatav tulu (mudel, katseline)', 'Expected return (model, experimental)'), (r) => [f.change(r.returnModel)]],
+  ['liquidity', t('Likviidsus', 'Liquidity'), (r) => [f.usd(r.liquidity), r.liquid ? null : el('small', {}, t('vähe likviidne', 'low liquidity'))]],
 ];
 const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome']);
 // Kitsal ekraanil on rida kaart: need väljad on kohe näha, ülejäänud nupu taga.
@@ -284,7 +292,7 @@ function moreButton(r) {
     label(open);
   } });
   const label = (open) => {
-    button.textContent = open ? 'Vähem' : 'Rohkem';
+    button.textContent = open ? t('Vähem', 'Less') : t('Rohkem', 'More');
     button.setAttribute('aria-expanded', open);
     button.setAttribute('aria-label', `${button.textContent}: ${r.outcome}`);
   };
@@ -303,14 +311,14 @@ function keepFocus(render) {
 function renderTable() {
   const filtered = filterRows(view.rows, { deadline: $('f-deadline').value, type: $('f-type').value, liquidOnly: $('f-liquid').checked });
   const rows = sortRows(filtered, view.key, view.direction).slice(0, view.limit);
-  $('bets-count').textContent = filtered.length ? `Näitan ${rows.length} rida ${filtered.length}-st.` : 'Nende filtritega ridu ei ole.';
+  $('bets-count').textContent = filtered.length ? t(`Näitan ${rows.length} rida ${filtered.length}-st.`, `Showing ${rows.length} of ${filtered.length} rows.`) : t('Nende filtritega ridu ei ole.', 'No rows match these filters.');
   $('bets-more').hidden = rows.length >= filtered.length;
   // Kui turge üldse ei ole, ei ole põhjus filtrites.
   $('filters').hidden = view.rows.length === 0;
-  if (view.rows.length === 0) $('bets-count').textContent = view.missing ? 'Ennustusturgude andmed puuduvad.' : 'Praegu ei ole ühtegi avatud turgu.';
+  if (view.rows.length === 0) $('bets-count').textContent = view.missing ? t('Ennustusturgude andmed puuduvad.', 'Prediction market data is not available.') : t('Praegu ei ole ühtegi avatud turgu.', 'There are no open markets right now.');
   fill('bets-caution', view.key === 'returnModel' && rows.length > 0 && el('div', { className: 'notes' },
-    el('p', {}, el('strong', {}, 'See järjestus on katselise mudeli järgi ega näita, mis tasub.'),
-      ' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.'),
+    el('p', {}, el('strong', {}, t('See järjestus on katselise mudeli järgi ega näita, mis tasub.', 'This order follows the experimental model and does not show what pays off.')),
+      t(' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.', ' The largest numbers mostly come from low-probability outcomes, where the model and the market differ the most.')),
     view.log && el('p', {}, logStatus(view.log))));
   // Kitsal ekraanil näidatakse ridu kaartidena; rollid hoiavad tabeli tähenduse alles.
   const head = el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label]) => {
@@ -337,62 +345,65 @@ function renderBets(data, states, rows) {
   view.missing = states.markets.state === 'missing';
   const chosen = $('f-deadline').value;
   const deadlines = [...new Set(rows.map((r) => r.resolvesAt))].sort();
-  $('f-deadline').replaceChildren(el('option', { value: '' }, 'Kõik'), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));
+  $('f-deadline').replaceChildren(el('option', { value: '' }, t('Kõik', 'All')), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));
   $('f-deadline').value = deadlines.includes(chosen) ? chosen : '';
 
   const n = positiveCounts(rows);
   const usable = usableState(states.markets);
-  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && ` Kontrollitud on ${n.total} likviidset panust. ${closestNote(n) ?? ''}`)];
+  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && t(` Kontrollitud on ${n.total} likviidset panust. ${closestNote(n) ?? ''}`, ` ${n.total} liquid ${n.total === 1 ? 'bet was' : 'bets were'} checked. ${closestNote(n) ?? ''}`))];
   if (usable && n.total > 0) {
-    notes.push(n.market === 0 && el('p', {}, 'Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja lisandub tasu. Turu hinnad üksi ei saa seega eelist näidata.'),
+    notes.push(n.market === 0 && el('p', {}, t('Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja lisandub tasu. Turu hinnad üksi ei saa seega eelist näidata.', 'This is almost always the case: the ask price is slightly above the market’s own estimate, and a fee is added. Market prices alone therefore cannot show an edge.')),
       el('p', {}, modelNote(n, enoughLog(data.log))));
   }
-  if (data.log) notes.push(el('p', {}, logStatus(data.log), ' ', el('a', { href: '#log' }, 'Vaata logi')));
+  if (data.log) notes.push(el('p', {}, logStatus(data.log), ' ', el('a', { href: '#log' }, t('Vaata logi', 'See the log'))));
   fill('bets-notes', flag(states.markets), el('div', { className: 'notes' }, ...notes));
   keepFocus(renderTable);
 }
 
+const TOO_FEW = t('Andmeid on järelduste tegemiseks liiga vähe', 'There is too little data to draw conclusions');
 const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close, log) && !tooFew(log.types.touch, log);
-const logStatus = (log) => `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}.${enoughLog(log) ? '' : ' Andmeid on järelduste tegemiseks liiga vähe.'}`;
-const tooFew = (t, log) => t.deadlines < log.minDeadlines;
+const logStatus = (log) => t(`Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}.`, `Accuracy log: ${log.forecasts} forecasts, ${log.resolved} with a known outcome.`)
+  + (enoughLog(log) ? '' : ` ${TOO_FEW}.`);
+const tooFew = (type, log) => type.deadlines < log.minDeadlines;
 const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
-const rowCount = (n) => (n === 1 ? '1 rida' : `${n} rida`);
+const rowCount = (n) => t(`${n} rida`, `${n} ${n === 1 ? 'row' : 'rows'}`);
 
-function calibrationTable(name, t) {
+function calibrationTable(name, type) {
   const cell = (c) => el('td', { className: 'num' }, c.n ? f.percent(c.actual, 0) : '–', c.n > 0 && el('small', {}, rowCount(c.n)));
-  const bins = t.calibration.market.map((m, i) => ({ i, m, model: t.calibration.model[i] })).filter((b) => b.m.n || b.model.n);
+  const bins = type.calibration.market.map((m, i) => ({ i, m, model: type.calibration.model[i] })).filter((b) => b.m.n || b.model.n);
   return el('table', { className: 'plain' },
-    el('caption', {}, `${name}: kui tihti prognoosid täitusid`),
-    el('thead', {}, el('tr', {}, th('Prognoos', 'col'), th('Turg', 'col', 'num'), th('Mudel', 'col', 'num'))),
+    el('caption', {}, t(`${name}: kui tihti prognoosid täitusid`, `${name}: how often forecasts came true`)),
+    el('thead', {}, el('tr', {}, th(t('Prognoos', 'Forecast'), 'col'), th(t('Turg', 'Market'), 'col', 'num'), th(t('Mudel', 'Model'), 'col', 'num'))),
     el('tbody', {}, ...bins.map((b) => el('tr', {}, th(`${b.i * 10}–${b.i * 10 + 10}%`, 'row'), cell(b.m), cell(b.model)))));
 }
 
 function renderLog(log) {
   if (!log?.types || log.forecasts === 0) {
-    fill('log-body', el('p', {}, 'Logis ei ole veel ühtegi prognoosi.'));
+    fill('log-body', el('p', {}, t('Logis ei ole veel ühtegi prognoosi.', 'There are no forecasts in the log yet.')));
     return;
   }
-  const status = el('p', {}, `Alates ${f.plainDate(log.since)} on kirjas ${log.forecasts} prognoosi ${log.days === 1 ? 'ühelt päevalt' : `${log.days} päevalt`}. `,
-    `Tulemus on teada ${rowCount(log.resolved).replace('rida', 'real')}, ootel on ${log.waiting}.`,
-    log.voided > 0 && ` Tühistatud turge jäi välja: ${log.voided}.`);
+  const status = el('p', {}, t(`Alates ${f.plainDate(log.since)} on kirjas ${log.forecasts} prognoosi ${log.days === 1 ? 'ühelt päevalt' : `${log.days} päevalt`}. `,
+    `Since ${f.plainDate(log.since)}, ${log.forecasts} forecasts have been logged on ${log.days} ${log.days === 1 ? 'day' : 'days'}. `),
+    t(`Tulemus on teada ${log.resolved} real, ootel on ${log.waiting}.`, `The outcome is known for ${log.resolved}; ${log.waiting} are pending.`),
+    log.voided > 0 && t(` Tühistatud turge jäi välja: ${log.voided}.`, ` Voided markets left out: ${log.voided}.`));
   if (log.resolved === 0) {
-    fill('log-body', status, el('p', {}, el('strong', {}, 'Andmeid on järelduste tegemiseks liiga vähe.'),
-      log.nextDeadline && ` Järgmine tähtaeg on ${f.dateTime(log.nextDeadline)}, tulemused lisanduvad pärast seda.`));
+    fill('log-body', status, el('p', {}, el('strong', {}, `${TOO_FEW}.`),
+      log.nextDeadline && t(` Järgmine tähtaeg on ${f.dateTime(log.nextDeadline)}, tulemused lisanduvad pärast seda.`, ` The next deadline is ${f.dateTime(log.nextDeadline)}; outcomes are added after that.`)));
     return;
   }
-  const types = [['close', 'Sulgemine'], ['touch', 'Puudutus']].map(([key, name]) => [name, log.types[key]]);
-  const few = types.filter(([, t]) => tooFew(t, log));
+  const types = [['close', t('Sulgemine', 'Close')], ['touch', t('Puudutus', 'Touch')]].map(([key, name]) => [name, log.types[key]]);
+  const few = types.filter(([, type]) => tooFew(type, log));
   fill('log-body', status,
-    few.length > 0 && el('p', {}, el('strong', {}, 'Andmeid on järelduste tegemiseks liiga vähe'),
-      ` (${few.map(([name, t]) => `${name.toLowerCase()}: ${t.deadlines} tähtaega ${log.minDeadlines}-st`).join('; ')}).`),
+    few.length > 0 && el('p', {}, el('strong', {}, TOO_FEW),
+      ` (${few.map(([name, type]) => t(`${name.toLowerCase()}: ${type.deadlines} tähtaega ${log.minDeadlines}-st`, `${name.toLowerCase()}: ${type.deadlines} of ${log.minDeadlines} deadlines`)).join('; ')}).`),
     el('table', { className: 'plain' },
-      el('caption', {}, 'Brieri skoor: väiksem on täpsem'),
-      el('thead', {}, el('tr', {}, th('Turu tüüp', 'col'), th('Turg', 'col', 'num'), th('Mudel', 'col', 'num'))),
-      el('tbody', {}, ...types.map(([name, t]) => el('tr', {},
-        el('th', { attrs: { scope: 'row' } }, name, el('small', {}, `${rowCount(t.resolved)}, tähtaegu ${t.deadlines}`)),
-        el('td', { className: 'num' }, f.score(t.brier.market)),
-        el('td', { className: 'num' }, f.score(t.brier.model)))))),
-    el('div', { className: 'pair' }, ...types.filter(([, t]) => t.resolved > 0).map(([name, t]) => calibrationTable(name, t))));
+      el('caption', {}, t('Brieri skoor: väiksem on täpsem', 'Brier score: lower is more accurate')),
+      el('thead', {}, el('tr', {}, th(t('Turu tüüp', 'Market type'), 'col'), th(t('Turg', 'Market'), 'col', 'num'), th(t('Mudel', 'Model'), 'col', 'num'))),
+      el('tbody', {}, ...types.map(([name, type]) => el('tr', {},
+        el('th', { attrs: { scope: 'row' } }, name, el('small', {}, t(`${rowCount(type.resolved)}, tähtaegu ${type.deadlines}`, `${rowCount(type.resolved)}, ${type.deadlines} ${type.deadlines === 1 ? 'deadline' : 'deadlines'}`))),
+        el('td', { className: 'num' }, f.score(type.brier.market)),
+        el('td', { className: 'num' }, f.score(type.brier.model)))))),
+    el('div', { className: 'pair' }, ...types.filter(([, type]) => type.resolved > 0).map(([name, type]) => calibrationTable(name, type))));
 }
 
 for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = pageSize(); renderTable(); });
@@ -417,7 +428,7 @@ const reveal = () => document.querySelector('main').classList.remove('loading');
 async function load() {
   let error = false;
   try {
-    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    const res = await fetch(new URL('latest.json', DATA), { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     current = await res.json();
   } catch {
@@ -425,17 +436,17 @@ async function load() {
   }
   if (!current) {
     const alert = document.getElementById('alert');
-    alert.replaceChildren(el('p', {}, 'Andmeid ei õnnestunud laadida. Proovi lehte mõne minuti pärast uuesti avada.'));
+    alert.replaceChildren(el('p', {}, t('Andmeid ei õnnestunud laadida. Proovi lehte mõne minuti pärast uuesti avada.', 'The data could not be loaded. Try opening the page again in a few minutes.')));
     alert.hidden = false;
-    fill('updated', 'Andmete aeg puudub');
-    for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body', 'log-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
+    fill('updated', t('Andmete aeg puudub', 'Data time not available'));
+    for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body', 'log-body']) fill(id, el('p', { className: 'muted' }, t('Andmed puuduvad.', 'Data not available.')));
     reveal();
     return;
   }
   const now = new Date();
   const states = Object.fromEntries(Object.keys(SOURCES).map((k) => [k, sourceState(k, current.sources[k], now)]));
   renderHeader(current, states, now);
-  if (error) document.getElementById('updated').append('. Uuendamine ebaõnnestus.');
+  if (error) document.getElementById('updated').append(t('. Uuendamine ebaõnnestus.', '. The update failed.'));
   const rows = betRows(current.sources.markets.data?.markets ?? [], now);
   renderSummary(current, states, rows, now);
   renderLand(current, states, now);

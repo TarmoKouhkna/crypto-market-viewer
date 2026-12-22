@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as f from '../lib/format.js';
+import { setLang } from '../lib/lang.js';
 import { sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
 import { landscape, SPLIT } from '../lib/landscape.js';
@@ -67,9 +68,11 @@ test('Z-Score: tsoonid ja graafik ilma algandmeteta', () => {
 
 test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  const [html, app, css] = ['index.html', 'assets/app.js', 'assets/style.css'].map(read);
+  const [et, en, app, css] = ['index.html', 'en/index.html', 'assets/app.js', 'assets/style.css'].map(read);
+  const html = et + en;
   const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js') + read('lib/bets.js');
   assert.doesNotMatch(text, /soovitus|parim panus|(?<!\p{L})kindel(?!\p{L})|(?<!\p{L})osta(?!\p{L})/iu);
+  assert.doesNotMatch(text, /recommend|best bet|sure (?:bet|thing)|guarantee|\bbuy\b/i);
   assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.match(html, /default-src 'none'/);
   assert.doesNotMatch(html + app, /(?:href|src)="?\//);
@@ -114,4 +117,32 @@ test('vastuse pealkiri ei luba rohkem kui andmed', () => {
   assert.equal(betHeadline(n(10, 0), 'ok'), 'Praegu ei tasu ükski panus.');
   assert.equal(betHeadline(n(10, 2), 'ok'), 'Kontrollimist väärt erinevus.');
   for (const [c, s] of [[n(10, 0), 'stale'], [n(0, 0), 'missing'], [n(0, 0), 'ok']]) assert.equal(betHeadline(c, s), 'Vastust praegu ei ole.');
+});
+
+test('inglise keel: vorming, laused ja puuduvad väärtused', (c) => {
+  setLang('en');
+  c.after(() => setLang('et'));
+  assert.equal(f.usd(44750.4), '$44,750');
+  assert.equal(f.change(-0.0209), '−2.1%');
+  assert.equal(f.price(0.655), '65.5¢');
+  assert.equal(plain(f.usdBillions(902378527748)), '$902 bn');
+  assert.equal(f.dateTime('2026-12-22T07:03:00Z'), '22 Dec 2026, 09:03');
+  assert.equal(f.plainDate('2026-02-01'), '1 Feb 2026');
+  for (const fn of [f.usd, f.percent, f.change, f.decimal, f.usdBillions]) assert.equal(fn(null), 'not available');
+  const e = (median, up) => ({ median, up, resolvesAt: '2026-12-27T17:00:00Z' });
+  assert.equal(summarySentence({ price: { value: 45000, change24h: -0.021 }, expectation: e(46350, 0.4), now: NOW }),
+    'The price has fallen 2.1% in 24 hours. By 27 Dec 2026, 19:00, prediction markets expect a level 3.0% above the current price and see a fall as more likely than a rise.');
+  assert.equal(betHeadline({ total: 10, market: 0 }, 'ok'), 'No bet pays off right now.');
+});
+
+test('mõlema keele leht on sama ehitusega', () => {
+  const [et, en] = ['index.html', 'en/index.html'].map((p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+  const skeleton = (html) => [...html.replace(/<link rel="alternate"[^>]*>/g, '').matchAll(/<(\/?[a-z][a-z0-9]*)([^>]*)>/g)]
+    .map(([, tag, attrs]) => [tag, ...[...attrs.matchAll(/\b(id|class|value|type|for|aria-labelledby|http-equiv)="([^"]*)"/g)].map((m) => m[0])].join(' '));
+  assert.deepEqual(skeleton(en), skeleton(et));
+  const csp = (html) => html.match(/default-src[^"]*/)[0];
+  assert.equal(csp(en), csp(et));
+  assert.match(et, /<html lang="et">/);
+  assert.match(en, /<html lang="en">/);
+  assert.doesNotMatch(en.replace('Eesti keeles', ''), /[äöüõšž]/i);
 });

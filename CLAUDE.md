@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht (GitHub Pages, alamkaust `/crypto-market-viewer/`). Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
+Eesti- ja ingliskeelne staatiline leht (GitHub Pages, alamkaust `/crypto-market-viewer/`, inglise keel `/en/`). Põhikeel on eesti. Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
 
 Enne sisu või välimuse muutmist loe `PRODUCT.md` (eesmärk, kasutajad, põhimõtted) ja `DESIGN.md` (kujundus „Taevas“). Kui muudatus muudab põhimõtet, uuenda ka vastavat faili.
 
@@ -15,9 +15,10 @@ Enne sisu või välimuse muutmist loe `PRODUCT.md` (eesmärk, kasutajad, põhim�
 GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. Brauser ei päri väliseid API-sid.
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
-- `index.html`, `assets/` – leht; API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
+- `index.html`, `en/index.html`, `assets/` – leht (sama ehitus, seda kontrollib test); API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
 - `assets/theme.js` – hele/tume režiim enne stiile; värvid ainult `style.css` muutujatena (`data-theme`), mitte `prefers-color-scheme`; hinnamuutuse sildi toonid (`--rise`, `--fall`) valis omanik ja need on mõlemas režiimis samad
 - `assets/fonts/` – Bricolage Grotesque (OFL); teises failis on ainult š ja ž
+- `lib/lang.js` – keel tuleb `<html lang>` väärtusest; iga nähtav tekst koodis on `t('eesti', 'english')`. Teksti muutes muuda alati mõlemat keelt
 - `lib/landscape.js` – päise maastik: 30 päeva hind (`price.history`), praegune hind, turu 80% vahemik
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
 - `lib/accuracy.js` – Brieri skoor ja kalibreerimine, arvutatakse kogumisel (`latest.json` väli `log`)
@@ -55,7 +56,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 WCAG 2.2 AA, alates 360 px laiusest ilma külgsuunas kerimiseta, hele ja tume režiim. Suunda ega tulu ei näidata ainult värviga.
 
 ## Sõnastus
-Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ega partnerlinke ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures sõna „katseline“ ja täpsuse logi seis ning seda ei värvita.
+Keelatud: "soovitus", "parim panus", "kindel", "osta", inglise keeles "recommend", "best bet", "guarantee", "buy". Linke panustamislehtedele ega partnerlinke ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures sõna „katseline“ ja täpsuse logi seis ning seda ei värvita.
 
 ## Avaldamine
 Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba (kõik kolm on 22.12.2026 antud).

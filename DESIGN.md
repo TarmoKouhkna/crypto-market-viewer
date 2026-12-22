@@ -149,7 +149,10 @@ Mõõdikud on ümarate otstega (12px kõrged), juhtelemendid 10px nurkadega, nup
 Bitcoini märk (`assets/icon.svg`, paomedia small-n-flat, avalik omand) on ainult päises nime ees ja brauseri ikoonina. Värve ei muudeta. Märk on kaunistav, seega ekraanilugeja seda ei loe.
 
 ### Mode Button
-Päises paremal, tekst ütleb, mis režiim tuleb vajutamisel. Alguses kehtib seadme seade; valik jääb brauserisse. Skriptita on nupp peidus.
+Päises paremal, tekst ütleb, mis režiim tuleb vajutamisel. Alla 42rem laiusel on ainult ikoon, tekst jääb ekraanilugejale. Alguses kehtib seadme seade; valik jääb brauserisse. Skriptita on nupp peidus.
+
+### Language Link
+Päises režiiminupu ees, teise keele nimega selles keeles („English“, „Eesti keeles“). Tavaline link teisele lehele, lipukesi ei kasutata. Keelt ei vahetata automaatselt.
 
 ### Expectations
 Kolm veergu, mida eraldab püstjoon: pealkiri, tähtaeg, suur mediaan, 80% vahemik, tõus ja langus.

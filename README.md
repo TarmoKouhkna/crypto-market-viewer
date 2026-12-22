@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. Avalik leht: https://tarmokouhkna.github.io/crypto-market-viewer/
+Eesti- ja ingliskeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. Avalik leht: https://tarmokouhkna.github.io/crypto-market-viewer/, inglise keeles https://tarmokouhkna.github.io/crypto-market-viewer/en/
 
 ## Kohalik käivitamine
 Vaja on Node.js 22 või uuemat; sõltuvusi ei ole.
@@ -25,6 +25,8 @@ Leht avaneb aadressil http://localhost:8000/. Otse failist avades see ei tööta
 GitHub Actions kogub andmed iga tunni 13. ja 43. minutil. Ajalugu ja täpsuse logi lähevad harusse `data`, värske `latest.json` Actionsi vahemällu ja lehele. Kui allikas ei vasta, jääb alles viimane hea väärtus koos selle ajaga.
 
 Lehe kirjatüüp Bricolage Grotesque on repos (`assets/fonts/`, SIL Open Font License 1.1). Logo `assets/icon.svg` on kogust [small-n-flat](https://github.com/paomedia/small-n-flat), avalik omand. Hele või tume režiim järgib seadet, kuni lugeja vajutab päises nuppu; valik jääb ainult tema brauserisse.
+
+Keeled: `index.html` ja `en/index.html` on sama ehitusega, skriptide tekstid on kõrvuti kujul `t('eesti', 'english')`.
 
 ## Ülesseadmine
 1. Settings → General → Default branch: `main`. Ajastatud töö käib ainult vaikeharust.

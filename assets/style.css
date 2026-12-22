@@ -58,13 +58,16 @@ header img { flex: none; width: 2rem; height: 2rem; }
 header .wrap { container-type: inline-size; }
 @container (max-width: 13rem) { header img { display: none; } }
 header p { margin: 0; order: 3; flex-basis: 100%; }
-#mode { font: inherit; font-size: .9375rem; font-weight: 600; margin-left: auto; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; border: 1.5px solid currentColor; background: transparent; color: var(--ink); cursor: pointer; }
+#mode { font: inherit; font-size: .9375rem; font-weight: 600; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; border: 1.5px solid currentColor; background: transparent; color: var(--ink); cursor: pointer; }
+.lang { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .5rem; font-size: .9375rem; font-weight: 600; color: var(--ink); }
 #mode:hover { background: var(--ink); color: var(--sky); }
 #mode:focus-visible { border-radius: 1.375rem; }
 #mode span { display: flex; align-items: center; gap: .5rem; }
 #mode svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :root:not([data-theme="dark"]) .to-light, :root[data-theme="dark"] .to-dark { display: none !important; }
 @media (scripting: none) { #mode { display: none; } }
+/* Telefonis on nupul ainult ikoon, muidu ei mahu päis ühele reale. Nimi jääb ekraanilugejale alles. */
+@media (max-width: 41.99rem) { #mode { width: 2.75rem; padding: 0; } #mode span { justify-content: center; gap: 0; font-size: 0; } }
 #summary { margin-top: 1.75rem; min-height: 24rem; }
 #summary-body { display: grid; gap: 1.25rem 3rem; }
 #summary p { margin: 0; }
@@ -223,8 +226,8 @@ table { border-collapse: collapse; width: 100%; }
   section { margin-top: 5.5rem; }
   header .wrap { gap: 0 1.5rem; }
   header h1 { flex: none; }
+  .lang { margin-left: auto; }
   header img { width: 2.25rem; height: 2.25rem; }
-  header p { order: 0; flex-basis: auto; }
   #summary { margin-top: 3rem; }
   #summary-body { grid-template-columns: minmax(0, 1fr) auto; }
   .now { text-align: right; grid-area: 1 / 2 / span 2; }
@@ -237,6 +240,8 @@ table { border-collapse: collapse; width: 100%; }
   .days > div:first-child { padding-left: 0; border: 0; }
   .zscore { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; }
 }
+/* Kitsamal ekraanil on andmete aeg omal real, et päis selle saabudes ei murduks. */
+@media (min-width: 72rem) { header p { order: 0; flex-basis: auto; } }
 @media (forced-colors: active) {
   .meter i, .scale i, .orb { background: CanvasText; forced-color-adjust: none; }
   .meter, .scale { border: 1px solid CanvasText; }

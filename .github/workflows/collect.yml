@@ -65,7 +65,7 @@ jobs:
       - name: Pane leht kokku
         run: |
           mkdir -p _site/data
-          for f in index.html assets lib; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
+          for f in index.html en assets lib; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
           cp -r data-out/latest.json data-out/charts data-out/history data-out/log _site/data/
       - uses: actions/upload-pages-artifact@v5
         with:

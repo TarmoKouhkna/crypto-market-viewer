@@ -21,7 +21,7 @@ Suure tõenäosuse kõrval on alati näha võimalik kaotus ja oodatav tulu pära
 
 ## Operating Context
 - Avalik staatiline leht GitHub Pagesis. Andmed kogutakse kaks korda tunnis, brauser väliseid API-sid ei kasuta.
-- Kõik ajad on Eesti aja järgi, arvud ja kuupäevad eesti vormingus.
+- Kõik ajad on Eesti aja järgi, arvud ja kuupäevad lehe keele vormingus. Ingliskeelsel lehel on kirjas, et aeg on Eesti oma.
 - Panustamine ise toimub mujal; leht sinna ei suuna.
 
 ## Capabilities and Constraints
@@ -36,9 +36,9 @@ Suure tõenäosuse kõrval on alati näha võimalik kaotus ja oodatav tulu pära
 Panuste võrdlus on lehel viies osa, sest järjestus tuleb algsest kirjeldusest ja seda muudetakse ainult omaniku loal. Seepärast on lühike vastus ja link ka kokkuvõttes.
 
 ## Brand Commitments
-- Nimi: Bitcoini turuülevaade. Keel: eesti.
+- Nimi: Bitcoini turuülevaade. Keel: eesti, lisaks inglise (`/en/`, nimi Bitcoin market overview). Sisu on mõlemas sama.
 - Rahulik ja asjalik toon, hele ja tume režiim.
-- Keelatud sõnad: „soovitus“, „parim panus“, „kindel“, „osta“. Kasutusel on „kõige tõenäolisem tulemus“ ja „kontrollimist väärt erinevus“.
+- Keelatud sõnad: „soovitus“, „parim panus“, „kindel“, „osta“. Kasutusel on „kõige tõenäolisem tulemus“ ja „kontrollimist väärt erinevus“ (inglise keeles „a difference worth checking“).
 - Mudeli kõrval on alati sõna „katseline“ ja täpsuse logi seis; mudeli tulu ei värvita.
 - Nähtav märkus, et leht ei ole investeerimisnõu, ja EMTA märkus Polymarketi kohta.
 
