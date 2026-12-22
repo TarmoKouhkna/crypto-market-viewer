@@ -145,6 +145,7 @@ export async function collect({ out, now = new Date(), get = getJson, fail = [] 
   if (markets.ok && freshPrice && c.shouldLog(forecasts, now)) {
     const rows = c.forecastRows(markets.data.markets, now);
     await appendLines(join(logDir, `forecasts-${month}.jsonl`), rows);
+    forecasts.push(...rows);
     console.log(`Prognoose lisatud: ${rows.length}`);
   }
   const activeIds = markets.ok ? new Set(markets.data.markets.map((m) => m.id)) : null;
@@ -154,11 +155,14 @@ export async function collect({ out, now = new Date(), get = getJson, fail = [] 
       const raw = await get(`${GAMMA}/markets?closed=true&limit=100&${pending.slice(i, i + 50).map((id) => `id=${encodeURIComponent(id)}`).join('&')}`);
       const rows = raw.map((r) => c.outcomeRow(r, now)).filter(Boolean);
       await appendLines(join(logDir, `outcomes-${month}.jsonl`), rows);
+      outcomes.push(...rows);
       console.log(`Tulemusi lisatud: ${rows.length}`);
     }
   } catch (e) {
     console.warn(`HOIATUS tulemused: ${e.message}`); // järgmine käivitus proovib uuesti
   }
+
+  snapshot.log = c.logStatus(forecasts, outcomes);
 
   await appendLines(join(out, 'history', `${month}.jsonl`), [c.historyRow(snapshot)]);
   await writeFile(join(out, 'latest.json.tmp'), JSON.stringify(snapshot));

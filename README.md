@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. **Pooleli:** olemas on kokkuvõte, ootused ja turu seis; puudutustasemed, panuste võrdlus ja täpsuse logi vaade veel mitte.
+Eestikeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. **Pooleli:** puudu on täpsuse logi vaade (Brieri skoor ja kalibreerimine). Logi ise koguneb alates 22.12.2026.
 
 ## Kohalik käivitamine
 Vaja on Node.js 22 või uuemat; sõltuvusi ei ole.

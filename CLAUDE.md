@@ -7,6 +7,7 @@ GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. 
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
 - `index.html`, `assets/` – leht; API tekst ainult `textContent`-ina, CSP ei luba reasiseseid stiile ega skripte
+- `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
 - `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`
 - `tests/`, `tests/fixtures/` – testid ja päris API-vastused (22.12.2026)
 
@@ -37,5 +38,6 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.
 
 ## Sõnastus
-Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ei lisata.
-Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba.
+Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures täpsuse logi seis.
+Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba (kõik kolm on 22.12.2026 antud).
+Push'i `main` ja tööharu eraldi käskudega: ühes käsus koos ei käivitanud GitHub `main`-i tööd.

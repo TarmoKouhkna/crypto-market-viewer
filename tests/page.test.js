@@ -65,7 +65,7 @@ test('Z-Score: tsoonid ja graafik ilma algandmeteta', () => {
 test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   const [html, app, css] = ['index.html', 'assets/app.js', 'assets/style.css'].map(read);
-  const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js');
+  const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js') + read('lib/bets.js');
   assert.doesNotMatch(text, /soovitus|parim panus|(?<!\p{L})kindel(?!\p{L})|(?<!\p{L})osta(?!\p{L})/iu);
   assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.match(html, /default-src 'none'/);

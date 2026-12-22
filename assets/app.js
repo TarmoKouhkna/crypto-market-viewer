@@ -2,6 +2,7 @@ import * as f from '../lib/format.js';
 import { SOURCES, sourceState } from '../lib/freshness.js';
 import { summarySentence } from '../lib/summary.js';
 import { zone } from '../lib/zscore.js';
+import { betRows, filterRows, sortRows, positiveCounts, touchGroups, TYPE_NAMES } from '../lib/bets.js';
 
 const DATA_URL = 'data/latest.json';
 const RELOAD_MS = 5 * 60000;
@@ -12,7 +13,7 @@ function el(tag, props = {}, ...children) {
   const { attrs, ...rest } = props;
   Object.assign(node, rest);
   for (const [k, v] of Object.entries(attrs ?? {})) node.setAttribute(k, v);
-  node.append(...children.filter((c) => c !== null && c !== undefined));
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
   return node;
 }
 const fill = (id, ...nodes) => document.getElementById(id).replaceChildren(...nodes.filter(Boolean));
@@ -172,6 +173,116 @@ function renderState(data, states) {
     el('div', { className: 'panel zscore' }, ...score));
 }
 
+const reissuedNote = (m) => m.reissued && `loeb hinda alates ${f.date(m.windowStart)}`;
+const MIN_TOUCH = 0.01;
+
+function touchList(title, rows) {
+  const shown = rows.filter((r) => (r.probability ?? r.ask ?? 1) >= MIN_TOUCH);
+  const hidden = rows.length - shown.length;
+  return el('div', {},
+    el('h4', {}, title),
+    shown.length ? el('ul', { className: 'levels' }, ...shown.map((r) => {
+      const bar = el('i');
+      bar.style.width = `${(r.probability ?? 0) * 100}%`;
+      return el('li', {},
+        el('span', { className: 'level' }, f.usd(r.market.strike)),
+        el('span', { className: 'meter', attrs: { 'aria-hidden': 'true' } }, bar),
+        el('strong', {}, f.percent(r.probability)),
+        el('span', { className: 'muted detail' },
+          `100 $ panusel kaotus ${f.usdCents(r.loss)}, oodatav tulu ${f.change(r.returnMarket)}`,
+          r.liquid ? null : '; vähe likviidne', reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
+    })) : el('p', { className: 'muted' }, 'Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.'),
+    hidden > 0 && shown.length > 0 && el('p', { className: 'muted' }, `Lisaks ${hidden} ${hidden === 1 ? 'tase' : 'taset'} tõenäosusega alla 1%.`));
+}
+
+function renderTouch(rows, states) {
+  const groups = touchGroups(rows);
+  fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'panel touch' },
+    el('h3', {}, `Tähtaeg ${f.dateTime(g.resolvesAt)}`),
+    el('div', { className: 'pair' }, touchList('▲ Tõuseb tasemele', g.up), touchList('▼ Langeb tasemele', g.down))))
+    : [el('p', {}, 'Puudutusturgude andmed puuduvad.')]));
+}
+
+const COLUMNS = [
+  ['resolvesAt', 'Tähtaeg', (r) => [f.dateTime(r.resolvesAt)]],
+  ['outcome', 'Tulemus', (r) => [r.outcome, el('small', {}, TYPE_NAMES[r.type], reissuedNote(r.market) ? `, ${reissuedNote(r.market)}` : null)]],
+  ['platform', 'Platvorm', (r) => [r.platform]],
+  ['probability', 'Tõenäosus', (r) => [f.percent(r.probability)]],
+  ['ask', 'Ostuhind', (r) => [f.price(r.ask)]],
+  ['win', 'Võit', (r) => [f.usdCents(r.win)]],
+  ['loss', 'Kaotus', (r) => [f.usdCents(r.loss)]],
+  ['fee', 'Tasud', (r) => [f.usdCents(r.fee)]],
+  ['returnMarket', 'Oodatav tulu (turg)', (r) => [f.change(r.returnMarket)]],
+  ['returnModel', 'Oodatav tulu (mudel, katseline)', (r) => [f.change(r.returnModel)]],
+  ['liquidity', 'Likviidsus', (r) => [f.usd(r.liquidity), r.liquid ? null : el('small', {}, 'vähe likviidne')]],
+];
+const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome', 'platform']);
+const PAGE_SIZE = 25;
+const view = { rows: [], key: 'resolvesAt', direction: 'asc', limit: PAGE_SIZE };
+const $ = (id) => document.getElementById(id);
+
+function setSort(key, direction) {
+  Object.assign(view, { key, direction, limit: PAGE_SIZE });
+  const value = `${key}:${direction}`;
+  $('f-sort').value = [...$('f-sort').options].some((o) => o.value === value) ? value : 'custom';
+  renderTable();
+}
+
+function renderTable() {
+  const filtered = filterRows(view.rows, { deadline: $('f-deadline').value, type: $('f-type').value, liquidOnly: $('f-liquid').checked });
+  const rows = sortRows(filtered, view.key, view.direction).slice(0, view.limit);
+  $('bets-count').textContent = filtered.length ? `Näitan ${rows.length} rida ${filtered.length}-st.` : 'Nende filtritega ridu ei ole.';
+  $('bets-more').hidden = rows.length >= filtered.length;
+  const focused = document.activeElement?.dataset?.sort;
+  // Kitsal ekraanil näidatakse ridu kaartidena; rollid hoiavad tabeli tähenduse alles.
+  const head = el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label]) => {
+    const active = view.key === key;
+    const button = el('button', { type: 'button', onclick: () => setSort(key, active ? (view.direction === 'asc' ? 'desc' : 'asc') : TEXT_COLUMNS.has(key) ? 'asc' : 'desc') },
+      label, el('span', { attrs: { 'aria-hidden': 'true' } }, active ? (view.direction === 'asc' ? ' ↑' : ' ↓') : ''));
+    button.dataset.sort = key;
+    return el('th', { className: TEXT_COLUMNS.has(key) ? '' : 'num', attrs: { role: 'columnheader', scope: 'col', 'aria-sort': active ? (view.direction === 'asc' ? 'ascending' : 'descending') : 'none' } }, button);
+  }));
+  const body = rows.map((r) => el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label, cell]) => {
+    const td = el('td', { className: TEXT_COLUMNS.has(key) ? key : 'num', attrs: { role: 'cell' } }, el('span', {}, ...cell(r).filter(Boolean)));
+    td.dataset.label = label;
+    return td;
+  })));
+  fill('bets-body', rows.length > 0 && el('table', { attrs: { role: 'table', 'aria-labelledby': 'h-bets' } },
+    el('thead', { attrs: { role: 'rowgroup' } }, head), el('tbody', { attrs: { role: 'rowgroup' } }, ...body)));
+  if (focused) document.querySelector(`[data-sort="${focused}"]`)?.focus();
+}
+
+function renderBets(data, states, rows) {
+  view.rows = rows;
+  const chosen = $('f-deadline').value;
+  const deadlines = [...new Set(rows.map((r) => r.resolvesAt))].sort();
+  $('f-deadline').replaceChildren(el('option', { value: '' }, 'Kõik'), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));
+  $('f-deadline').value = deadlines.includes(chosen) ? chosen : '';
+
+  const n = positiveCounts(rows);
+  const log = data.log;
+  const notes = [];
+  if (n.total) {
+    notes.push(el('p', {}, el('strong', {}, n.market === 0
+      ? `Turu tõenäosuse järgi ei ole ühegi rea oodatav tulu pärast tasusid positiivne (kontrollitud ${n.total} likviidset rida).`
+      : `Turu tõenäosuse järgi on oodatav tulu pärast tasusid positiivne ${n.market} real ${n.total}-st. See on kontrollimist väärt erinevus, mitte tõend eelisest.`)));
+    notes.push(el('p', {}, n.modelTotal === 0 ? 'Mudeli tulu ei saa praegu arvutada, sest värske hind puudub.'
+      : n.model === 0 ? 'Ka katselise mudeli järgi ei ole ühegi rea oodatav tulu positiivne.'
+        : `Katseline mudel näitab positiivset tulu ${n.model} real ${n.modelTotal}-st. See ei ole tõend eelisest: mudel lähtub viimase 30 päeva kõikumisest ja võib turust süstemaatiliselt erineda.`));
+  }
+  if (log) {
+    notes.push(el('p', {}, `Täpsuse logi: ${log.forecasts} prognoosi, neist lahenenud ${log.resolved}, sõltumatuid tähtaegu ${log.deadlines}. `,
+      log.deadlines < log.minDeadlines ? 'Andmeid on järelduste tegemiseks liiga vähe.' : null));
+  }
+  fill('bets-notes', flag(states.markets), notes.length > 0 && el('div', { className: 'notes' }, ...notes));
+  renderTable();
+}
+
+for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = PAGE_SIZE; renderTable(); });
+$('f-sort').addEventListener('change', (e) => { if (e.target.value !== 'custom') setSort(...e.target.value.split(':')); });
+$('bets-more').addEventListener('click', () => { view.limit += PAGE_SIZE; renderTable(); });
+$('filters').addEventListener('submit', (e) => e.preventDefault());
+
 let current = null;
 async function load() {
   let error = false;
@@ -187,7 +298,7 @@ async function load() {
     alert.replaceChildren(el('p', {}, 'Andmeid ei õnnestunud laadida. Proovi lehte mõne minuti pärast uuesti avada.'));
     alert.hidden = false;
     fill('updated', 'Andmete aeg puudub');
-    for (const id of ['summary-body', 'expectations-body', 'state-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
+    for (const id of ['summary-body', 'expectations-body', 'state-body', 'touch-body', 'bets-body']) fill(id, el('p', { className: 'muted' }, 'Andmed puuduvad.'));
     return;
   }
   const now = new Date();
@@ -197,6 +308,9 @@ async function load() {
   renderSummary(current, states, now);
   renderExpectations(current, states, now);
   renderState(current, states);
+  const rows = betRows(current.sources.markets.data?.markets ?? [], now);
+  renderTouch(rows, states);
+  renderBets(current, states, rows);
 }
 
 load();
