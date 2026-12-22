@@ -159,6 +159,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
   #bets td.resolvesAt { grid-column: 1 / -1; order: -1; font-weight: 400; }
   #bets td.resolvesAt::before { display: inline; font-size: inherit; content: attr(data-label) " "; }
   #bets :is(td.outcome, td.more)::before { content: none; }
+  #bets td.extra { order: 1; }
   #bets tr:not(.open) td.extra { display: none; }
   #bets .more button { font: inherit; font-size: .875rem; font-weight: 400; color: var(--link); background: none; border: 0; padding: 0 0 0 .5rem; min-height: 2.75rem; min-width: 2.75rem; text-decoration: underline; cursor: pointer; }
   #bets td small { font-weight: 400; }
