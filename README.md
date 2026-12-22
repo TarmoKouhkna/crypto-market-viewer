@@ -30,6 +30,22 @@ Lehe kirjatüüp Bricolage Grotesque on repos (`assets/fonts/`, SIL Open Font Li
 1. Settings → General → Default branch: `main`. Ajastatud töö käib ainult vaikeharust.
 2. Settings → Pages → Source: **GitHub Actions**. Seni andmed kogutakse, aga lehte ei avaldata.
 
+## Väline käivitaja (kui GitHubi ajastus ei tööta)
+Tasuta teenus [cron-job.org](https://cron-job.org/en/) saadab GitHubile iga 30 minuti järel päringu, mis käivitab töövoo „Andmed ja leht“.
+
+1. **Võti.** Ava [eeltäidetud vorm](https://github.com/settings/personal-access-tokens/new?name=Andmete+kogumine&description=cron-job.org+kaivitab+toovoo+collect.yml&expires_in=366&actions=write). Vali Repository access → Only select repositories → `crypto-market-viewer`. Õigus on ainult Actions: Read and write (Metadata: Read lisandub ise). Võtit näidatakse ühe korra.
+2. **Töö.** cron-job.org → Create cronjob:
+   - URL: `https://api.github.com/repos/TarmoKouhkna/crypto-market-viewer/actions/workflows/collect.yml/dispatches`
+   - Ajastus: iga tunni 3. ja 33. minut
+   - Meetod: `POST`, sisu: `{"ref":"main"}`
+   - Päised: `Authorization: Bearer <võti>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
+   - Teavitus tõrke korral sisse.
+3. **Katse.** Test run peab vastama `204`. Actionsi lehele ilmub käivitus märkega `workflow_dispatch`.
+
+Võti on ainult cron-job.org-is, mitte repos. Sellega saab käivitada, peatada ja kustutada selle repo töövookäivitusi ning tühjendada vahemälu, aga mitte muuta koodi. Kahtluse korral kustuta võti GitHubis: Settings → Developer settings → Fine-grained tokens. Võti aegub 366 päevaga; siis vastab päring `401` ja vaja on uut. Pärast enam kui 25 järjestikust tõrget lülitab teenus töö ise välja.
+
+Kui GitHubi enda ajastus hakkab tööle, lülita väline töö välja, muidu kogutakse andmeid topelt.
+
 ## Andmeallikad (kontrollitud 22.12.2026)
 | Andmed | Allikas | Märkused |
 |---|---|---|
