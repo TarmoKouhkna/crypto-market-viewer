@@ -220,7 +220,7 @@ const COLUMNS = [
 ];
 const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome', 'platform']);
 const PAGE_SIZE = 25;
-const view = { rows: [], key: 'resolvesAt', direction: 'asc', limit: PAGE_SIZE };
+const view = { rows: [], log: null, key: 'resolvesAt', direction: 'asc', limit: PAGE_SIZE };
 const $ = (id) => document.getElementById(id);
 
 function setSort(key, direction) {
@@ -235,6 +235,10 @@ function renderTable() {
   const rows = sortRows(filtered, view.key, view.direction).slice(0, view.limit);
   $('bets-count').textContent = filtered.length ? `Näitan ${rows.length} rida ${filtered.length}-st.` : 'Nende filtritega ridu ei ole.';
   $('bets-more').hidden = rows.length >= filtered.length;
+  fill('bets-caution', view.key === 'returnModel' && rows.length > 0 && el('div', { className: 'notes' },
+    el('p', {}, el('strong', {}, 'Järjestus on katselise mudeli järgi, mitte hinnang, mis tasub.'),
+      ' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.'),
+    view.log && el('p', {}, logStatus(view.log))));
   const focused = document.activeElement?.dataset?.sort;
   // Kitsal ekraanil näidatakse ridu kaartidena; rollid hoiavad tabeli tähenduse alles.
   const head = el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label]) => {
@@ -256,6 +260,7 @@ function renderTable() {
 
 function renderBets(data, states, rows) {
   view.rows = rows;
+  view.log = data.log;
   const chosen = $('f-deadline').value;
   const deadlines = [...new Set(rows.map((r) => r.resolvesAt))].sort();
   $('f-deadline').replaceChildren(el('option', { value: '' }, 'Kõik'), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));
