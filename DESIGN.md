@@ -207,6 +207,9 @@ Panuste võrdlus on sorditav tabel (0.875rem) või kitsal ekraanil kaardid. Kaar
 ### Terms
 Avatav selgitus („Mida need sõnad tähendavad?“) filtrite ees, vaikimisi kinni. Pealkiri on lingivärviga, mõiste 600, seletus tavaline tekst kuni 68ch.
 
+### Section Links
+Teate all on üks murduv rida tekstilinke jaotisteni, samas järjekorras kui leht. Lingi puuteala on vähemalt 44 px kõrge. Riba ei ole kleepuv ega raamitud.
+
 ### Touch Levels
 Igas suunas kolm hinnale lähimat taset; kaugemad on avatavas osas, mis on kitsal ekraanil kinni ja laial lahti.
 
