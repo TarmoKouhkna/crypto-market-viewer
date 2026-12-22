@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { betRows, filterRows, sortRows, positiveCounts, touchGroups, outcomeText } from '../lib/bets.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, modelNote, touchGroups, outcomeText } from '../lib/bets.js';
 import { parseEvent } from '../lib/polymarket.js';
 import { fixture, near, NOW } from './helpers.js';
 
@@ -69,4 +69,22 @@ test('tulemuse sõnastus eristab turutüüpe', () => {
   assert.equal(say({ type: 'touch', strike: 44000, direction: 'down' }, 'no'), 'Ei lange tasemele 44 000 $');
   assert.equal(say({ type: 'range', low: null, high: 36000 }, 'yes'), 'Alla 36 000 $');
   assert.equal(say({ type: 'range', low: 42000, high: 44000 }, 'no'), 'Väljaspool 42 000 $ – 44 000 $');
+});
+
+test('vastus: vananenud või puuduvatest andmetest otsust ei tehta', () => {
+  const c = { total: 258, market: 0, model: 108, modelTotal: 258 };
+  assert.equal(betVerdict(c, 'ok'), 'Turu hindade järgi ei tasu praegu pärast tasusid ükski panus.');
+  assert.equal(betVerdict(c, 'failed'), betVerdict(c, 'ok')); // eelmine väärtus on veel värske
+  assert.match(betVerdict(c, 'stale'), /ei saa praegu öelda.*vananenud/);
+  assert.match(betVerdict(c, 'missing'), /ei saa praegu öelda.*puuduvad/);
+  assert.match(betVerdict({ ...c, total: 0 }, 'ok'), /ei saa praegu öelda/);
+  assert.match(betVerdict({ ...c, market: 3 }, 'ok'), /3 panusel 258-st.*mitte tõend eelisest/);
+});
+
+test('mudeli positiivne tulu ei muuda vastust enne, kui logi on piisav', () => {
+  const c = { total: 258, market: 0, model: 108, modelTotal: 258 };
+  assert.match(modelNote(c, false), /108 panusel 258-st.*ei muuda vastust/);
+  assert.match(modelNote(c, true), /ei ole tõend eelisest/);
+  assert.match(modelNote({ ...c, model: 0 }, false), /^Ka katselise mudeli/);
+  assert.match(modelNote({ ...c, modelTotal: 0 }, false), /ei saa praegu arvutada/);
 });

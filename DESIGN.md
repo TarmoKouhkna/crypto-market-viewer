@@ -114,7 +114,7 @@ Välimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannava
 Leht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.
 
 **Key Characteristics:**
-- Suur hind ja üks selgitav lause on esimene asi, mida nähakse.
+- Suur hind ja vastus, kas mõni panus tasub, on esimene asi, mida nähakse.
 - Üks sinine andmetele, kõik muu neutraalne.
 - Varjudeta pinnad, mida eraldab peenike joon.
 - Arvud võrdse laiusega, tabelis paremale joondatud.
@@ -152,7 +152,7 @@ Omanik soovib vaoshoitud rohelist ja punast tõusule ja langusele ning positiivs
 - **Display** (700, clamp(2.5rem, 11vw, 4rem), 1.1, −0.02em): ainult praegune hind.
 - **Figure** (650, 1.75rem, 1.25): turu seisu põhiarvud.
 - **Headline** (700, 1.375rem, 1.3): lehe osade pealkirjad.
-- **Lead** (400, 1.1875rem, 1.5): kokkuvõtte lause.
+- **Lead** (1.1875rem, 1.5): kokkuvõtte põhivastus, kas mõni panus tasub (700), ja link võrdluseni.
 - **Title** (700, 1rem): paneeli ja alaosa pealkiri; neljas tase on 0.9375rem.
 - **Body** (400, 1rem, 1.55): tekst, rida kuni 68 tähemärki.
 - **Label** (400, 0.875rem): väljade ja arvude sildid, tabeli tekst laial ekraanil. Selgitustekst on veidi suurem (0.9375rem).

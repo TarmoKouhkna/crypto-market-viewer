@@ -2,7 +2,7 @@ import * as f from '../lib/format.js';
 import { SOURCES, sourceState } from '../lib/freshness.js';
 import { summarySentence } from '../lib/summary.js';
 import { zone } from '../lib/zscore.js';
-import { betRows, filterRows, sortRows, positiveCounts, touchGroups, TYPE_NAMES } from '../lib/bets.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
 
 const DATA_URL = 'data/latest.json';
 const RELOAD_MS = 5 * 60000;
@@ -35,12 +35,13 @@ function renderHeader(data, states, now) {
   alert.hidden = lines.length === 0;
 }
 
-function renderSummary(data, states, now) {
+const usableState = ({ state }) => state === 'ok' || state === 'failed';
+
+function renderSummary(data, states, rows, now) {
   const price = data.sources.price.data;
-  const usable = (s) => s === 'ok' || s === 'failed';
   const sentence = summarySentence({
-    price: usable(states.price.state) ? price : null,
-    expectation: usable(states.markets.state) ? data.expectations?.weekEnd : null,
+    price: usableState(states.price) ? price : null,
+    expectation: usableState(states.markets) ? data.expectations?.weekEnd : null,
     now,
   });
   let change = null;
@@ -52,7 +53,8 @@ function renderSummary(data, states, now) {
     price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
       : el('p', { className: 'price' }, el('span', {}, 'BTC hind puudub')),
     price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price)),
-    el('p', { className: 'lead' }, sentence));
+    el('p', { className: 'lead' }, el('strong', {}, betVerdict(positiveCounts(rows), states.markets.state)), ' ', el('a', { href: '#bets' }, 'Vaata panuste võrdlust')),
+    el('p', {}, sentence));
 }
 
 const TARGETS = [['today', 'Täna'], ['weekEnd', 'Nädala lõpp'], ['monthEnd', 'Kuu lõpp']];
@@ -260,24 +262,19 @@ function renderBets(data, states, rows) {
   $('f-deadline').value = deadlines.includes(chosen) ? chosen : '';
 
   const n = positiveCounts(rows);
-  const log = data.log;
-  const notes = [];
-  if (n.total) {
-    notes.push(el('p', {}, el('strong', {}, n.market === 0
-      ? `Turu tõenäosuse järgi ei ole ühegi rea oodatav tulu pärast tasusid positiivne (kontrollitud ${n.total} likviidset rida).`
-      : `Turu tõenäosuse järgi on oodatav tulu pärast tasusid positiivne ${n.market} real ${n.total}-st. See on kontrollimist väärt erinevus, mitte tõend eelisest.`)));
-    notes.push(el('p', {}, n.modelTotal === 0 ? 'Mudeli tulu ei saa praegu arvutada, sest värske hind puudub.'
-      : n.model === 0 ? 'Ka katselise mudeli järgi ei ole ühegi rea oodatav tulu positiivne.'
-        : `Katseline mudel näitab positiivset tulu ${n.model} real ${n.modelTotal}-st. See ei ole tõend eelisest: mudel lähtub viimase 30 päeva kõikumisest ja võib turust süstemaatiliselt erineda.`));
+  const usable = usableState(states.markets);
+  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && ` Kontrollitud on ${n.total} likviidset panust.`)];
+  if (usable && n.total > 0) {
+    notes.push(n.market === 0 && el('p', {}, 'Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja lisandub tasu. Turu hinnad üksi ei saa seega eelist näidata.'),
+      el('p', {}, modelNote(n, enoughLog(data.log))));
   }
-  if (log) {
-    notes.push(el('p', {}, `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}. Sõltumatuid tähtaegu: sulgemine ${log.types.close.deadlines}, puudutus ${log.types.touch.deadlines}. `,
-      tooFew(log.types.close, log) || tooFew(log.types.touch, log) ? 'Andmeid on järelduste tegemiseks liiga vähe.' : null));
-  }
-  fill('bets-notes', flag(states.markets), notes.length > 0 && el('div', { className: 'notes' }, ...notes));
+  if (data.log) notes.push(el('p', {}, logStatus(data.log)));
+  fill('bets-notes', flag(states.markets), el('div', { className: 'notes' }, ...notes));
   renderTable();
 }
 
+const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close, log) && !tooFew(log.types.touch, log);
+const logStatus = (log) => `Täpsuse logi: ${log.forecasts} prognoosi, neist tulemusega ${log.resolved}. Sõltumatuid tähtaegu: sulgemine ${log.types.close.deadlines}, puudutus ${log.types.touch.deadlines}.${enoughLog(log) ? '' : ' Andmeid on järelduste tegemiseks liiga vähe.'}`;
 const tooFew = (t, log) => t.deadlines < log.minDeadlines;
 const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
 const rowCount = (n) => (n === 1 ? '1 rida' : `${n} rida`);
@@ -346,10 +343,10 @@ async function load() {
   const states = Object.fromEntries(Object.keys(SOURCES).map((k) => [k, sourceState(k, current.sources[k], now)]));
   renderHeader(current, states, now);
   if (error) document.getElementById('updated').append('. Uuendamine ebaõnnestus.');
-  renderSummary(current, states, now);
+  const rows = betRows(current.sources.markets.data?.markets ?? [], now);
+  renderSummary(current, states, rows, now);
   renderExpectations(current, states, now);
   renderState(current, states);
-  const rows = betRows(current.sources.markets.data?.markets ?? [], now);
   renderTouch(rows, states);
   renderBets(current, states, rows);
   renderLog(current.log);

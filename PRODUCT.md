@@ -33,7 +33,7 @@ Suure tõenäosuse kõrval on alati näha võimalik kaotus ja oodatav tulu pära
 - Z-Score'i graafik on litsentsi tõttu valmis pilt, ilma täpsete väärtusteta.
 - Tehnilised ja arvutusreeglid: `CLAUDE.md`.
 
-**Lahtine otsus:** panuste võrdlus vastab põhiküsimusele, kuid on lehel viies osa. Järjestus tuleb algsest kirjeldusest ja seda muudetakse ainult omaniku loal.
+Panuste võrdlus on lehel viies osa, sest järjestus tuleb algsest kirjeldusest ja seda muudetakse ainult omaniku loal. Seepärast on lühike vastus ja link ka kokkuvõttes.
 
 ## Brand Commitments
 - Nimi: Bitcoini turuülevaade. Keel: eesti.
