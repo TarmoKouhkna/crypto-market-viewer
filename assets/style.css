@@ -49,9 +49,10 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-
 
 /* Kokkuvõttest allpool olev sisu ilmub koos andmetega, et leht laadimisel ei hüppaks.
    Kui skript ei käivitu, teeb animatsioon selle 4 sekundi pärast ise nähtavaks. */
-.loading > :is(section:not(#summary), .notice) { visibility: hidden; animation: reveal 0s 4s forwards; }
+@media (scripting: enabled) {
+  .loading > :is(section:not(#summary), .notice) { visibility: hidden; animation: reveal 0s 4s forwards; }
+}
 @keyframes reveal { to { visibility: visible; } }
-@media (scripting: none) { .loading > :is(section, .notice) { visibility: visible; } }
 
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin: 0; }
 .price strong { font-size: clamp(2.5rem, 11vw, 4rem); line-height: 1.1; letter-spacing: -.02em; }

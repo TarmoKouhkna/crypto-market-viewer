@@ -236,7 +236,7 @@ function renderTable() {
   $('bets-count').textContent = filtered.length ? `Näitan ${rows.length} rida ${filtered.length}-st.` : 'Nende filtritega ridu ei ole.';
   $('bets-more').hidden = rows.length >= filtered.length;
   fill('bets-caution', view.key === 'returnModel' && rows.length > 0 && el('div', { className: 'notes' },
-    el('p', {}, el('strong', {}, 'Järjestus on katselise mudeli järgi, mitte hinnang, mis tasub.'),
+    el('p', {}, el('strong', {}, 'See järjestus on katselise mudeli järgi ega näita, mis tasub.'),
       ' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.'),
     view.log && el('p', {}, logStatus(view.log))));
   const focused = document.activeElement?.dataset?.sort;
