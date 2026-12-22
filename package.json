@@ -1,5 +1,5 @@
 {
-  "name": "btc-ulevaade",
+  "name": "crypto-market-viewer",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

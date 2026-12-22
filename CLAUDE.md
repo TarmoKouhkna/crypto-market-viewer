@@ -1,6 +1,6 @@
 # Bitcoini turuülevaade
 
-Eestikeelne staatiline leht (GitHub Pages, alamkaust `/btc-ulevaade/`). Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
+Eestikeelne staatiline leht (GitHub Pages, alamkaust `/crypto-market-viewer/`). Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
 
 ## Arhitektuur
 GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. Brauser ei päri väliseid API-sid.
