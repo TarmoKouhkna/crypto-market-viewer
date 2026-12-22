@@ -1,0 +1,161 @@
+// Kogub andmed ja kirjutab kausta:
+//   <väljund>/latest.json                 lehe andmed, ka iga allika viimane hea väärtus
+//   <väljund>/history/YYYY-MM.jsonl       koondnäitajad, ainult lisamine
+//   <väljund>/log/forecasts-YYYY-MM.jsonl prognoosid, ainult lisamine
+//   <väljund>/log/outcomes-YYYY-MM.jsonl  tegelikud tulemused, ainult lisamine
+// Kasutus: node scripts/collect.mjs <väljund> [--fail=allikas,allikas]
+import { appendFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import * as c from '../lib/collect.js';
+
+const GAMMA = 'https://gamma-api.polymarket.com';
+const BINANCE = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT';
+const KRAKEN = 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD';
+const BGEOMETRICS = 'https://bitcoin-data.com/v1';
+const PAGE = 100;
+const MAX_PAGES = 20;
+
+/** Kordab 429, 5xx ja võrguvea korral kasvava pausiga. */
+export async function getJson(url, { fetchFn = fetch, tries = 3, delay = 1500 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    let error;
+    let retry = true;
+    try {
+      const res = await fetchFn(url, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/json' } });
+      if (res.ok) return await res.json();
+      error = new Error(`${new URL(url).host}: HTTP ${res.status}`);
+      retry = res.status === 429 || res.status >= 500;
+    } catch (cause) {
+      error = new Error(`${new URL(url).host}: ${cause.cause?.code ?? cause.name}`);
+    }
+    if (!retry || attempt >= tries) throw error;
+    await new Promise((r) => setTimeout(r, delay * 2 ** (attempt - 1)));
+  }
+}
+
+async function readLines(dir, prefix) {
+  const names = (await readdir(dir).catch((e) => { if (e.code === 'ENOENT') return []; throw e; }))
+    .filter((n) => n.startsWith(prefix) && n.endsWith('.jsonl')).sort();
+  const texts = await Promise.all(names.map((n) => readFile(join(dir, n), 'utf8')));
+  return texts.flatMap((t) => t.split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+}
+
+async function appendLines(file, rows) {
+  if (rows.length) await appendFile(file, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
+}
+
+export async function collect({ out, now = new Date(), get = getJson, fail = [] }) {
+  const nowIso = now.toISOString();
+  const month = nowIso.slice(0, 7);
+  await Promise.all(['history', 'log'].map((d) => mkdir(join(out, d), { recursive: true })));
+  const previous = await readFile(join(out, 'latest.json'), 'utf8').then(JSON.parse)
+    .catch((e) => { if (e.code === 'ENOENT') return null; throw e; });
+
+  /** Allika tõrge ei peata tööd: alles jääb viimane hea väärtus koos selle ajaga. */
+  async function source(name, load) {
+    const old = previous?.sources?.[name];
+    try {
+      if (fail.includes(name)) throw new Error('välja lülitatud katseks');
+      return { ok: true, fetchedAt: nowIso, error: null, data: await load() };
+    } catch (e) {
+      console.warn(`HOIATUS ${name}: ${e.message}`);
+      return { ok: false, fetchedAt: old?.fetchedAt ?? null, error: e.message, data: old?.data ?? null };
+    }
+  }
+
+  let hourly = null; // ainult Binance: puudutusturud lahenevad selle järgi
+  const loadPrice = async () => {
+    try {
+      if (fail.includes('binance')) throw new Error('välja lülitatud katseks');
+      const [h, d] = await Promise.all([get(`${BINANCE}&interval=1h&limit=1000`), get(`${BINANCE}&interval=1d&limit=40`)]);
+      const candles = c.parseBinance(h);
+      const price = c.buildPrice({ source: 'Binance BTC/USDT', hourly: candles, daily: c.parseBinance(d) }, now);
+      hourly = candles;
+      return price;
+    } catch (e) {
+      console.warn(`HOIATUS binance: ${e.message}; kasutan Krakenit`);
+      const h = await get(`${KRAKEN}&interval=60`);
+      const d = await get(`${KRAKEN}&interval=1440`);
+      return c.buildPrice({ source: 'Kraken BTC/USD', hourly: c.parseKraken(h), daily: c.parseKraken(d) }, now);
+    }
+  };
+
+  // BGeometrics lubab 15 päringut päevas ja andmed on päevased: üks edukas päring päevas,
+  // tõrke järel uus katse kõige varem kahe tunni pärast.
+  const daily = async (name, path, field) => {
+    const old = previous?.sources?.[name];
+    const recent = old?.triedAt && now - Date.parse(old.triedAt) < 2 * 3600000;
+    if (old && !fail.includes(name) && (recent || (old.ok && old.triedAt?.slice(0, 10) === nowIso.slice(0, 10)))) return old;
+    return { ...await source(name, async () => c.parseMetric(await get(`${BGEOMETRICS}/${path}/last`), field)), triedAt: nowIso };
+  };
+
+  const loadEvents = async () => {
+    const events = new Map();
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const rows = await get(`${GAMMA}/events?tag_slug=bitcoin&closed=false&active=true&limit=${PAGE}&offset=${page * PAGE}`);
+      if (!Array.isArray(rows)) throw new Error('Polymarketi vastus ei ole loend');
+      rows.forEach((e) => events.set(e.id, e));
+      if (rows.length < PAGE) return [...events.values()];
+    }
+    throw new Error('Polymarketi loend on oodatust pikem');
+  };
+
+  const [price, fearGreed, marketCap, zScore, mvrv, realizedCap] = await Promise.all([
+    source('price', loadPrice),
+    source('fearGreed', async () => c.parseFearGreed(await get('https://api.alternative.me/fng/?limit=1'))),
+    source('marketCap', async () => c.parseMarketCap(await get('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_market_cap=true&include_last_updated_at=true'))),
+    daily('zScore', 'mvrv-zscore', 'mvrvZscore'),
+    daily('mvrv', 'mvrv', 'mvrv'),
+    daily('realizedCap', 'realized-cap', 'realizedCap'),
+  ]);
+  const freshPrice = price.ok ? price.data : null;
+  const markets = await source('markets', async () => {
+    const built = c.buildMarkets(await loadEvents(), { price: freshPrice, hourly, now });
+    // Reeglitekstid korduvad: turu juures on ainult viide.
+    const rules = [...new Set(built.markets.map((m) => m.rules))];
+    return { ...built, rules, markets: built.markets.map((m) => ({ ...m, rules: rules.indexOf(m.rules) })) };
+  });
+
+  const snapshot = {
+    version: 1,
+    generatedAt: nowIso,
+    sources: { price, fearGreed, marketCap, zScore, mvrv, realizedCap, markets },
+    expectations: markets.ok ? c.buildExpectations(markets.data.markets, freshPrice?.value ?? null, now) : previous?.expectations ?? null,
+  };
+
+  const logDir = join(out, 'log');
+  const [forecasts, outcomes] = await Promise.all([readLines(logDir, 'forecasts-'), readLines(logDir, 'outcomes-')]);
+  if (markets.ok && freshPrice && c.shouldLog(forecasts, now)) {
+    const rows = c.forecastRows(markets.data.markets, now);
+    await appendLines(join(logDir, `forecasts-${month}.jsonl`), rows);
+    console.log(`Prognoose lisatud: ${rows.length}`);
+  }
+  const activeIds = markets.ok ? new Set(markets.data.markets.map((m) => m.id)) : null;
+  const pending = c.pendingOutcomes(forecasts, outcomes, activeIds, now);
+  try {
+    for (let i = 0; i < pending.length; i += 50) {
+      const raw = await get(`${GAMMA}/markets?closed=true&limit=100&${pending.slice(i, i + 50).map((id) => `id=${encodeURIComponent(id)}`).join('&')}`);
+      const rows = raw.map((r) => c.outcomeRow(r, now)).filter(Boolean);
+      await appendLines(join(logDir, `outcomes-${month}.jsonl`), rows);
+      console.log(`Tulemusi lisatud: ${rows.length}`);
+    }
+  } catch (e) {
+    console.warn(`HOIATUS tulemused: ${e.message}`); // järgmine käivitus proovib uuesti
+  }
+
+  await appendLines(join(out, 'history', `${month}.jsonl`), [c.historyRow(snapshot)]);
+  await writeFile(join(out, 'latest.json.tmp'), JSON.stringify(snapshot));
+  await rename(join(out, 'latest.json.tmp'), join(out, 'latest.json'));
+  return snapshot;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [out, ...flags] = process.argv.slice(2);
+  if (!out) throw new Error('Kasutus: node scripts/collect.mjs <väljund> [--fail=allikas]');
+  const fail = flags.find((f) => f.startsWith('--fail='))?.slice(7).split(',') ?? [];
+  const s = await collect({ out, fail });
+  for (const [name, x] of Object.entries(s.sources)) console.log(`${x.ok ? 'OK  ' : 'VIGA'} ${name} ${x.error ?? ''}`);
+  console.log(`Turge: ${s.sources.markets.data?.markets.length ?? 0}, välja jäetud: ${JSON.stringify(s.sources.markets.data?.skipped)}`);
+  if (Object.values(s.sources).every((x) => !x.ok)) process.exitCode = 1;
+}

@@ -1,0 +1,84 @@
+name: Andmed ja leht
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: andmed-ja-leht
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node --test
+      - name: Ava haru data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Puuduv haru (kood 2) luuakse; muu viga peatab töö, et ajalugu üle ei kirjutataks.
+          code=0; git ls-remote --exit-code --heads origin data > /dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth=1 origin data:refs/remotes/origin/data
+            git worktree add -B data data-out origin/data
+          elif [ "$code" = 2 ]; then
+            git worktree add --orphan -b data data-out
+          else
+            exit "$code"
+          fi
+      # latest.json muutub iga kord tervikuna: see on vahemälus, mitte git'i ajaloos.
+      - uses: actions/cache@v6
+        with:
+          path: data-out/latest.json
+          key: latest-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: latest-
+      - run: node scripts/collect.mjs data-out
+      - name: Salvesta ajalugu ja logi
+        working-directory: data-out
+        run: |
+          git add history log
+          git diff --cached --quiet || git commit -qm "Andmed $(date -u +%FT%RZ)"
+          git push origin data
+      - name: Kas Pages on sisse lülitatud
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else echo 'Pages on välja lülitatud, lehte ei avaldata.'; fi
+      - name: Pane leht kokku
+        run: |
+          mkdir -p _site/data
+          for f in index.html assets lib; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
+          cp -r data-out/latest.json data-out/history data-out/log _site/data/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: collect
+    if: needs.collect.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

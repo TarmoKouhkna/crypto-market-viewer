@@ -1,3 +1,5 @@
 node_modules/
 # Kalshi leping ei luba API andmeid jagada: need näidised ei tohi avalikku reposse jõuda.
 tests/fixtures/kalshi-*
+data-out/
+_site/

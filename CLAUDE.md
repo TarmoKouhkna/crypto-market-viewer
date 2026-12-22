@@ -6,16 +6,23 @@ Eestikeelne staatiline leht (GitHub Pages, alamkaust `/crypto-market-viewer/`). 
 GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. Brauser ei päri väliseid API-sid.
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
 - `lib/` – puhtad arvutusfunktsioonid, kasutatavad Node'is ja brauseris
+- `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`
 - `tests/`, `tests/fixtures/` – testid ja päris API-vastused (22.12.2026)
 
 ## Käsud
 - `node --test`
+- `node scripts/collect.mjs data-out` – kogu päris andmed kohalikku kausta; `--fail=markets,binance` lülitab allika katseks välja
 
 ## Andmeallikate otsused
 - Turud: ainult Polymarket. Kalshi arendajaleping ei luba andmeid koguda ega jagada; ära lisa ilma kirjaliku loata.
 - Hind ja päevahinnad: `data-api.binance.vision` (BTC/USDT, sama allikas lahendab Polymarketi turud), varuks Kraken.
 - BGeometrics: tasuta MVRV ja Z-Score on 7 päeva vanad. Ajaloo andmefaili ei tohi avaldada; graafik ainult pildina.
 - Gamma API: üle 50 kirjega lehed nõuavad gzip-päist.
+
+## Andmete hoidmine
+- Haru `data`: `history/` ja `log/`, ainult lisamine. Varasemaid ridu ei muudeta kunagi.
+- `latest.json` (iga allika viimane hea väärtus) on Actionsi vahemälus, mitte git'is, sest muutub iga kord tervikuna.
+- Prognoosid kirjutatakse kord päevas kell 8–12 Eesti aja järgi. Vahele jäänud päeva ei täideta.
 
 ## Arvutusreeglid
 - Kolm turutüüpi (`close`, `range`, `touch`) hoitakse lahus. Jaotus ainult `close` turgudest.
