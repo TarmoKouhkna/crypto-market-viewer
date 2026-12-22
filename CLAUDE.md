@@ -2,6 +2,15 @@
 
 Eestikeelne staatiline leht (GitHub Pages, alamkaust `/crypto-market-viewer/`). Ainult lugemiseks: ei panuseid, kontosid ega rahakotte.
 
+Enne sisu või välimuse muutmist loe `PRODUCT.md` (eesmärk, kasutajad, põhimõtted) ja `DESIGN.md` (kujundus „Taevas“). Kui muudatus muudab põhimõtet, uuenda ka vastavat faili.
+
+## Omaniku reeglid
+- Ära mõtle välja API välju, tickereid ega tasusid. Kui dokumentatsioon ja päris vastus lähevad lahku, usalda vastust ja ütle kasutajale.
+- Repos ega brauserikoodis ei ole ühtegi võtit. Kui võti on vajalik, küsi enne luba ja kasuta GitHub Secretsit.
+- Ära kraabi CoinMarketCapi ega Look Into Bitcoini lehti ega hangi tasulist sisu.
+- Jaotiste järjekorda muuda ainult omaniku loal.
+- Impeccable'i oskus (`.claude/skills/impeccable/`) on ilma hook'ide, alamagentide ja `settings.json`-ita; ära neid lisa.
+
 ## Arhitektuur
 GitHub Actions -> `scripts/collect.mjs` -> JSON (haru `data`) -> Pages -> leht. Brauser ei päri väliseid API-sid.
 Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed on suhtelised.
@@ -42,8 +51,13 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Täpsuse skoor: rida loeb alles pärast tähtaega (varem laheneks puudutusturg ainult „jah“-iga), `close` ja `touch` eraldi, alla 30 tähtaja = liiga vähe.
 - Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.
 
+## Ligipääsetavus
+WCAG 2.2 AA, alates 360 px laiusest ilma külgsuunas kerimiseta, hele ja tume režiim. Suunda ega tulu ei näidata ainult värviga.
+
 ## Sõnastus
-Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures täpsuse logi seis.
+Keelatud: "soovitus", "parim panus", "kindel", "osta". Linke panustamislehtedele ega partnerlinke ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures sõna „katseline“ ja täpsuse logi seis ning seda ei värvita.
+
+## Avaldamine
 Repo loomiseks, esimeseks push'iks ja Pages'i sisselülitamiseks küsi kasutajalt luba (kõik kolm on 22.12.2026 antud).
 Iga push `main`-i avaldab lehe: tee muudatus tööharus ja küsi iga kord enne luba.
 Push'i `main` ja tööharu eraldi käskudega: ühes käsus koos ei käivitanud GitHub `main`-i tööd.
