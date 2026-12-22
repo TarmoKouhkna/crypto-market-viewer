@@ -17,6 +17,8 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 const fill = (id, ...nodes) => document.getElementById(id).replaceChildren(...nodes.filter(Boolean));
+// Värv ainult lisab märgile: suund on alati ka tekstis.
+const signed = (value) => { const text = f.change(value); return el('span', { className: f.tone(text) }, text); };
 const percentLeft = (node, value) => { node.style.left = `${value}%`; return node; };
 
 function flag({ state, time }) {
@@ -46,8 +48,9 @@ function renderSummary(data, states, rows, now) {
   });
   let change = null;
   if (price && price.change24h !== null) {
-    const arrow = price.change24h > 0 ? '▲ ' : price.change24h < 0 ? '▼ ' : '';
-    change = el('span', {}, `${arrow}${f.change(price.change24h)} ööpäevaga`);
+    const text = f.change(price.change24h);
+    const tone = f.tone(text);
+    change = el('span', {}, el('span', { className: tone }, `${{ up: '▲ ', down: '▼ ' }[tone] ?? ''}${text}`), ' ööpäevaga');
   }
   fill('summary-body',
     price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
@@ -86,11 +89,13 @@ function expectationRow(label, e, scale, spot, now) {
   where.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)));
   if (!e.exact) where.append(el('p', { className: 'muted' }, `Tähtaega ${f.plainDate(e.target)} turul ei ole, kasutan lähimat.`));
   if (Date.parse(e.resolvesAt) <= now) where.append(el('span', { className: 'flag' }, 'See tähtaeg on juba möödas'));
-  const pair = (k, v) => el('div', {}, el('dt', {}, k), el('dd', {}, v));
+  const pair = (k, ...v) => el('div', {}, el('dt', {}, k), el('dd', {}, ...v));
   const figures = el('dl', { className: 'figures' },
     pair('Mediaan', f.usd(e.median)),
     pair('80% vahemik', rangeText(e)),
-    pair('Tõus / langus', e.up === null ? 'puudub' : `▲ ${f.percent(e.up, 0)} / ▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)}`));
+    pair('Tõus / langus', ...(e.up === null ? ['puudub'] : [
+      el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)}`), ' / ',
+      el('span', { className: 'down' }, `▼ ${f.percent(1 - Math.round(e.up * 100) / 100, 0)}`)])));
   let chart = null;
   if (scale && e.median !== null) {
     chart = el('div', { className: 'range', attrs: { 'aria-hidden': 'true' } }, el('i', { className: 'base' }));
@@ -181,7 +186,7 @@ const MIN_TOUCH = 0.01;
 const NEAREST = 3;
 const touchOpen = new Map(); // lugeja enda valik jääb andmete uuendamisel alles
 
-function touchList(title, id, rows) {
+function touchList(direction, title, id, rows) {
   const shown = rows.filter((r) => (r.probability ?? r.ask ?? 1) >= MIN_TOUCH);
   const hidden = rows.length - shown.length;
   const list = (part) => el('ul', { className: 'levels' }, ...part.map((r) => {
@@ -192,7 +197,7 @@ function touchList(title, id, rows) {
         el('span', { className: 'meter', attrs: { 'aria-hidden': 'true' } }, bar),
         el('strong', {}, f.percent(r.probability)),
         el('span', { className: 'muted detail' },
-          `100 $ panusel kaotus ${f.usdCents(r.loss)}, oodatav tulu ${f.change(r.returnMarket)}`,
+          `100 $ panusel kaotus ${f.usdCents(r.loss)}, oodatav tulu `, signed(r.returnMarket),
           r.liquid ? null : '; vähe likviidne', reissuedNote(r.market) ? `; ${reissuedNote(r.market)}` : null));
   }));
   const rest = shown.slice(NEAREST);
@@ -204,7 +209,7 @@ function touchList(title, id, rows) {
     summary.addEventListener('click', () => touchOpen.set(id, !more.open));
   }
   return el('div', {},
-    el('h4', {}, title),
+    el('h4', {}, el('span', { className: direction }, direction === 'up' ? '▲' : '▼'), ` ${title}`),
     shown.length ? list(shown.slice(0, NEAREST)) : el('p', { className: 'muted' }, 'Selles suunas ei ole ühtegi taset, mille tõenäosus on vähemalt 1%.'),
     more);
 }
@@ -213,7 +218,7 @@ function renderTouch(rows, states) {
   const groups = touchGroups(rows);
   fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'panel touch' },
     el('h3', {}, `Tähtaeg ${f.dateTime(g.resolvesAt)}`),
-    el('div', { className: 'pair' }, touchList('▲ Tõuseb tasemele', `${g.resolvesAt} up`, g.up), touchList('▼ Langeb tasemele', `${g.resolvesAt} down`, g.down))))
+    el('div', { className: 'pair' }, touchList('up', 'Tõuseb tasemele', `${g.resolvesAt} up`, g.up), touchList('down', 'Langeb tasemele', `${g.resolvesAt} down`, g.down))))
     : [el('p', {}, 'Puudutusturgude andmed puuduvad.')]));
 }
 
@@ -225,7 +230,8 @@ const COLUMNS = [
   ['win', 'Võit', (r) => [f.usdCents(r.win)]],
   ['loss', 'Kaotus', (r) => [f.usdCents(r.loss)]],
   ['fee', 'Tasud', (r) => [f.usdCents(r.fee)]],
-  ['returnMarket', 'Oodatav tulu (turg)', (r) => [f.change(r.returnMarket)]],
+  ['returnMarket', 'Oodatav tulu (turg)', (r) => [signed(r.returnMarket)]],
+  // Mudeli tulu jääb neutraalseks: roheline jätaks tõestamata arvust liiga hea mulje.
   ['returnModel', 'Oodatav tulu (mudel, katseline)', (r) => [f.change(r.returnModel)]],
   ['liquidity', 'Likviidsus', (r) => [f.usd(r.liquidity), r.liquid ? null : el('small', {}, 'vähe likviidne')]],
 ];

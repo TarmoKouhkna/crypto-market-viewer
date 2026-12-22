@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T08:16:38.850Z",
+  "generatedAt": "2026-12-22T08:21:22.652Z",
   "title": "Design System: Bitcoini turuülevaade",
   "extensions": {
     "colorMeta": {
@@ -333,6 +333,66 @@
           "oklch(86% 0.075 79)",
           "oklch(95% 0.033 79)"
         ]
+      },
+      "tousu-roheline": {
+        "role": "secondary",
+        "displayName": "Tõusu roheline",
+        "canonical": "#00705f",
+        "tonalRamp": [
+          "oklch(15% 0.041 177)",
+          "oklch(27% 0.063 177)",
+          "oklch(39% 0.081 177)",
+          "oklch(51% 0.090 177)",
+          "oklch(63% 0.090 177)",
+          "oklch(75% 0.068 177)",
+          "oklch(86% 0.041 177)",
+          "oklch(95% 0.018 177)"
+        ]
+      },
+      "tousu-roheline-dark": {
+        "role": "secondary",
+        "displayName": "Tõusu roheline (tume)",
+        "canonical": "#6fd9b5",
+        "tonalRamp": [
+          "oklch(15% 0.051 169)",
+          "oklch(27% 0.079 169)",
+          "oklch(39% 0.101 169)",
+          "oklch(51% 0.112 169)",
+          "oklch(63% 0.112 169)",
+          "oklch(75% 0.084 169)",
+          "oklch(86% 0.051 169)",
+          "oklch(95% 0.022 169)"
+        ]
+      },
+      "languse-punane": {
+        "role": "secondary",
+        "displayName": "Languse punane",
+        "canonical": "#c4391f",
+        "tonalRamp": [
+          "oklch(15% 0.081 33)",
+          "oklch(27% 0.126 33)",
+          "oklch(39% 0.162 33)",
+          "oklch(51% 0.180 33)",
+          "oklch(63% 0.180 33)",
+          "oklch(75% 0.135 33)",
+          "oklch(86% 0.081 33)",
+          "oklch(95% 0.036 33)"
+        ]
+      },
+      "languse-punane-dark": {
+        "role": "secondary",
+        "displayName": "Languse punane (tume)",
+        "canonical": "#e8705e",
+        "tonalRamp": [
+          "oklch(15% 0.069 30)",
+          "oklch(27% 0.107 30)",
+          "oklch(39% 0.137 30)",
+          "oklch(51% 0.153 30)",
+          "oklch(63% 0.153 30)",
+          "oklch(75% 0.114 30)",
+          "oklch(86% 0.069 30)",
+          "oklch(95% 0.031 30)"
+        ]
       }
     },
     "typographyMeta": {
@@ -433,10 +493,10 @@
   ],
   "narrative": {
     "northStar": "Ilmateade",
-    "overview": "Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid neile, kes tahavad süveneda.\n\nVälimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, üks sinine kannab andmeid. Miski ei liigu, helenda ega kiirusta takka.\n\nLeht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.",
+    "overview": "Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid neile, kes tahavad süveneda.\n\nVälimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, sinine andmeid ning roheline ja punane suunda. Miski ei liigu, helenda ega kiirusta takka.\n\nLeht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.",
     "keyCharacteristics": [
       "Suur hind ja vastus, kas mõni panus tasub, on esimene asi, mida nähakse.",
-      "Üks sinine andmetele, kõik muu neutraalne.",
+      "Sinine andmetele, roheline ja punane ainult suunale, kõik muu neutraalne.",
       "Varjudeta pinnad, mida eraldab peenike joon.",
       "Arvud võrdse laiusega, tabelis paremale joondatud.",
       "Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas."
@@ -450,6 +510,11 @@
       {
         "name": "The Märk Enne Värvi Rule",
         "body": "Suund ja tulu on loetavad ka ilma värvita: märk (+ või −) või nool (▲ ▼) on alati olemas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mudel Jääb Neutraalseks Rule",
+        "body": "Katselise mudeli tulu on alati tindi värvi. Roheline jätaks tõestamata arvust liiga hea mulje.",
         "section": "colors"
       },
       {

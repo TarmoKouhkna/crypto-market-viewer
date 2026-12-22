@@ -24,6 +24,10 @@ colors:
   hoiatuse-pind-dark: "#352b14"
   hoiatuse-aar: "#b87900"
   hoiatuse-aar-dark: "#fbb315"
+  tousu-roheline: "#00705f"
+  tousu-roheline-dark: "#6fd9b5"
+  languse-punane: "#c4391f"
+  languse-punane-dark: "#e8705e"
 typography:
   display:
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
@@ -109,24 +113,27 @@ components:
 
 Leht räägib tõenäosustest nii, nagu ilmateade räägib vihmast: rahulikult, arusaadavalt ja ebakindlust varjamata. Kõigepealt vastus ühe lausega, siis vahemik, siis detailid neile, kes tahavad süveneda.
 
-Välimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, üks sinine kannab andmeid. Miski ei liigu, helenda ega kiirusta takka.
+Välimus on tasane ja hele, tumedas režiimis tasane ja tume. Halltoonid kannavad teksti ja struktuuri, sinine andmeid ning roheline ja punane suunda. Miski ei liigu, helenda ega kiirusta takka.
 
 Leht ei tohi välja näha nagu krüptoreklaam: ei üleminekuvärve, helendust ega mündipilte.
 
 **Key Characteristics:**
 - Suur hind ja vastus, kas mõni panus tasub, on esimene asi, mida nähakse.
-- Üks sinine andmetele, kõik muu neutraalne.
+- Sinine andmetele, roheline ja punane ainult suunale, kõik muu neutraalne.
 - Varjudeta pinnad, mida eraldab peenike joon.
 - Arvud võrdse laiusega, tabelis paremale joondatud.
 - Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas.
 
 ## Colors
-Neutraalne hallskaala ühe sinise ja ühe hoiatuskollasega; igal värvil on eraldi tumeda režiimi väärtus (`-dark`).
+Neutraalne hallskaala sinise, vaoshoitud rohelise ja punase ning hoiatuskollasega; igal värvil on eraldi tumeda režiimi väärtus (`-dark`).
 
 ### Primary
 - **Taevasinine** (#257de0, tume #338ced): andmemärgid (vahemik, mediaan, mõõdik, graafiku joon) ja fookuse raam. Ei ole tekstivärv.
 - **Lingisinine** (#1757ac, tume #84b9f3): ainult lingid tekstis.
 - **Hele rada** (#dbe8f9, tume #22364d): mõõdiku täitmata osa.
+
+### Secondary
+- **Tõusu roheline** (#00705f, tume #6fd9b5) ja **languse punane** (#c4391f, tume #e8705e): hinnamuutus, tõusu ja languse tõenäosus ning oodatav tulu turu järgi. Ainult tekst või väike nool, mitte pind. Toonid on valitud nii, et need eristuvad ka punarohelise värvipimeduse korral. Nulliks ümarduv arv jääb neutraalseks.
 
 ### Neutral
 - **Udu** (#f5f6f8, tume #121416): lehe taust.
@@ -142,8 +149,7 @@ Neutraalne hallskaala ühe sinise ja ühe hoiatuskollasega; igal värvil on eral
 
 **The Märk Enne Värvi Rule.** Suund ja tulu on loetavad ka ilma värvita: märk (+ või −) või nool (▲ ▼) on alati olemas.
 
-### Kinnitatud, kuid tegemata
-Omanik soovib vaoshoitud rohelist ja punast tõusule ja langusele ning positiivsele ja negatiivsele tulule. Koodis neid veel ei ole, seepärast ei ole siin ka väärtusi. Rakendamisel: ainult tekstile või väikesele märgile, mitte pinnale; kontrast vähemalt 4,5:1 mõlemas režiimis; kaotus ei tohi olla vaiksem kui võit. Lahtine on, kas katselise mudeli positiivne tulu saab rohelise.
+**The Mudel Jääb Neutraalseks Rule.** Katselise mudeli tulu on alati tindi värvi. Roheline jätaks tõestamata arvust liiga hea mulje.
 
 ## Typography
 **Display / Body / Label Fonts:** süsteemi kirjatüüp (`system-ui`, varuks `-apple-system`, `Segoe UI`, `Roboto`). Üks pere kõigele; hierarhia tuleb suurusest ja raskusest. Välist kirjatüüpi ei laadita, sest CSP seda ei luba.

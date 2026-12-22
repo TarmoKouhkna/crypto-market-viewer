@@ -39,7 +39,7 @@ Panuste võrdlus on lehel viies osa, sest järjestus tuleb algsest kirjeldusest 
 - Nimi: Bitcoini turuülevaade. Keel: eesti.
 - Rahulik ja asjalik toon, hele ja tume režiim.
 - Keelatud sõnad: „soovitus“, „parim panus“, „kindel“, „osta“. Kasutusel on „kõige tõenäolisem tulemus“ ja „kontrollimist väärt erinevus“.
-- Mudeli kõrval on alati sõna „katseline“ ja täpsuse logi seis.
+- Mudeli kõrval on alati sõna „katseline“ ja täpsuse logi seis; mudeli tulu ei värvita.
 - Nähtav märkus, et leht ei ole investeerimisnõu, ja EMTA märkus Polymarketi kohta.
 
 ## Evidence on Hand

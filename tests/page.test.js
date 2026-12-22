@@ -14,6 +14,7 @@ test('eesti vorming', () => {
   assert.equal(plain(f.percent(0.572)), '57,2%');
   assert.equal(plain(f.change(-0.0209)), '−2,1%');
   assert.equal(plain(f.change(0.0209)), '+2,1%');
+  assert.deepEqual([0.02, -0.02, 0.0001, -0.0001, null].map((x) => f.tone(f.change(x))), ['up', 'down', '', '', '']);
   assert.equal(plain(f.usdBillions(902378527748)), '902 mld $');
   assert.equal(f.decimal(-0.2065), '−0,21');
   assert.equal(f.dateTime('2026-12-22T07:03:00Z'), '22.12.2026 kell 09.03');
