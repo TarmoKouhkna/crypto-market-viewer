@@ -71,14 +71,14 @@ test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   const [app, css] = ['assets/app.js', 'assets/style.css'].map(read);
   const html = PAGES.map(read).join('');
-  const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js') + read('lib/bets.js');
+  const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js') + read('lib/bets.js') + read('lib/ranges.js');
   assert.doesNotMatch(text, /soovitus|parim panus|(?<!\p{L})kindel(?!\p{L})|(?<!\p{L})osta(?!\p{L})/iu);
   assert.doesNotMatch(text, /recommend|best bet|sure (?:bet|thing)|guarantee|\bbuy\b/i);
   assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.match(html, /default-src 'none'/);
   assert.doesNotMatch(html + app, /(?:href|src)="?\//);
   assert.doesNotMatch(html + app, /polymarket\.com|kalshi/i);
-  assert.ok([...css.matchAll(/url\(([^)]*)\)/g)].every((m) => /^"fonts\/[\w-]+\.woff2"$/.test(m[1])));
+  assert.ok([...css.matchAll(/url\(([^)]*)\)/g)].every((m) => /^"(fonts\/[\w-]+\.woff2|chevron\.svg)"$/.test(m[1])));
   assert.doesNotMatch(read('assets/theme.js'), /innerHTML|https?:/);
 });
 

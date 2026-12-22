@@ -21,6 +21,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - `lib/assets.js` – varade seaded (allikate nimed, väljad, vananemise erandid); leht valib vara `<html data-asset>` järgi
 - `lib/lang.js` – keel tuleb `<html lang>` väärtusest; iga nähtav tekst koodis on `t('eesti', 'english')`. Teksti muutes muuda alati mõlemat keelt
 - `lib/landscape.js` – päise maastik: 30 päeva hind (`price.history`), praegune hind, turu 80% vahemik
+- `lib/ranges.js` – turu ootuste 80% vahemiku ribad ühel mõõtkaval
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
 - `lib/accuracy.js` – Brieri skoor ja kalibreerimine, arvutatakse kogumisel (`latest.json` väli `log`)
 - `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`

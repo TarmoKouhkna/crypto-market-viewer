@@ -9,16 +9,16 @@
 /* Režiimi paneb assets/theme.js: seadme seade või lugeja valik. */
 :root {
   color-scheme: light;
-  --page: #ffffff; --sky: #bfe0fb; --ink: #0c2348; --muted: #4a5f80; --line: #cfdff0; --control: #6b81a3;
-  --data: #1b56b8; --track: #dbeafa; --ridge: #1b56b8; --on-ridge: #ffffff; --fan: #7db6ef; --orb: #ffc42e;
+  --page: #ffffff; --band: #f2f8fe; --sky: #bfe0fb; --ink: #0c2348; --muted: #4a5f80; --line: #cfdff0; --control: #6b81a3;
+  --data: #1b56b8; --track: #cfe3f8; --ridge: #1b56b8; --on-ridge: #ffffff; --fan: #7db6ef; --orb: #ffc42e; --orb-line: #0c2348; --range: #7db6ef;
   --link: #1b56b8; --focus: #0c2348; --warn-bg: #fff1c9; --warn-line: #a86b00; --up: #00695c; --down: #b3341c;
   /* Hinnamuutuse silt: samad toonid mõlemas režiimis, sest tekst on värvilisel pinnal, mitte taeval. */
   --rise: #39c5bb; --on-rise: #0c2348; --fall: #c4383f; --on-fall: #ffffff;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0a1730; --sky: #12264d; --ink: #eaf2ff; --muted: #a5b8d8; --line: #24375e; --control: #7088b5;
-  --data: #5b9bf5; --track: #1f3665; --ridge: #2f66bd; --on-ridge: #ffffff; --fan: #2a4b87; --orb: #fff0b8;
+  --page: #0a1730; --band: #0e1e3c; --sky: #12264d; --ink: #eaf2ff; --muted: #a5b8d8; --line: #24375e; --control: #7088b5;
+  --data: #5b9bf5; --track: #1f3665; --ridge: #2f66bd; --on-ridge: #ffffff; --fan: #2a4b87; --orb: #fff0b8; --orb-line: #0a1730; --range: #3f6dbb;
   --link: #9cc4ff; --focus: #fff0b8; --warn-bg: #3a2f12; --warn-line: #fbb315; --up: #6fdcbb; --down: #ff9a85;
 }
 * { box-sizing: border-box; }
@@ -28,14 +28,20 @@ body {
   font-variant-numeric: tabular-nums; overflow-wrap: break-word;
 }
 .wrap { max-width: 75rem; margin: 0 auto; padding: 0 1.25rem; }
-.content { padding-bottom: 5rem; }
 h1 { font-size: 1.125rem; margin: 0; }
 h2 { font-size: min(clamp(2rem, 4vw, 2.5rem), 10vw); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 .625rem; }
 h3 { font-size: 1.1875rem; line-height: 1.3; margin: 0; }
 h4 { font-size: 1.0625rem; margin: 0 0 .25rem; }
 p { margin: 0 0 .5rem; max-width: 66ch; }
-section { margin-top: 4rem; }
-a { color: var(--link); }
+section { margin-top: var(--gap); }
+:root { --gap: 3.25rem; }
+/* Iga teine osa on üle ekraani heledal ribal: rütm ilma raamideta. */
+#state, #bets, #method { --ground: var(--band); padding-block: var(--gap); border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw; }
+#expectations, #touch, #log { scroll-margin-top: 1.5rem; }
+h1, h2, h3, .verdict { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+::selection { background: var(--ink); color: var(--page); }
+a { color: var(--link); text-underline-offset: .15em; }
 :is(a, select, button, input, tr, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .muted { color: var(--muted); font-size: .9375rem; }
 .up { color: var(--up); }
@@ -60,7 +66,7 @@ header .wrap { container-type: inline-size; }
 header p { margin: .5rem 0 0; order: 3; flex-basis: 100%; }
 #mode { width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 1.375rem; border: 1.5px solid currentColor; background: transparent; color: var(--ink); cursor: pointer; }
 /* Vara valik: telefonis omal real. Andmete aeg on alati omal real, et päis selle saabudes ei murduks. */
-.coins { order: 2; display: flex; flex-wrap: wrap; border: 1.5px solid var(--ink); border-radius: 1.375rem; }
+.coins { order: 2; margin-top: .25rem; display: flex; flex-wrap: wrap; border: 1.5px solid var(--ink); border-radius: 1.375rem; }
 .coins a { display: flex; align-items: center; min-height: 2.5625rem; padding: 0 .875rem; border-radius: 1.375rem; font-size: .9375rem; font-weight: 600; text-decoration: none; color: var(--ink); }
 .coins a:not([aria-current]):hover { text-decoration: underline; }
 .coins a[aria-current] { background: var(--ink); color: var(--sky); }
@@ -92,6 +98,14 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .median { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; }
 .orb { position: absolute; width: 2.5rem; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--orb); }
 .scene span { white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrive :is(.fan, .median) { transform-origin: 60px 50px; animation: open .9s cubic-bezier(.16, 1, .3, 1); }
+  .arrive .tag { animation: appear .5s .45s backwards; }
+  summary::before { transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+  .coins a, #mode, #bets-more { transition: background-color .15s, color .15s; }
+}
+@keyframes open { from { transform: scaleX(0); } }
+@keyframes appear { from { opacity: 0; } }
 .scene > span { position: absolute; font-size: .875rem; }
 .scene > .tag { right: .5rem; font-weight: 650; font-size: 1rem; line-height: 1.25; }
 .high { transform: translateY(calc(-100% - 2px)); }
@@ -109,8 +123,9 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .alert p, .notice p { margin: 0; max-width: 80ch; }
 .alert p + p, .notice p + p { margin-top: .25rem; }
 .notice { padding-top: 2.5rem; font-size: 1rem; }
-.jump { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 1rem; }
-.jump a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
+.jump { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1.5rem; padding-block: .375rem; border-block: 1px solid var(--line); }
+.jump a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; font-weight: 600; text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
 .jump + section { margin-top: 3rem; }
 .flag { display: block; margin-top: .25rem; font-size: .9375rem; }
 .flag::before { content: "⚠ "; }
@@ -121,10 +136,17 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .days { margin-bottom: 1.25rem; }
 .days p { margin: 0; }
 .days .big { font-size: min(clamp(2.75rem, 4.6vw, 3.25rem), 13vw); margin-top: .5rem; }
+/* Turu ootuse riba: lehviku ja päikese värvid tähendavad sama mis maastikul. */
+.range { position: relative; height: 12px; margin: 1.125rem 0; }
+.range::before { content: ""; position: absolute; inset: 5px 0; background: var(--line); }
+.range i { position: absolute; }
+.range .band { height: 100%; border-radius: 6px; background: var(--range); }
+.range .mid { top: -8px; width: 3px; height: 28px; margin-left: -1.5px; border-radius: 1.5px; background: var(--ink); }
+.range .sun { top: -2px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--orb); border: 2px solid var(--orb-line); }
 .balance { font-weight: 650; }
 .balance span { margin-right: .5rem; white-space: nowrap; }
-.scale { position: relative; height: 10px; border-radius: 5px; background: var(--track); margin: .875rem 10px; }
-.scale i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--data); border: 3px solid var(--page); }
+.scale { position: relative; height: 10px; border-radius: 5px; background: var(--track); margin: .875rem 0; }
+.scale i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--data); border: 3px solid var(--ground, var(--page)); }
 .scale b { position: absolute; top: -4px; height: 18px; width: 2px; background: var(--muted); }
 .zscore { display: grid; gap: 1.5rem 3.5rem; margin-top: 2.5rem; }
 .zscore p { margin-top: .5rem; }
@@ -134,13 +156,13 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .zchart .g { stroke: var(--line); }
 .zchart .r { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .zchart .l { fill: none; stroke: var(--data); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.zchart .d { fill: var(--data); stroke: var(--page); stroke-width: 2; }
+.zchart .d { fill: var(--data); stroke: var(--ground, var(--page)); stroke-width: 2; }
 .zchart .v { font-weight: 650; fill: var(--ink); }
 
 .touch { margin-top: 2rem; }
 .touch .pair { margin-top: .75rem; gap: 1.25rem 3.5rem; }
 .meter { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--data); }
+.meter i { display: block; height: 100%; border-radius: 6px; background: var(--data); }
 .levels { list-style: none; margin: 0; padding: 0; }
 .levels li { display: grid; grid-template-columns: 5.5rem 1fr 4rem; gap: 0 .875rem; align-items: center; padding: .5rem 0; }
 .levels strong { text-align: right; }
@@ -156,7 +178,11 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .notes { margin: 1rem 0; }
 .terms { margin: .75rem 0; }
 .levels + .terms { margin: 0; }
-.terms summary { color: var(--link); cursor: pointer; padding: .625rem 0; }
+.terms summary { color: var(--link); cursor: pointer; padding: .625rem 0; list-style: none; }
+.terms summary::-webkit-details-marker { display: none; }
+.terms summary::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin: 0 .75rem .125rem .125rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.terms[open] > summary::before { transform: translateY(-.125rem) rotate(45deg); }
+.terms summary:hover { text-decoration: underline; }
 .terms dl { margin: 0 0 1rem; max-width: 66ch; }
 .terms dt { font-weight: 650; margin-top: .75rem; }
 .terms dd { margin: 0; }
@@ -170,7 +196,8 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .filters .check { color: var(--ink); font-size: 1rem; display: flex; gap: .5rem; align-items: center; min-height: 2.75rem; }
 .filters input { width: 1.25rem; height: 1.25rem; accent-color: var(--data); }
 select, #bets-more { font: inherit; font-size: 1rem; color: var(--ink); background: var(--page); border: 1.5px solid var(--control); border-radius: 10px; min-height: 2.75rem; padding: .25rem .75rem; }
-.filters select { display: block; width: 100%; margin-top: .25rem; }
+.filters select { display: block; width: 100%; margin-top: .25rem; appearance: none; padding-right: 2.5rem; text-overflow: ellipsis; background: var(--page) url("chevron.svg") no-repeat right .875rem center; }
+:is(select, #bets-more):hover { border-color: var(--ink); }
 #bets-more { margin-top: 1.25rem; padding-inline: 1.5rem; border-radius: 1.375rem; font-weight: 600; cursor: pointer; }
 #bets-more:hover { background: var(--track); }
 
@@ -187,7 +214,7 @@ table { border-collapse: collapse; width: 100%; }
 @media (max-width: 63.99rem) {
   #bets table, #bets tbody { display: block; }
   #bets thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); visibility: hidden; }
-  #bets tbody tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem .75rem; border-top: 1px solid var(--line); padding: .625rem 0 1rem; }
+  #bets tbody tr { display: grid; grid-template-columns: .9fr .8fr 1.3fr; gap: .25rem .75rem; border-top: 1px solid var(--line); padding: .625rem 0 1rem; }
   #bets td { padding: 0; font-weight: 650; overflow-wrap: anywhere; text-align: left; align-self: end; }
   #bets td::before { content: attr(data-label); display: block; font-weight: 400; font-size: .875rem; line-height: 1.3; color: var(--muted); }
   #bets td.outcome { grid-column: 1 / 3; order: -3; align-self: center; font-size: 1.1875rem; }
@@ -219,7 +246,7 @@ table { border-collapse: collapse; width: 100%; }
   #bets td.resolvesAt { white-space: nowrap; }
 }
 @media (min-width: 42rem) {
-  .coins { order: 0; }
+  .coins { order: 0; margin-top: 0; }
   .wrap { padding-inline: 2.5rem; }
   .past { left: max(2.5rem, 50% - 35rem); }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -229,7 +256,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 @media (min-width: 56rem) {
   .coins { margin-right: auto; }
-  section { margin-top: 5.5rem; }
+  :root { --gap: 4.75rem; }
   header .wrap { gap: 0 1.5rem; }
   header h1 { flex: none; }
   header img { width: 2.25rem; height: 2.25rem; }
@@ -242,10 +269,12 @@ table { border-collapse: collapse; width: 100%; }
   .days, .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .days { gap: 0; }
   .days > div { padding: .25rem 1.75rem; border-left: 2px solid var(--line); }
-  .days > div:first-child { padding-left: 0; border: 0; }
+  .days > div:first-child { padding: .25rem 3.5rem .25rem 0; border: 0; } /* ribad jäävad ühepikkuseks */
   .zscore { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; }
 }
 @media (forced-colors: active) {
+  .range i { background: Highlight; forced-color-adjust: none; }
+  .range :is(.mid, .sun) { background: CanvasText; border-color: Canvas; }
   .meter i, .scale i, .orb { background: CanvasText; forced-color-adjust: none; }
   .meter, .scale { border: 1px solid CanvasText; }
   .coins a[aria-current] { background: Highlight; color: HighlightText; forced-color-adjust: none; }

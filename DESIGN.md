@@ -18,7 +18,11 @@ colors:
   lehvik-dark: "#2a4b87"
   paike-kuu: "#ffc42e"
   paike-kuu-dark: "#fff0b8"
-  hele-rada: "#dbeafa"
+  hele-rada: "#cfe3f8"
+  vahemik: "#7db6ef"
+  vahemik-dark: "#3f6dbb"
+  osa-riba: "#f2f8fe"
+  osa-riba-dark: "#0e1e3c"
   hele-rada-dark: "#1f3665"
   joon: "#cfdff0"
   joon-dark: "#24375e"
@@ -79,7 +83,7 @@ spacing:
   md: "0.75rem"
   lg: "1.25rem"
   xl: "2.5rem"
-  section: "5.5rem"
+  section: "4.75rem"
 ---
 
 # Design System: Bitcoini turuülevaade
@@ -95,7 +99,7 @@ Lehe algus on taevas. Viimase 30 päeva hind on mäehari, praegune hind on päik
 - Vastus, kas mõni panus tasub, on lehe kõige suurem tekst; hind on kõrval või selle all.
 - Taevas ja maastik on ainus pilt ja see on päris graafik, mitte kaunistus.
 - Hele režiim on päev, tume öö. Mõlemad on võrdselt läbi mõeldud.
-- Osi eraldab õhk ja peenike joon, mitte raam ega vari.
+- Osi eraldab õhk, vahelduv taustariba ja peenike joon, mitte raam ega vari.
 - Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas.
 
 ## Colors
@@ -103,7 +107,7 @@ Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja
 
 - **Taevas:** ainult lehe ülaosa taust. Selle peal on tekst tindi värvi. Ainult ööpäevane hinnamuutus on värvilisel sildil: tõus #39c5bb tumeda, langus #c4383f valge tekstiga, mõlemas režiimis samad. Tekstivärvina ei oleks need toonid taeval piisavalt loetavad.
 - **Andmesinine:** mõõdikud, skaala märk ja graafiku joon. **Mäehari** ja **lehvik** on maastiku pinnad.
-- **Päike ja kuu:** ainult praegune hind. Mujal seda värvi ei kasutata.
+- **Päike ja kuu:** ainult praegune hind. Sama tähendusega on ta ka turu ootuste ribal. Mujal seda värvi ei kasutata.
 - **Tint** ja **vaikne tint:** sinakas tekst, mitte hall.
 - **Tõusu roheline** ja **languse punane:** ainult tekst või väike nool valgel või öösinisel taustal. Nulliks ümarduv arv jääb neutraalseks.
 - **Hoiatus:** kollane pind ja äär ainult andmete vea või vananemise korral.
@@ -126,7 +130,7 @@ Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja
 **The Joondatud Arvud Rule.** Arvud on `tabular-nums` ja tabelis paremal.
 
 ## Layout
-Sisu laius kuni 75rem, taevas ja maastik üle kogu ekraani. Äär 1.25rem, alates 42rem 2.5rem. Osade vahe on 4rem, alates 56rem 5.5rem.
+Sisu laius kuni 75rem, taevas ja maastik üle kogu ekraani. Äär 1.25rem, alates 42rem 2.5rem. Osade vahe on 3.25rem, alates 56rem 4.75rem, ja ribal sama palju ka sees. Turu seis, panuste võrdlus ja metoodika on üle ekraani ulatuval väga heledal ribal (tumedas režiimis veidi heledamal), et pikal lehel oleks rütm.
 
 - **Alla 42rem:** kõik ühes veerus.
 - **Alates 42rem:** puudutustasemed kahes, filtrid kolmes veerus.
@@ -137,6 +141,9 @@ Leht toimib alates 360 px laiusest ilma külgsuunas kerimiseta. Jaotiste järjek
 
 ## Elevation & Depth
 Varje ei ole. Sügavuse annab ainult maastik: tumedam mägi heleda taeva ees.
+
+## Motion
+Üks liikumine: lehe avamisel avaneb lehvik praegusest hinnast edasi (0,9 s). Andmete uuenemisel see ei kordu ja vähendatud liikumise seadega seda ei ole.
 
 ## Shapes
 Mõõdikud on ümarate otstega (12px kõrged), juhtelemendid 10px nurkadega, nupud pillikujulised. Katkendjoon tähendab ootust või võrdluspiiri.
@@ -158,7 +165,7 @@ Pillikujuline lüliti „Bitcoin | Ethereum“ päises, valitud pool on tindi v�
 Päises režiiminupu ees, teise keele nimega selles keeles („English“, „Eesti keeles“). Tavaline link teisele lehele, lipukesi ei kasutata. Keelt ei vahetata automaatselt.
 
 ### Expectations
-Kolm veergu, mida eraldab püstjoon: pealkiri, tähtaeg, suur mediaan, 80% vahemik, tõus ja langus.
+Kolm veergu, mida eraldab püstjoon: pealkiri, tähtaeg, suur mediaan, vahemiku riba, 80% vahemik, tõus ja langus. Ribal (`lib/ranges.js`) on lehviku tooni 80% vahemik, tindi värvi mediaani kriips ja päike ehk kuu praeguse hinna kohal. Kõigil ribadel on sama mõõtkava, et ebakindluse kasv oleks näha; puuduliku vahemiku korral riba ei ole.
 
 ### Scale ja Meter
 Skaala: 10px rada ja märk näidu kohal, kriipsud on tsoonide piirid. Mõõdik: täide tõenäosusele. Arv on alati kõrval tekstina.
@@ -167,7 +174,7 @@ Skaala: 10px rada ja märk näidu kohal, kriipsud on tsoonide piirid. Mõõdik: 
 Sorditav tabel ilma raamita, ridu eraldab joon. Kitsal ekraanil kaardid: kohe on näha tulemus, tähtaeg, tõenäosus, kaotus, oodatav tulu (turg) ja järjestuse veerg; ülejäänu avab „Rohkem“.
 
 ### Avatavad osad
-Mõisted, metoodika, allikad ja kaugemad puudutustasemed. Pealkiri on lingivärviga. Alguses kinni; ainult kaugemad puudutustasemed on laial ekraanil lahti.
+Mõisted, metoodika, allikad ja kaugemad puudutustasemed. Pealkiri on lingivärviga, ees nooleke, mis avamisel pöördub. Alguses kinni; ainult kaugemad puudutustasemed on laial ekraanil lahti.
 
 ### Buttons ja Inputs
 Kõrgus vähemalt 2.75rem, nähtav äär. Põhinuppu ei ole, sest leht ei kutsu tegutsema. Fookus on 3px raam.

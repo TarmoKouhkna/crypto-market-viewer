@@ -3,6 +3,7 @@ import { t } from '../lib/lang.js';
 import { ASSETS } from '../lib/assets.js';
 import { SOURCES, sourceName, sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
+import { rangeBars } from '../lib/ranges.js';
 import { landscape, SPLIT } from '../lib/landscape.js';
 import { zone, LOW, HIGH, REF_LABELS } from '../lib/zscore.js';
 import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, typeName } from '../lib/bets.js';
@@ -106,7 +107,16 @@ function rangeText(e) {
   return `${e.p10 === null ? t('alumine piir puudub', 'no lower bound') : f.usd(e.p10)} – ${e.p90 === null ? t('ülemine piir puudub', 'no upper bound') : f.usd(e.p90)}`;
 }
 
-function expectationColumn({ label, e, missing }, now) {
+/** Sama arv on kõrval tekstina, seega ekraanilugejale riba ei loeta. */
+function rangeBar(bar) {
+  const band = percentLeft(el('i', { className: 'band' }), bar.left);
+  band.style.width = `${bar.width}%`;
+  return el('div', { className: 'range', attrs: { 'aria-hidden': 'true' } }, band,
+    percentLeft(el('i', { className: 'mid' }), bar.median),
+    bar.spot !== null && percentLeft(el('i', { className: 'sun' }), bar.spot));
+}
+
+function expectationColumn({ label, e, missing }, bar, now) {
   const box = el('div', {}, el('h3', {}, label));
   if (!e?.resolvesAt) {
     box.append(el('p', { className: 'muted' }, t('Sobivat turgu ei ole.', 'No suitable market.')));
@@ -114,6 +124,7 @@ function expectationColumn({ label, e, missing }, now) {
   }
   box.append(el('p', { className: 'muted' }, f.dateTime(e.resolvesAt)),
     el('p', { className: 'big' }, e.median === null ? t('Mediaan puudub', 'Median not available') : f.usd(e.median)),
+    bar && rangeBar(bar),
     el('p', {}, t(`80% vahemik: ${rangeText(e)}`, `80% range: ${rangeText(e)}`)),
     e.up === null ? el('p', {}, t('Tõus ja langus: puudub', 'Rise and fall: not available')) : el('p', { className: 'balance' },
       el('span', { className: 'up' }, `▲ ${f.percent(e.up, 0)} ${t('tõus', 'rise')}`), ' ',
@@ -130,10 +141,13 @@ function renderExpectations(data, states, now) {
     return;
   }
   const spot = data.sources.price.data?.value ?? null;
+  const rows = expectationRows(exp);
+  const bars = rangeBars(rows.map((r) => r.e), spot);
   fill('expectations-body',
     flag(states.markets),
-    el('div', { className: 'days' }, ...expectationRows(exp).map((row) => expectationColumn(row, now))),
-    spot && el('p', { className: 'muted' }, t(`Tõus ja langus on võrreldud hinnaga ${f.usd(spot)}.`, `Rise and fall are relative to ${f.usd(spot)}.`)));
+    el('div', { className: 'days' }, ...rows.map((row, i) => expectationColumn(row, bars[i], now))),
+    spot && el('p', { className: 'muted' }, t(`Tõus ja langus on võrreldud hinnaga ${f.usd(spot)}.`, `Rise and fall are relative to ${f.usd(spot)}.`),
+      bars.some(Boolean) && t(' Riba on 80% vahemik, kriips mediaan ja ring praegune hind; mõõtkava on kõigil sama.', ' The bar is the 80% range, the line is the median and the circle is the current price; all share one scale.')));
 }
 
 const FEAR_LABELS = {
@@ -431,6 +445,7 @@ $('filters').addEventListener('submit', (e) => e.preventDefault());
 $('f-sort').value = `${view.key}:${view.direction}`;
 
 let current = null;
+let drawn = false;
 const reveal = () => document.querySelector('main').classList.remove('loading');
 
 async function load() {
@@ -457,6 +472,8 @@ async function load() {
   if (error) document.getElementById('updated').append(t('. Uuendamine ebaõnnestus.', '. The update failed.'));
   const rows = betRows(current.sources.markets.data?.markets ?? [], now);
   renderSummary(current, states, rows, now);
+  document.getElementById('land').classList.toggle('arrive', !drawn); // lehvik avaneb ainult lehe avamisel
+  drawn = true;
   renderLand(current, states, now);
   renderExpectations(current, states, now);
   renderState(current, states);
