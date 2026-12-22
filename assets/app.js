@@ -206,6 +206,7 @@ function touchList(direction, title, id, rows) {
   if (rest.length) {
     const summary = el('summary', {}, `Veel ${rest.length} ${rest.length === 1 ? 'kaugem tase' : 'kaugemat taset'}`);
     more = el('details', { className: 'terms', open: touchOpen.get(id) ?? !narrow.matches }, summary, list(rest), unlikely);
+    summary.dataset.focus = `touch ${id}`;
     summary.addEventListener('click', () => touchOpen.set(id, !more.open));
   }
   return el('div', {},
@@ -247,7 +248,7 @@ function setSort(key, direction) {
   Object.assign(view, { key, direction, limit: pageSize() });
   const value = `${key}:${direction}`;
   $('f-sort').value = [...$('f-sort').options].some((o) => o.value === value) ? value : 'custom';
-  renderTable();
+  keepFocus(renderTable);
 }
 
 function moreButton(r) {
@@ -263,7 +264,15 @@ function moreButton(r) {
     button.setAttribute('aria-label', `${button.textContent}: ${r.outcome}`);
   };
   label(view.open.has(r.key));
+  button.dataset.focus = `row ${r.key}`;
   return button;
+}
+
+/** Ümber joonistatud osas jääb klaviatuuri fookus samale elemendile. */
+function keepFocus(render) {
+  const key = document.activeElement?.dataset?.focus;
+  render();
+  if (key) document.querySelector(`[data-focus="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
 
 function renderTable() {
@@ -278,13 +287,12 @@ function renderTable() {
     el('p', {}, el('strong', {}, 'See järjestus on katselise mudeli järgi ega näita, mis tasub.'),
       ' Kõige suuremad arvud tulevad enamasti väikese tõenäosusega tulemustest, kus mudel ja turg kõige rohkem erinevad.'),
     view.log && el('p', {}, logStatus(view.log))));
-  const focused = document.activeElement?.dataset?.sort;
   // Kitsal ekraanil näidatakse ridu kaartidena; rollid hoiavad tabeli tähenduse alles.
   const head = el('tr', { attrs: { role: 'row' } }, ...COLUMNS.map(([key, label]) => {
     const active = view.key === key;
     const button = el('button', { type: 'button', onclick: () => setSort(key, active ? (view.direction === 'asc' ? 'desc' : 'asc') : TEXT_COLUMNS.has(key) ? 'asc' : 'desc') },
       label, el('span', { attrs: { 'aria-hidden': 'true' } }, active ? (view.direction === 'asc' ? ' ↑' : ' ↓') : ''));
-    button.dataset.sort = key;
+    button.dataset.focus = `sort ${key}`;
     return el('th', { className: TEXT_COLUMNS.has(key) ? '' : 'num', attrs: { role: 'columnheader', scope: 'col', 'aria-sort': active ? (view.direction === 'asc' ? 'ascending' : 'descending') : 'none' } }, button);
   }), el('td', { className: 'more' }));
   // Järjestuse veerg on kaardil alati nähtav, muidu ei oleks järjekord arusaadav.
@@ -296,7 +304,6 @@ function renderTable() {
   }), el('td', { className: 'more', attrs: { role: 'cell' } }, moreButton(r))));
   fill('bets-body', rows.length > 0 && el('table', { attrs: { role: 'table', 'aria-labelledby': 'h-bets' } },
     el('thead', { attrs: { role: 'rowgroup' } }, head), el('tbody', { attrs: { role: 'rowgroup' } }, ...body)));
-  if (focused) document.querySelector(`[data-sort="${focused}"]`)?.focus();
 }
 
 function renderBets(data, states, rows) {
@@ -317,7 +324,7 @@ function renderBets(data, states, rows) {
   }
   if (data.log) notes.push(el('p', {}, logStatus(data.log)));
   fill('bets-notes', flag(states.markets), el('div', { className: 'notes' }, ...notes));
-  renderTable();
+  keepFocus(renderTable);
 }
 
 const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close, log) && !tooFew(log.types.touch, log);
@@ -365,7 +372,15 @@ function renderLog(log) {
 
 for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('change', () => { view.limit = pageSize(); renderTable(); });
 $('f-sort').addEventListener('change', (e) => { if (e.target.value !== 'custom') setSort(...e.target.value.split(':')); });
-$('bets-more').addEventListener('click', () => { view.limit += pageSize(); renderTable(); });
+$('bets-more').addEventListener('click', () => {
+  const shown = view.limit;
+  view.limit += pageSize();
+  renderTable();
+  if (!$('bets-more').hidden) return;
+  // Nupp kadus: fookus läheb esimesele uuele reale, mitte lehe algusesse.
+  const row = document.querySelectorAll('#bets tbody tr')[shown];
+  if (row) { row.tabIndex = -1; row.focus(); }
+});
 $('filters').addEventListener('submit', (e) => e.preventDefault());
 
 // Brauser võib lehe uuesti avamisel vana valiku taastada.
@@ -400,7 +415,7 @@ async function load() {
   renderSummary(current, states, rows, now);
   renderExpectations(current, states, now);
   renderState(current, states);
-  renderTouch(rows, states);
+  keepFocus(() => renderTouch(rows, states));
   renderBets(current, states, rows);
   renderLog(current.log);
   reveal();

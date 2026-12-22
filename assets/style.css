@@ -145,7 +145,7 @@ select, #bets-more {
 }
 .filters select { display: block; width: 100%; margin-top: .125rem; }
 #bets-more { margin-top: .75rem; padding-inline: 1.25rem; cursor: pointer; }
-:is(select, button, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:is(select, button, input, tr):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 :is(td, th) small { display: block; font-weight: 400; color: var(--muted); font-size: .8125rem; }
