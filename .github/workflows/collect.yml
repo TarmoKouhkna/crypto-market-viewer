@@ -1,5 +1,6 @@
 name: Andmed ja leht
 on:
+  # Ajastus kehtib ainult vaikeharu (main) failist; pärast vaikeharu vahetust tuleb seda faili uuesti muuta.
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
