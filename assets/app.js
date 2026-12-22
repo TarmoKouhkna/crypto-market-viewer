@@ -2,7 +2,7 @@ import * as f from '../lib/format.js';
 import { SOURCES, sourceState } from '../lib/freshness.js';
 import { summarySentence } from '../lib/summary.js';
 import { zone } from '../lib/zscore.js';
-import { betRows, filterRows, sortRows, positiveCounts, betVerdict, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, closestNote, modelNote, touchGroups, TYPE_NAMES } from '../lib/bets.js';
 
 const DATA_URL = 'data/latest.json';
 const RELOAD_MS = 5 * 60000;
@@ -57,6 +57,7 @@ function renderSummary(data, states, rows, now) {
       : el('p', { className: 'price' }, el('span', {}, 'BTC hind puudub')),
     price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price)),
     el('p', { className: 'lead' }, el('strong', {}, betVerdict(positiveCounts(rows), states.markets.state)), ' ', el('a', { href: '#bets' }, 'Vaata panuste võrdlust')),
+    usableState(states.markets) && closestNote(positiveCounts(rows)) && el('p', {}, closestNote(positiveCounts(rows))),
     el('p', {}, sentence));
 }
 
@@ -240,7 +241,7 @@ const TEXT_COLUMNS = new Set(['resolvesAt', 'outcome']);
 const CARD_COLUMNS = new Set(['resolvesAt', 'outcome', 'probability', 'loss', 'returnMarket']);
 const narrow = matchMedia('(max-width: 63.99rem)');
 const pageSize = () => (narrow.matches ? 10 : 25);
-const view = { rows: [], log: null, key: 'resolvesAt', direction: 'asc', limit: pageSize(), open: new Set() };
+const view = { rows: [], log: null, key: 'returnMarket', direction: 'desc', limit: pageSize(), open: new Set() };
 const $ = (id) => document.getElementById(id);
 
 function setSort(key, direction) {
@@ -310,7 +311,7 @@ function renderBets(data, states, rows) {
 
   const n = positiveCounts(rows);
   const usable = usableState(states.markets);
-  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && ` Kontrollitud on ${n.total} likviidset panust.`)];
+  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && ` Kontrollitud on ${n.total} likviidset panust. ${closestNote(n) ?? ''}`)];
   if (usable && n.total > 0) {
     notes.push(n.market === 0 && el('p', {}, 'Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja lisandub tasu. Turu hinnad üksi ei saa seega eelist näidata.'),
       el('p', {}, modelNote(n, enoughLog(data.log))));
@@ -367,6 +368,9 @@ for (const id of ['f-deadline', 'f-type', 'f-liquid']) $(id).addEventListener('c
 $('f-sort').addEventListener('change', (e) => { if (e.target.value !== 'custom') setSort(...e.target.value.split(':')); });
 $('bets-more').addEventListener('click', () => { view.limit += pageSize(); renderTable(); });
 $('filters').addEventListener('submit', (e) => e.preventDefault());
+
+// Brauser võib lehe uuesti avamisel vana valiku taastada.
+$('f-sort').value = `${view.key}:${view.direction}`;
 
 let current = null;
 const reveal = () => document.querySelector('main').classList.remove('loading');

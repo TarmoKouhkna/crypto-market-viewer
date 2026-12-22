@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { betRows, filterRows, sortRows, positiveCounts, betVerdict, modelNote, touchGroups, outcomeText } from '../lib/bets.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, closestNote, modelNote, touchGroups, outcomeText } from '../lib/bets.js';
 import { parseEvent } from '../lib/polymarket.js';
 import { fixture, near, NOW } from './helpers.js';
 
@@ -34,7 +34,7 @@ test('puuduv hind või mudel annab puuduva tulu, mitte nulli', () => {
   assert.equal(no.ask, 0.8);
   assert.equal(no.returnMarket, null);
   assert.ok(no.loss > 100);
-  assert.deepEqual(positiveCounts([yes, no]), { total: 0, market: 0, model: 0, modelTotal: 0 });
+  assert.deepEqual(positiveCounts([yes, no]), { total: 0, closest: null, market: 0, model: 0, modelTotal: 0 });
 });
 
 test('möödunud tähtaeg jääb välja', () => {
@@ -79,6 +79,13 @@ test('vastus: vananenud või puuduvatest andmetest otsust ei tehta', () => {
   assert.match(betVerdict(c, 'missing'), /ei saa praegu öelda.*puuduvad/);
   assert.match(betVerdict({ ...c, total: 0 }, 'ok'), /ei saa praegu öelda/);
   assert.match(betVerdict({ ...c, market: 3 }, 'ok'), /3 panusel 258-st.*mitte tõend eelisest/);
+});
+
+test('põhjendus näitab nullile lähimat tulu ainult siis, kui ükski ei tasu', () => {
+  assert.match(plain(closestNote({ total: 9, market: 0, closest: -0.0012 })), /on \u22120,1%\.$/);
+  assert.match(closestNote({ total: 9, market: 0, closest: -0.0001 }), /peaaegu null/);
+  assert.equal(closestNote({ total: 9, market: 1, closest: 0.02 }), null);
+  assert.equal(closestNote({ total: 0, market: 0, closest: null }), null);
 });
 
 test('mudeli positiivne tulu ei muuda vastust enne, kui logi on piisav', () => {
