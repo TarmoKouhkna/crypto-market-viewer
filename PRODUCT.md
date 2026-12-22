@@ -12,7 +12,7 @@ Põhikasutaja on lehe omanik, lisaks väike ring eestikeelseid tuttavaid. Nad on
 Lehte vaadatakse võrdselt kahes olukorras: kiire pilk telefonis ja rahulik süvenemine arvutis.
 
 ## Product Purpose
-Leht vastab ennekõike küsimusele, kas mõni Bitcoini ennustusturu panus tasub pärast tasusid. Hinnaootused, turu seis ja täpsuse logi annavad sellele tausta.
+Leht vastab ennekõike küsimusele, kas mõni Bitcoini või Ethereumi ennustusturu panus tasub pärast tasusid. Kummalgi varal on oma leht, sama ehituse ja samade reeglitega. Hinnaootused, turu seis ja täpsuse logi annavad sellele tausta.
 
 Leht õnnestub, kui vastus on selge umbes poole minutiga, ka siis, kui vastus on „praegu mitte ükski“, ja kui lugeja mõistab, kui palju seda vastust usaldada saab.
 
@@ -36,7 +36,7 @@ Suure tõenäosuse kõrval on alati näha võimalik kaotus ja oodatav tulu pära
 Panuste võrdlus on lehel viies osa, sest järjestus tuleb algsest kirjeldusest ja seda muudetakse ainult omaniku loal. Seepärast on lühike vastus ja link ka kokkuvõttes.
 
 ## Brand Commitments
-- Nimi: Bitcoini turuülevaade. Keel: eesti, lisaks inglise (`/en/`, nimi Bitcoin market overview). Sisu on mõlemas sama.
+- Nimi: Bitcoini turuülevaade, Ethereumi lehel Ethereumi turuülevaade. Keel: eesti, lisaks inglise (`/en/`, nimi Bitcoin market overview). Sisu on mõlemas sama.
 - Rahulik ja asjalik toon, hele ja tume režiim.
 - Keelatud sõnad: „soovitus“, „parim panus“, „kindel“, „osta“. Kasutusel on „kõige tõenäolisem tulemus“ ja „kontrollimist väärt erinevus“ (inglise keeles „a difference worth checking“).
 - Mudeli kõrval on alati sõna „katseline“ ja täpsuse logi seis; mudeli tulu ei värvita.
@@ -44,7 +44,7 @@ Panuste võrdlus on lehel viies osa, sest järjestus tuleb algsest kirjeldusest 
 
 ## Evidence on Hand
 - Päris andmed: `latest.json` avalikul lehel, ajalugu ja logi harus `data`, API näidised kaustas `tests/fixtures/`.
-- Täpsuse logi algas 22.12.2026. Mudeli ega turu täpsuse kohta ei ole veel ühtegi järeldust ja seda ei tohi väita.
+- Täpsuse logi algas 22.12.2026 (Bitcoin); Ethereumil on eraldi logi, mis algab hiljem. Mudeli ega turu täpsuse kohta ei ole veel ühtegi järeldust ja seda ei tohi väita.
 - Kasutajate tagasisidet ega kasutusstatistikat ei ole.
 
 ## Product Principles

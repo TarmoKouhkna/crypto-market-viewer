@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as f from '../lib/format.js';
 import { setLang } from '../lib/lang.js';
 import { sourceState } from '../lib/freshness.js';
@@ -9,6 +9,7 @@ import { landscape, SPLIT } from '../lib/landscape.js';
 import { betHeadline } from '../lib/bets.js';
 import { zone, parseHistory, chartSvg } from '../lib/zscore.js';
 
+const PAGES = ['index.html', 'en/index.html', 'eth/index.html', 'en/eth/index.html'];
 const plain = (s) => s.replace(/[\u00a0\u202f]/g, ' ');
 const NOW = new Date('2026-12-22T07:10:00Z');
 
@@ -68,8 +69,8 @@ test('Z-Score: tsoonid ja graafik ilma algandmeteta', () => {
 
 test('leht: keelatud sõnad, turvalisus ja suhtelised teed', () => {
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  const [et, en, app, css] = ['index.html', 'en/index.html', 'assets/app.js', 'assets/style.css'].map(read);
-  const html = et + en;
+  const [app, css] = ['assets/app.js', 'assets/style.css'].map(read);
+  const html = PAGES.map(read).join('');
   const text = html + app + read('lib/summary.js') + read('lib/format.js') + read('lib/zscore.js') + read('lib/freshness.js') + read('lib/bets.js');
   assert.doesNotMatch(text, /soovitus|parim panus|(?<!\p{L})kindel(?!\p{L})|(?<!\p{L})osta(?!\p{L})/iu);
   assert.doesNotMatch(text, /recommend|best bet|sure (?:bet|thing)|guarantee|\bbuy\b/i);
@@ -135,14 +136,21 @@ test('inglise keel: vorming, laused ja puuduvad väärtused', (c) => {
   assert.equal(betHeadline({ total: 10, market: 0 }, 'ok'), 'No bet pays off right now.');
 });
 
-test('mõlema keele leht on sama ehitusega', () => {
-  const [et, en] = ['index.html', 'en/index.html'].map((p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+test('kõik lehed on sama ehitusega, erinevad ainult keel ja vara', () => {
+  const pages = PAGES.map((p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
   const skeleton = (html) => [...html.replace(/<link rel="alternate"[^>]*>/g, '').matchAll(/<(\/?[a-z][a-z0-9]*)([^>]*)>/g)]
     .map(([, tag, attrs]) => [tag, ...[...attrs.matchAll(/\b(id|class|value|type|for|aria-labelledby|http-equiv)="([^"]*)"/g)].map((m) => m[0])].join(' '));
-  assert.deepEqual(skeleton(en), skeleton(et));
   const csp = (html) => html.match(/default-src[^"]*/)[0];
-  assert.equal(csp(en), csp(et));
-  assert.match(et, /<html lang="et">/);
-  assert.match(en, /<html lang="en">/);
-  assert.doesNotMatch(en.replace('Eesti keeles', ''), /[äöüõšž]/i);
+  pages.forEach((html, i) => {
+    assert.deepEqual(skeleton(html), skeleton(pages[0]), PAGES[i]);
+    assert.equal(csp(html), csp(pages[0]));
+    const [english, ethereum] = [PAGES[i].startsWith('en/'), PAGES[i].includes('eth/')];
+    assert.match(html, new RegExp(`<html lang="${english ? 'en' : 'et'}"${ethereum ? ' data-asset="eth"' : ''}>`));
+    if (english) assert.doesNotMatch(html.replace('Eesti keeles', ''), /[äöüõšž]/i);
+    // Iga suhteline viide peab viima olemasoleva failini.
+    for (const [, url] of html.matchAll(/(?:href|src)="(?!https:|#)([^"]+)"/g)) {
+      const target = new URL(url.endsWith('/') ? `${url}index.html` : url, new URL(`../${PAGES[i]}`, import.meta.url));
+      assert.ok(existsSync(target), `${PAGES[i]}: ${url}`);
+    }
+  });
 });

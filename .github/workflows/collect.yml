@@ -48,11 +48,19 @@ jobs:
             data-out/charts
           key: latest-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: latest-
+      # Eraldi vahemälu: teede muutmine tühistaks Bitcoini senise.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            data-out/eth/latest.json
+            data-out/eth/charts
+          key: eth-latest-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: eth-latest-
       - run: node scripts/collect.mjs data-out
       - name: Salvesta ajalugu ja logi
         working-directory: data-out
         run: |
-          git add history log
+          git add history log eth/history eth/log
           git diff --cached --quiet || git commit -qm "Andmed $(date -u +%FT%RZ)"
           git push origin data
       - name: Kas Pages on sisse lülitatud
@@ -64,9 +72,10 @@ jobs:
           else echo 'Pages on välja lülitatud, lehte ei avaldata.'; fi
       - name: Pane leht kokku
         run: |
-          mkdir -p _site/data
-          for f in index.html en assets lib; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
+          mkdir -p _site/data/eth
+          for f in index.html en eth assets lib; do if [ -e "$f" ]; then cp -r "$f" _site/; fi; done
           cp -r data-out/latest.json data-out/charts data-out/history data-out/log _site/data/
+          for f in latest.json charts history log; do if [ -e "data-out/eth/$f" ]; then cp -r "data-out/eth/$f" _site/data/eth/; fi; done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

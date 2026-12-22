@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-asset="eth">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Ethereum market overview</title>
+<meta name="description" content="Ethereum price, prediction market expectations and the state of the market.">
+<link rel="alternate" hreflang="et" href="../../eth/">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="../../assets/icon-eth.svg" type="image/svg+xml">
+<script src="../../assets/theme.js"></script>
+<link rel="preload" href="../../assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/bricolage-zs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="sky"><div class="wrap">
+  <h1><img src="../../assets/icon-eth.svg" alt="" width="36" height="36">Ethereum market overview</h1>
+  <nav class="coins" aria-label="Choose asset"><a href="../">Bitcoin</a><a href="./" aria-current="page">Ethereum</a></nav>
+  <p id="updated" class="muted">Data time: loading…</p>
+  <a class="lang" href="../../eth/" hreflang="et" lang="et">Eesti keeles</a>
+  <button type="button" id="mode"><span class="to-dark" title="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Dark mode</span><span class="to-light" title="Light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Light mode</span></button>
+</div></header>
+<main class="loading">
+  <div class="sky">
+  <div class="wrap">
+  <div id="alert" class="alert" role="status" hidden></div>
+  <noscript><p class="alert">JavaScript is needed to show the data.</p></noscript>
+
+  <section id="summary" aria-labelledby="h-summary">
+    <h2 id="h-summary" class="visually-hidden">Summary</h2>
+    <div id="summary-body"><p class="muted">Loading data…</p></div>
+  </section>
+  </div>
+  <div id="land"></div>
+  </div>
+
+  <div class="wrap content">
+  <aside class="notice" aria-label="Important information">
+    <p><strong>This is not investment advice.</strong> The page only shows data.</p>
+    <p>Prediction markets may count as unlicensed gambling in Estonia. Polymarket’s domain is on the Estonian Tax and Customs Board’s list of blocked sites (checked 22 Dec 2026). See the <a href="https://emta.ee/ariklient/registreerimine-ettevotlus/hasartmangukorraldajale/blokeeritud-hasartmangu">EMTA list (in Estonian)</a>.</p>
+  </aside>
+
+  <nav class="jump" aria-label="Page sections">
+    <a href="#expectations">Expectations</a>
+    <a href="#state">Market state</a>
+    <a href="#touch">Touch levels</a>
+    <a href="#bets">Bets</a>
+    <a href="#log">Accuracy</a>
+    <a href="#method">Method</a>
+  </nav>
+
+  <section id="expectations" aria-labelledby="h-expectations">
+    <h2 id="h-expectations">Market expectations</h2>
+    <p class="muted">The Ethereum price implied by prediction markets for up to three deadlines.</p>
+    <p class="muted">The large number is the median, or midpoint: the market sees the price as equally likely to be above or below it. By the market’s estimate, the price will be within the 80% range with about 80% probability.</p>
+    <div id="expectations-body"><p class="muted">Loading data…</p></div>
+  </section>
+
+  <section id="state" aria-labelledby="h-state">
+    <h2 id="h-state">Market state</h2>
+    <div id="state-body"><p class="muted">Loading data…</p></div>
+  </section>
+
+  <section id="touch" aria-labelledby="h-touch">
+    <h2 id="h-touch">Touch levels</h2>
+    <p class="muted">How likely the market thinks it is that the price touches this level at least once before the deadline. It does not show where the price will be at the deadline. Loss and expected return (by the market) are per $100 bet.</p>
+    <div id="touch-body"><p class="muted">Loading data…</p></div>
+  </section>
+
+  <section id="bets" aria-labelledby="h-bets">
+    <h2 id="h-bets">Bet comparison</h2>
+    <p class="muted">The “yes” and “no” sides of Polymarket markets. Win, loss and fee are per $100 bet.</p>
+    <div id="bets-notes"></div>
+    <details class="terms">
+      <summary>What do these words mean?</summary>
+      <dl>
+        <dt>Close, range, touch</dt>
+        <dd>Close: is the price above a level at the deadline. Range: is the price between two levels at the deadline. Touch: does the price reach a level at least once before the deadline.</dd>
+        <dt>Ask price</dt>
+        <dd>How many cents a share costs that pays $1 if the outcome happens. If it does not, the share is worthless.</dd>
+        <dt>Win and loss</dt>
+        <dd>What a $100 bet would bring in or cost. The fee comes on top of the bet, so the loss is slightly above $100.</dd>
+        <dt>Expected return</dt>
+        <dd>The average result if the same bet could be repeated very many times. −2% means an average loss of $2 per $100. “Market” uses the market’s probability, “model” our experimental calculation. The model’s return is never green or red, because its accuracy is unproven.</dd>
+        <dt>Liquidity</dt>
+        <dd>How much money is in the market’s open orders. A low-liquidity bet has no bid or no ask, or a wide gap between them, so its probability cannot be trusted.</dd>
+      </dl>
+    </details>
+    <form id="filters" class="filters">
+      <label>Deadline <select id="f-deadline"><option value="">All</option></select></label>
+      <label>Market type <select id="f-type"><option value="">All</option><option value="close">Close</option><option value="range">Range</option><option value="touch">Touch</option></select></label>
+      <label>Sort by <select id="f-sort">
+        <option value="returnMarket:desc">Expected return (market), highest first</option>
+        <option value="resolvesAt:asc">Deadline, earliest first</option>
+        <option value="probability:desc">Probability, highest first</option>
+        <option value="probability:asc">Probability, lowest first</option>
+        <option value="returnModel:desc">Expected return (model), highest first</option>
+        <option value="fee:asc">Fees, lowest first</option>
+        <option value="liquidity:desc">Liquidity, highest first</option>
+        <option value="custom" hidden>By table column</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="f-liquid" checked> Hide low liquidity</label>
+    </form>
+    <p id="bets-count" class="muted" role="status"></p>
+    <div id="bets-caution" role="status"></div>
+    <div id="bets-body"></div>
+    <button type="button" id="bets-more" hidden>Show more</button>
+  </section>
+
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">Accuracy log</h2>
+    <p class="muted">How well the market and the experimental model have forecast the actual outcome so far.</p>
+    <div id="log-body"><p class="muted">Loading data…</p></div>
+  </section>
+
+  <section id="method" aria-labelledby="h-method">
+    <h2 id="h-method">Method and sources</h2>
+    <details class="terms topic">
+    <summary><h3>How expectations are calculated</h3></summary>
+    <ul>
+      <li>The basis is Polymarket’s close markets: is the price above a level at a set moment. A market resolves by the Binance ETH/USDT price at 12:00 New York time.</li>
+      <li>The probability is the average of the best bid and ask. If one side is missing or the gap is over 5 percentage points, the level is left out.</li>
+      <li>Neighbouring levels that contradict each other are smoothed with isotonic regression. Values in between are interpolated linearly. A number outside the range of levels is not guessed: the page then says it is not available.</li>
+      <li>The 80% range runs from the 10th to the 90th percentile. Rise and fall are relative to the price when the data was collected.</li>
+      <li>If the market has no exact deadline, the nearest one is used and this is noted.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>How bet returns are calculated</h3></summary>
+    <ul>
+      <li>Expected return is the probability divided by the ask price, minus one and minus fees. The ask is the price at which a trade fills at once, not the average. It holds for a small amount; a larger bet may move the price.</li>
+      <li>“Market” uses the market’s own probability. This return is almost always negative, because the ask is above the average and a fee is added.</li>
+      <li>“Model” is experimental: a lognormal distribution with no assumed direction and volatility from the last 30 days of prices. Touch markets use a barrier formula. After large price moves it sees distant levels as more likely than the market does.</li>
+      <li>By Polymarket’s published formula, the fee is currently 1% × price × (1 − price) per share. The rate is read from each market’s data.</li>
+      <li>A reopened touch market counts the price from its own opening. This is noted on the row.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>How accuracy is measured</h3></summary>
+    <ul>
+      <li>Every day between 8:00 and 12:00 Estonian time, the probabilities of close and touch markets are saved, both the market’s and the model’s. Saved rows are never changed. Outcomes are added as separate records once a market has resolved.</li>
+      <li>A row counts only after its deadline. A touch market can resolve early only if the level was touched, so counting it earlier would skew the result.</li>
+      <li>The Brier score is the average squared difference between forecast and outcome (1 or 0). 0 is perfect; always saying 50% scores 0.250. Many levels are far from the price and easy to forecast, so compare the score with the other column, not only with zero.</li>
+      <li>Calibration shows how often forecasts came true: of the 80–90% forecasts, about 80–90% should.</li>
+      <li>Levels with the same deadline depend on the same price, so the number of deadlines is shown separately. Deadlines close together are not fully independent either. Bitcoin and Ethereum prices often move together, so their two logs are not independent evidence.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>Sources</h3></summary>
+    <ul>
+      <li>Prediction markets: Polymarket’s public API.</li>
+      <li>ETH price: Binance ETH/USDT, or Kraken ETH/USD if that fails.</li>
+      <li>Fear index: <a href="https://alternative.me/crypto/fear-and-greed-index/">alternative.me</a>. The index is based mainly on Bitcoin data; this source has no separate Ethereum index.</li>
+      <li>Market cap: <a href="https://www.coingecko.com/">CoinGecko</a>.</li>
+      <li>MVRV, MVRV Z-Score and realized cap: <a href="https://bgeometrics.com/">BGeometrics</a>. The free data is seven days behind. The source’s Ethereum metrics are in beta and are calculated from each address’s average cost, so they are not exactly comparable with those for Bitcoin.</li>
+    </ul>
+    <p>Data is collected about every 30 minutes. A collection may be late or skipped, so each reading shows its actual time. All times are Estonian time.</p>
+    </details>
+  </section>
+  </div>
+</main>
+</body>
+</html>

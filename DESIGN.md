@@ -146,10 +146,13 @@ Mõõdikud on ümarate otstega (12px kõrged), juhtelemendid 10px nurkadega, nup
 `lib/landscape.js` arvutab kohad protsentides. Praegune hetk on 60% peal. Mõõtkava ei alga nullist, seepärast on 30 päeva madalaim ja kõrgeim hind pildil kirjas; väike kõikumine ei tohi paista mäestikuna (vahemik vähemalt 12% hinnast). Puuduvat osa ei joonistata ja selle asemel on tekst „puudub“. Kogu sisu on ka ekraanilugeja tekstina. Väga suure kirjaga jäävad sildid ära, sest samad arvud on allpool.
 
 ### Logo
-Bitcoini märk (`assets/icon.svg`, paomedia small-n-flat, avalik omand) on ainult päises nime ees ja brauseri ikoonina. Värve ei muudeta. Märk on kaunistav, seega ekraanilugeja seda ei loe.
+Bitcoini märk (`assets/icon.svg`, paomedia small-n-flat, avalik omand) on ainult päises nime ees ja brauseri ikoonina. Ethereumi lehel on samas kohas Ethereumi märk (`assets/icon-eth.svg`, cryptocurrency-icons, CC0). Värve ei muudeta. Märk on kaunistav, seega ekraanilugeja seda ei loe.
 
 ### Mode Button
 Päises paremal, ainult ikoon: kuu või päike näitab, mis režiim tuleb vajutamisel. Nimi on ekraanilugejale ja hiirega osutamisel. Alguses kehtib seadme seade; valik jääb brauserisse. Skriptita on nupp peidus.
+
+### Asset Switch
+Pillikujuline lüliti „Bitcoin | Ethereum“ päises, valitud pool on tindi värvi täitega. Need on tavalised lingid eri lehtedele. Alla 42rem laiusel on lüliti omal real. Andmete aeg on alati eraldi real.
 
 ### Language Link
 Päises režiiminupu ees, teise keele nimega selles keeles („English“, „Eesti keeles“). Tavaline link teisele lehele, lipukesi ei kasutata. Keelt ei vahetata automaatselt.

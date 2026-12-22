@@ -1,6 +1,6 @@
-# Bitcoini turuülevaade
+# Bitcoini ja Ethereumi turuülevaade
 
-Eesti- ja ingliskeelne staatiline leht Bitcoini turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. Avalik leht: https://tarmokouhkna.github.io/crypto-market-viewer/, inglise keeles https://tarmokouhkna.github.io/crypto-market-viewer/en/
+Eesti- ja ingliskeelne staatiline leht Bitcoini ja Ethereumi turu seisu ja ennustusturgude hinnaootustega. Ainult lugemiseks. Avalik leht: https://tarmokouhkna.github.io/crypto-market-viewer/, inglise keeles https://tarmokouhkna.github.io/crypto-market-viewer/en/. Ethereum: https://tarmokouhkna.github.io/crypto-market-viewer/eth/
 
 ## Kohalik käivitamine
 Vaja on Node.js 22 või uuemat; sõltuvusi ei ole.
@@ -24,9 +24,9 @@ Leht avaneb aadressil http://localhost:8000/. Otse failist avades see ei tööta
 ## Kuidas see töötab
 GitHub Actions kogub andmed iga tunni 13. ja 43. minutil. Ajalugu ja täpsuse logi lähevad harusse `data`, värske `latest.json` Actionsi vahemällu ja lehele. Kui allikas ei vasta, jääb alles viimane hea väärtus koos selle ajaga.
 
-Lehe kirjatüüp Bricolage Grotesque on repos (`assets/fonts/`, SIL Open Font License 1.1). Logo `assets/icon.svg` on kogust [small-n-flat](https://github.com/paomedia/small-n-flat), avalik omand. Hele või tume režiim järgib seadet, kuni lugeja vajutab päises nuppu; valik jääb ainult tema brauserisse.
+Lehe kirjatüüp Bricolage Grotesque on repos (`assets/fonts/`, SIL Open Font License 1.1). Logo `assets/icon.svg` on kogust [small-n-flat](https://github.com/paomedia/small-n-flat), avalik omand; `assets/icon-eth.svg` on kogust [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons), CC0. Hele või tume režiim järgib seadet, kuni lugeja vajutab päises nuppu; valik jääb ainult tema brauserisse.
 
-Keeled: `index.html` ja `en/index.html` on sama ehitusega, skriptide tekstid on kõrvuti kujul `t('eesti', 'english')`.
+Keeled ja varad: `index.html`, `eth/`, `en/` ja `en/eth/` on sama ehitusega (varade seaded on failis `lib/assets.js`), skriptide tekstid on kõrvuti kujul `t('eesti', 'english')`.
 
 ## Ülesseadmine
 1. Settings → General → Default branch: `main`. Ajastatud töö käib ainult vaikeharust.
@@ -55,7 +55,7 @@ Kui GitHubi enda ajastus hakkab tööle, lülita väline töö välja, muidu kog
 | BTC hind, küünlad | Binance `data-api.binance.vision`, varuks Kraken | Sama allika järgi lahenevad Polymarketi turud |
 | Hirmuindeks | alternative.me | Viide peab olema näidu kõrval |
 | Turuväärtus | CoinGecko | Tingimusi ei õnnestunud lugeda |
-| MVRV, Z-Score, realiseeritud väärtus | BGeometrics | 15 päringut päevas; MVRV ja Z-Score 7 päeva vanad; ajaloo andmefaili avaldamine nõuab litsentsi |
+| MVRV, Z-Score, realiseeritud väärtus | BGeometrics | 15 päringut päevas; MVRV ja Z-Score 7 päeva vanad, Ethereumil ka realiseeritud väärtus; ajaloo andmefaili avaldamine nõuab litsentsi |
 
 Kalshit ei kasutata: selle arendajaleping ei luba API andmeid koguda ega jagada.
 
@@ -65,4 +65,4 @@ Kalshit ei kasutata: selle arendajaleping ei luba API andmeid koguda ega jagada.
 - Prognoosid logitakse kord päevas kell 8–12 Eesti aja järgi. Kui kõik selle akna käivitused ebaõnnestuvad, jääb päev vahele.
 - Täpsuse logi algab 22.12.2026. Järeldusteks on vaja vähemalt 30 tähtaega iga turutüübi kohta: sulgemisturgudel umbes kuu, puudutusturgudel (umbes viis tähtaega kuus) pool aastat.
 - Platvormide erinevusi leht ei näita, sest teist võrreldavat platvormi ei ole.
-- Andmemaht on hinnanguliselt alla 15 MB aastas.
+- Andmemaht on hinnanguliselt alla 30 MB aastas (kaks vara).

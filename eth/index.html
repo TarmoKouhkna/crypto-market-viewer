@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="et" data-asset="eth">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Ethereumi turuülevaade</title>
+<meta name="description" content="Ethereumi hind, ennustusturgude hinnaootused ja turu seis.">
+<link rel="alternate" hreflang="et" href="./">
+<link rel="alternate" hreflang="en" href="../en/eth/">
+<link rel="icon" href="../assets/icon-eth.svg" type="image/svg+xml">
+<script src="../assets/theme.js"></script>
+<link rel="preload" href="../assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/bricolage-zs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/app.js"></script>
+</head>
+<body>
+<header class="sky"><div class="wrap">
+  <h1><img src="../assets/icon-eth.svg" alt="" width="36" height="36">Ethereumi turuülevaade</h1>
+  <nav class="coins" aria-label="Vali vara"><a href="../">Bitcoin</a><a href="./" aria-current="page">Ethereum</a></nav>
+  <p id="updated" class="muted">Andmete aeg: laadin…</p>
+  <a class="lang" href="../en/eth/" hreflang="en" lang="en">English</a>
+  <button type="button" id="mode"><span class="to-dark" title="Tume režiim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Tume režiim</span><span class="to-light" title="Hele režiim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Hele režiim</span></button>
+</div></header>
+<main class="loading">
+  <div class="sky">
+  <div class="wrap">
+  <div id="alert" class="alert" role="status" hidden></div>
+  <noscript><p class="alert">Andmete näitamiseks on vaja JavaScripti.</p></noscript>
+
+  <section id="summary" aria-labelledby="h-summary">
+    <h2 id="h-summary" class="visually-hidden">Kokkuvõte</h2>
+    <div id="summary-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+  </div>
+  <div id="land"></div>
+  </div>
+
+  <div class="wrap content">
+  <aside class="notice" aria-label="Oluline teave">
+    <p><strong>See ei ole investeerimisnõuanne.</strong> Leht ainult näitab andmeid.</p>
+    <p>Ennustusturud võivad Eestis olla loata hasartmäng. Polymarketi domeen on Maksu- ja Tolliameti blokeeritud lehtede nimekirjas (kontrollitud 22.12.2026). Vaata <a href="https://emta.ee/ariklient/registreerimine-ettevotlus/hasartmangukorraldajale/blokeeritud-hasartmangu">EMTA nimekirja</a>.</p>
+  </aside>
+
+  <nav class="jump" aria-label="Lehe jaotised">
+    <a href="#expectations">Ootused</a>
+    <a href="#state">Turu seis</a>
+    <a href="#touch">Puudutustasemed</a>
+    <a href="#bets">Panused</a>
+    <a href="#log">Täpsus</a>
+    <a href="#method">Metoodika</a>
+  </nav>
+
+  <section id="expectations" aria-labelledby="h-expectations">
+    <h2 id="h-expectations">Turu ootused</h2>
+    <p class="muted">Ennustusturgude hindadest tuletatud Ethereumi hind kuni kolmel tähtajal.</p>
+    <p class="muted">Suur arv on mediaan ehk keskpunkt: turg peab sama tõenäoliseks, et hind on sellest üle või alla. 80% vahemikku jääb hind turu hinnangul umbes 80% tõenäosusega.</p>
+    <div id="expectations-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="state" aria-labelledby="h-state">
+    <h2 id="h-state">Turu seis</h2>
+    <div id="state-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="touch" aria-labelledby="h-touch">
+    <h2 id="h-touch">Puudutustasemed</h2>
+    <p class="muted">Kui tõenäoliseks peab turg, et hind käib enne tähtaega korrakski sellel tasemel. See ei näita, kus hind tähtajal on. Kaotus ja oodatav tulu (turu järgi) on 100 $ panuse kohta.</p>
+    <div id="touch-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="bets" aria-labelledby="h-bets">
+    <h2 id="h-bets">Panuste võrdlus</h2>
+    <p class="muted">Polymarketi turgude „jah“ ja „ei“ pool. Võit, kaotus ja tasu on 100 $ panuse kohta.</p>
+    <div id="bets-notes"></div>
+    <details class="terms">
+      <summary>Mida need sõnad tähendavad?</summary>
+      <dl>
+        <dt>Sulgemine, vahemik, puudutus</dt>
+        <dd>Sulgemine: kas hind on tähtajal üle taseme. Vahemik: kas hind on tähtajal kahe taseme vahel. Puudutus: kas hind käib enne tähtaega korrakski sellel tasemel.</dd>
+        <dt>Ostuhind</dt>
+        <dd>Mitu senti maksab osak, mille eest saab 1 $, kui tulemus täitub. Kui ei täitu, on osak väärtusetu.</dd>
+        <dt>Võit ja kaotus</dt>
+        <dd>Mida 100 $ panus tooks või maksaks. Tasu lisandub panusele, seepärast on kaotus veidi üle 100 $.</dd>
+        <dt>Oodatav tulu</dt>
+        <dd>Keskmine tulemus, kui sama panust saaks korrata väga palju kordi. −2% tähendab keskmiselt 2 $ kaotust iga 100 $ kohta. „Turg“ arvestab turu tõenäosust, „mudel“ meie katselist arvutust. Mudeli tulu ei ole roheline ega punane, sest selle täpsus on tõestamata.</dd>
+        <dt>Likviidsus</dt>
+        <dd>Kui palju raha on turul pakkumistes. Vähe likviidsel panusel puudub ostu- või müügipakkumine või on nende vahe suur, seega ei saa selle tõenäosust usaldada.</dd>
+      </dl>
+    </details>
+    <form id="filters" class="filters">
+      <label>Tähtaeg <select id="f-deadline"><option value="">Kõik</option></select></label>
+      <label>Turu tüüp <select id="f-type"><option value="">Kõik</option><option value="close">Sulgemine</option><option value="range">Vahemik</option><option value="touch">Puudutus</option></select></label>
+      <label>Järjesta <select id="f-sort">
+        <option value="returnMarket:desc">Oodatav tulu (turg), suurem enne</option>
+        <option value="resolvesAt:asc">Tähtaeg, varasem enne</option>
+        <option value="probability:desc">Tõenäosus, suurem enne</option>
+        <option value="probability:asc">Tõenäosus, väiksem enne</option>
+        <option value="returnModel:desc">Oodatav tulu (mudel), suurem enne</option>
+        <option value="fee:asc">Tasud, väiksem enne</option>
+        <option value="liquidity:desc">Likviidsus, suurem enne</option>
+        <option value="custom" hidden>Tabeli veeru järgi</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="f-liquid" checked> Peida vähe likviidsed</label>
+    </form>
+    <p id="bets-count" class="muted" role="status"></p>
+    <div id="bets-caution" role="status"></div>
+    <div id="bets-body"></div>
+    <button type="button" id="bets-more" hidden>Näita rohkem</button>
+  </section>
+
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">Täpsuse logi</h2>
+    <p class="muted">Kui hästi on turg ja katseline mudel seni tegelikku tulemust ennustanud.</p>
+    <div id="log-body"><p class="muted">Laadin andmeid…</p></div>
+  </section>
+
+  <section id="method" aria-labelledby="h-method">
+    <h2 id="h-method">Metoodika ja allikad</h2>
+    <details class="terms topic">
+    <summary><h3>Kuidas ootused arvutatakse</h3></summary>
+    <ul>
+      <li>Aluseks on Polymarketi sulgemisturud: kas hind on kindlaks määratud hetkel üle taseme. Turg laheneb Binance'i ETH/USDT hinna järgi kell 12.00 New Yorgi aja järgi.</li>
+      <li>Tõenäosus on parima ostu- ja müügihinna keskmine. Kui üks pool puudub või vahe on üle 5 protsendipunkti, jääb tase arvutusest välja.</li>
+      <li>Vastuolulised naabertasemed ühtlustatakse isotoonilise regressiooniga. Vahepealsed väärtused leitakse lineaarselt. Tasemete vahemikust välja jäävat arvu ei oletata: siis on kirjas „puudub“.</li>
+      <li>80% vahemik on 10. ja 90. protsentiili vahe. Tõus ja langus on võrreldud andmete kogumise hetke hinnaga.</li>
+      <li>Kui täpset tähtaega turul ei ole, kasutatakse lähimat ja see on rea juures kirjas.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>Kuidas panuste tulu arvutatakse</h3></summary>
+    <ul>
+      <li>Oodatav tulu on tõenäosus jagatud ostuhinnaga, miinus üks ja miinus tasud. Ostuhind on hind, millega tehing kohe täitub, mitte keskmine. See kehtib väikese summa kohta, suurem panus võib hinda muuta.</li>
+      <li>„Turg“ kasutab turu enda tõenäosust. See tulu on peaaegu alati negatiivne, sest ostuhind on keskmisest kõrgem ja lisandub tasu.</li>
+      <li>„Mudel“ on katseline: lognormaalne jaotus ilma suunaeelduseta, volatiilsus viimase 30 päeva hindadest. Puudutuse jaoks kasutatakse barjääri valemit. Pärast suuri hinnaliikumisi peab see kaugeid tasemeid turust tõenäolisemaks.</li>
+      <li>Tasu on Polymarketi avaldatud valemi järgi praegu 1% × hind × (1 − hind) osaku kohta. Määr loetakse iga turu andmetest.</li>
+      <li>Uuesti avatud puudutusturg loeb hinda alates enda avamisest. See on rea juures kirjas.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>Kuidas täpsust mõõdetakse</h3></summary>
+    <ul>
+      <li>Iga päev kella 8 ja 12 vahel salvestatakse sulgemis- ja puudutusturgude tõenäosused, nii turu kui ka mudeli omad. Salvestatud ridu hiljem ei muudeta. Tulemused lisatakse eraldi kirjetena, kui turg on lahenenud.</li>
+      <li>Rida läheb arvesse alles pärast tähtaega. Puudutusturg saab varem laheneda ainult siis, kui tase puudutati, ja varasem lugemine kallutaks tulemust.</li>
+      <li>Brieri skoor on prognoosi ja tulemuse (1 või 0) vahe ruudu keskmine. 0 on täiuslik; kes ütleb alati 50%, saab 0,250. Suur osa tasemeid on hinnast kaugel ja kerged ennustada, seega võrdle skoori teise veeruga, mitte ainult nulliga.</li>
+      <li>Kalibreerimine näitab, kui tihti prognoosid täitusid: 80–90% prognoosidest peaks täituma umbes 80–90%.</li>
+      <li>Sama tähtaja tasemed sõltuvad samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku tähtajad ei ole üksteisest täiesti sõltumatud. Bitcoini ja Ethereumi hinnad liiguvad sageli koos, seepärast ei ole nende kaks logi teineteisest sõltumatu tõend.</li>
+    </ul>
+    </details>
+    <details class="terms topic">
+    <summary><h3>Allikad</h3></summary>
+    <ul>
+      <li>Ennustusturud: Polymarketi avalik API.</li>
+      <li>ETH hind: Binance ETH/USDT, tõrke korral Kraken ETH/USD.</li>
+      <li>Hirmuindeks: <a href="https://alternative.me/crypto/fear-and-greed-index/">alternative.me</a>. Indeks põhineb peamiselt Bitcoini andmetel, eraldi Ethereumi indeksit selles allikas ei ole.</li>
+      <li>Turuväärtus: <a href="https://www.coingecko.com/">CoinGecko</a>.</li>
+      <li>MVRV, MVRV Z-Score ja realiseeritud väärtus: <a href="https://bgeometrics.com/">BGeometrics</a>. Tasuta andmed on seitse päeva hilinenud. Ethereumi näitajad on allikal katsejärgus ja arvutatud iga aadressi keskmisest soetushinnast, seega ei ole need Bitcoini omadega täpselt võrreldavad.</li>
+    </ul>
+    <p>Andmeid kogutakse umbes iga 30 minuti järel. Kogumine võib hilineda või vahele jääda, seepärast on iga näidu juures selle tegelik aeg.</p>
+    </details>
+  </section>
+  </div>
+</main>
+</body>
+</html>

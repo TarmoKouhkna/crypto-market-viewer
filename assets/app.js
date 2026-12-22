@@ -1,12 +1,15 @@
 import * as f from '../lib/format.js';
 import { t } from '../lib/lang.js';
+import { ASSETS } from '../lib/assets.js';
 import { SOURCES, sourceName, sourceState } from '../lib/freshness.js';
 import { summarySentence, expectationRows } from '../lib/summary.js';
 import { landscape, SPLIT } from '../lib/landscape.js';
 import { zone, LOW, HIGH, REF_LABELS } from '../lib/zscore.js';
 import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, typeName } from '../lib/bets.js';
 
-const DATA = new URL('../data/', import.meta.url); // sama kaust mõlema keele lehel
+const ASSET = ASSETS[document.documentElement.dataset.asset ?? 'btc'];
+const isEth = ASSET === ASSETS.eth;
+const DATA = new URL(`../data/${ASSET.dir}`, import.meta.url); // sama kaust mõlema keele lehel
 const RELOAD_MS = 5 * 60000;
 
 /** Elemendi loomine ainult tekstisõlmedega: API tekst ei jõua kunagi HTML-ina lehele. */
@@ -31,7 +34,7 @@ function flag({ state, time }) {
 
 function renderHeader(data, states, now) {
   fill('updated', t(`Andmed kogutud ${f.dateTime(data.generatedAt)} (${f.ago(data.generatedAt, now)})`, `Data collected ${f.dateTime(data.generatedAt)} Estonian time (${f.ago(data.generatedAt, now)})`));
-  const names = (s) => Object.keys(SOURCES).filter((k) => states[k].state === s).map((k) => sourceName(k)).join(', ');
+  const names = (s) => Object.keys(SOURCES).filter((k) => states[k].state === s).map((k) => sourceName(k, ASSET)).join(', ');
   const lines = [['stale', t('Vananenud andmed', 'Out-of-date data')], ['failed', t('Viimane päring ebaõnnestus, näitan eelmist väärtust', 'Last request failed, showing the previous value')], ['missing', t('Andmed puuduvad', 'Data not available')]]
     .map(([s, label]) => names(s) && el('p', {}, el('strong', {}, `${label}: `), names(s))).filter(Boolean);
   const alert = document.getElementById('alert');
@@ -63,7 +66,7 @@ function renderSummary(data, states, rows, now) {
         ' ', el('a', { href: '#bets' }, t('Vaata panuste võrdlust', 'See the bet comparison')))),
     el('div', { className: 'now' },
       price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
-        : el('p', { className: 'price' }, el('span', {}, t('BTC hind puudub', 'BTC price not available'))),
+        : el('p', { className: 'price' }, el('span', {}, t(`${ASSET.ticker} hind puudub`, `${ASSET.ticker} price not available`))),
       price && el('p', { className: 'muted' }, `${price.source}, ${f.ago(states.price.time, now)}`, flag(states.price))),
     el('p', {}, sentence));
 }
@@ -155,6 +158,7 @@ function renderState(data, states) {
       scale(fg.value),
       el('p', { className: 'muted' }, t('0 on äärmine hirm, 100 äärmine ahnus. Allikas: ', '0 is extreme fear, 100 is extreme greed. Source: '),
         el('a', { href: 'https://alternative.me/crypto/fear-and-greed-index/' }, 'alternative.me'), `, ${f.date(fg.observedAt)}`),
+      isEth && el('p', { className: 'muted' }, t('Põhineb peamiselt Bitcoini andmetel, eraldi Ethereumi indeksit ei ole.', 'Based mainly on Bitcoin data; there is no separate Ethereum index.')),
       flag(states.fearGreed)];
   }
 
@@ -164,7 +168,9 @@ function renderState(data, states) {
     ...(cap ? [el('p', { className: 'big' }, f.usdBillions(cap.value)),
       el('p', { className: 'muted' }, t(`Allikas: CoinGecko, ${f.dateTime(cap.observedAt)}`, `Source: CoinGecko, ${f.dateTime(cap.observedAt)}`)), flag(states.marketCap)] : [none()]),
     realized && el('p', {}, t(`Realiseeritud väärtus: ${f.usdBillions(realized.value)}`, `Realized cap: ${f.usdBillions(realized.value)}`)),
-    realized && el('p', { className: 'muted' }, t(`Müntide väärtus nende viimase liikumise hinnas. Allikas: BGeometrics, ${f.plainDate(realized.observedAt)}`, `The value of all coins at the price when each last moved. Source: BGeometrics, ${f.plainDate(realized.observedAt)}`)),
+    realized && el('p', { className: 'muted' }, isEth ? t('Müntide väärtus iga aadressi keskmises soetushinnas.', 'The value of all coins at each address’s average cost.')
+      : t('Müntide väärtus nende viimase liikumise hinnas.', 'The value of all coins at the price when each last moved.'),
+      t(` Allikas: BGeometrics, ${f.plainDate(realized.observedAt)}`, ` Source: BGeometrics, ${f.plainDate(realized.observedAt)}`)),
     realized && flag(states.realizedCap)];
 
   const z = s.zScore.data;
@@ -184,7 +190,9 @@ function renderState(data, states) {
       el('p', {}, t(`Madalaim näit on ${f.decimal(z.min)} ja kõrgeim ${f.decimal(z.max)}. `, `The lowest reading is ${f.decimal(z.min)} and the highest ${f.decimal(z.max)}. `),
         s.mvrv.data ? t(`MVRV suhe oli ${f.plainDate(s.mvrv.data.observedAt)} ${f.decimal(s.mvrv.data.value)}.`, `The MVRV ratio was ${f.decimal(s.mvrv.data.value)} on ${f.plainDate(s.mvrv.data.observedAt)}.`)
           : t('MVRV suhe puudub.', 'The MVRV ratio is not available.')),
-      el('p', {}, t('Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi. Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.', 'The Z-Score compares market cap with realized cap. It describes months and years, not days, and does not affect the probabilities on this page. The 0 and 7 limits are a common convention, not a rule.'))));
+      el('p', {}, t('Z-Score võrdleb turuväärtust realiseeritud väärtusega. See kirjeldab kuid ja aastaid, mitte päevi, ega mõjuta selle lehe tõenäosusi.', 'The Z-Score compares market cap with realized cap. It describes months and years, not days, and does not affect the probabilities on this page.'),
+      ' ', isEth ? t('Piirid 0 ja 7 on levinud kokkulepe Bitcoini kohta, siin on need ainult võrdluseks.', 'The 0 and 7 limits are a common convention for Bitcoin, shown here only for comparison.')
+        : t('Piirid 0 ja 7 on levinud kokkulepe, mitte reegel.', 'The 0 and 7 limits are a common convention, not a rule.'))));
   }
 
   fill('state-body',
@@ -444,7 +452,7 @@ async function load() {
     return;
   }
   const now = new Date();
-  const states = Object.fromEntries(Object.keys(SOURCES).map((k) => [k, sourceState(k, current.sources[k], now)]));
+  const states = Object.fromEntries(Object.keys(SOURCES).map((k) => [k, sourceState(k, current.sources[k], now, ASSET)]));
   renderHeader(current, states, now);
   if (error) document.getElementById('updated').append(t('. Uuendamine ebaõnnestus.', '. The update failed.'));
   const rows = betRows(current.sources.markets.data?.markets ?? [], now);
