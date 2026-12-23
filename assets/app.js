@@ -448,10 +448,9 @@ function renderBets(data, states, rows, now) {
 
 const TOO_FEW = t('Järelduste tegemiseks on andmeid veel liiga vähe', 'There is too little data to draw conclusions');
 const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close) && !tooFew(log.types.touch);
-const logStatus = (log) => (log.older && !log.forecasts ? olderNote(log) : t(`Prognoose on kirjas ${log.forecasts}, tulemus on teada ${log.resolved} prognoosil.`, `Accuracy log: ${log.forecasts} forecasts, ${log.resolved} with a known outcome.`)
+const logStatus = (log) => (!log.forecasts ? SAVED_DAILY : t(`Prognoose on kirjas ${log.forecasts}, tulemus on teada ${log.resolved} prognoosil.`, `Accuracy log: ${log.forecasts} forecasts, ${log.resolved} with a known outcome.`)
   + (enoughLog(log) ? '' : ` ${TOO_FEW}.`));
-const olderNote = (log) => t(`Mudeli arvutusviisi muudeti. Varasemad ${log.older} prognoosi on alles, kuid neid uutega kokku ei arvestata. Uued prognoosid salvestatakse iga päev kella 8 ja 12 vahel.`,
-  `The model’s method was changed. The ${log.older} earlier forecasts are kept but not combined with new ones. New forecasts are saved every day between 8:00 and 12:00 Estonian time.`);
+const SAVED_DAILY = t('Prognoosid salvestatakse iga päev kella 8 ja 12 vahel.', 'Forecasts are saved every day between 8:00 and 12:00 Estonian time.');
 const tooFew = (type) => !type.enough;
 const signedScore = (x) => (x > 0 ? '+' : '') + f.score(x);
 const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
@@ -477,14 +476,13 @@ function calibrationTable(name, type) {
 
 function renderLog(log) {
   if (!log?.types || log.forecasts === 0) {
-    fill('log-body', el('p', {}, log?.older ? olderNote(log) : t('Ühtegi prognoosi ei ole veel kirjas.', 'There are no forecasts in the log yet.')));
+    fill('log-body', el('p', {}, SAVED_DAILY));
     return;
   }
   const status = el('p', {}, t(`Alates ${f.plainDate(log.since)} on kirjas ${log.forecasts} prognoosi ${log.days === 1 ? 'ühe päeva kohta' : `${log.days} päeva kohta`}. `,
     `Since ${f.plainDate(log.since)}, ${log.forecasts} forecasts have been logged on ${log.days} ${log.days === 1 ? 'day' : 'days'}. `),
     t(`Tulemus on teada ${log.resolved} prognoosil, ootel on ${log.waiting}.`, `The outcome is known for ${log.resolved}; ${log.waiting} are pending.`),
-    log.voided > 0 && t(` Tühistatud turge jäi arvestusest välja: ${log.voided}.`, ` Voided markets left out: ${log.voided}.`),
-    log.older > 0 && t(` Lisaks on alles ${log.older} varasemat prognoosi, mida ei arvestata, sest mudeli arvutusviisi muudeti.`, ` Another ${log.older} earlier forecasts are kept but not counted, because the model’s method was changed.`));
+    log.voided > 0 && t(` Tühistatud turge jäi arvestusest välja: ${log.voided}.`, ` Voided markets left out: ${log.voided}.`));
   if (log.resolved === 0) {
     fill('log-body', status, el('p', {}, el('strong', {}, `${TOO_FEW}.`),
       log.nextDeadline && t(` Järgmine tähtaeg on ${f.dateTime(log.nextDeadline)}, tulemused lisanduvad pärast seda.`, ` The next deadline is ${f.dateTime(log.nextDeadline)}; outcomes are added after that.`)));
