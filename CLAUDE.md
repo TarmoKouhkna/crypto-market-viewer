@@ -61,6 +61,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 WCAG 2.2 AA, alates 360 px laiusest ilma külgsuunas kerimiseta, hele ja tume režiim. Suunda ega tulu ei näidata ainult värviga.
 
 ## Sõnastus
+Eestikeelne tekst olgu loomulik, mitte inglise keelest sõna-sõnalt tõlgitud. Lehel: `close` = „lõpphind“, `touch` = „puudutus“ (osa nimi „Hinnatasemed“), täpsuse logi = „Prognooside täpsus“, „tasub ära“ (mitte „tasub“).
 Keelatud: "soovitus", "parim panus", "kindel", "osta", inglise keeles "recommend", "best bet", "guarantee", "buy". Linke panustamislehtedele ega partnerlinke ei lisata. Suure tõenäosuse kõrval on alati kaotus ja oodatav tulu; mudeli tulu juures sõna „katseline“ ja täpsuse logi seis ning seda ei värvita.
 
 ## Avaldamine

@@ -46,10 +46,10 @@ test('kokkuvõtte reeglid', () => {
   const e = (median, up) => ({ median, up, resolvesAt: '2026-12-27T17:00:00Z' });
   const say = (change24h, expectation) => plain(summarySentence({ price: { value: 45000, change24h }, expectation, now: NOW }));
   assert.equal(say(-0.021, e(45100, 0.51)),
-    'Hind on ööpäevaga langenud 2,1%. Ennustusturud ootavad ajaks 27.12.2026 kell 19.00 ligikaudu praegust taset ning peavad tõusu ja langust peaaegu võrdselt tõenäoliseks.');
-  assert.match(say(0.03, e(46350, 0.6)), /tõusnud 3,0%.*3,0% kõrgemat taset ning peavad tõusu langusest tõenäolisemaks/);
-  assert.match(say(0.001, e(43650, 0.4)), /peaaegu paigal.*3,0% madalamat taset ning peavad langust tõusust/);
-  assert.equal(say(null, e(null, null)), 'Kokkuvõtte koostamiseks ei ole praegu piisavalt värskeid andmeid.');
+    'Hind on ööpäevaga langenud 2,1%. Ennustusturud ootavad, et 27.12.2026 kell 19.00 on hind umbes sama mis praegu. Tõusu ja langust peetakse peaaegu võrdselt tõenäoliseks.');
+  assert.match(say(0.03, e(46350, 0.6)), /tõusnud 3,0%.*3,0% kõrgem\. Tõusu peetakse tõenäolisemaks kui langust/);
+  assert.match(say(0.001, e(43650, 0.4)), /peaaegu paigal.*3,0% madalam\. Langust peetakse tõenäolisemaks kui tõusu/);
+  assert.equal(say(null, e(null, null)), 'Kokkuvõtte jaoks ei ole praegu piisavalt värskeid andmeid.');
   assert.doesNotMatch(say(0.03, { ...e(46000, 0.6), resolvesAt: '2026-12-22T07:00:00Z' }), /ootavad/);
   assert.match(plain(summarySentence({ price: null, expectation: e(46000, 0.6), now: NOW })), /ei ole praegu piisavalt/);
 });
@@ -86,7 +86,7 @@ test('ootuste pealkiri vastab tegelikule tähtajale', () => {
   const e = (target, day, exact) => ({ target, resolvesAt: `2026-12-${day}T17:00:00.000Z`, exact });
   const labels = (x) => expectationRows(x).map((r) => r.label);
   const month = e('2026-12-31', 28, false);
-  assert.deepEqual(labels({ today: e('2026-12-22', 22, true), weekEnd: e('2026-12-27', 27, true), monthEnd: month }), ['Täna', 'Nädala lõpp', 'Kuu lõpule lähim']);
+  assert.deepEqual(labels({ today: e('2026-12-22', 22, true), weekEnd: e('2026-12-27', 27, true), monthEnd: month }), ['Täna', 'Nädala lõpp', 'Kuu lõpule lähim tähtaeg']);
   assert.deepEqual(labels({ today: e('2026-12-22', 23, false), weekEnd: null, monthEnd: null }), ['Lähim tähtaeg', 'Nädala lõpp', 'Kuu lõpp']);
   const sunday = expectationRows({ today: e('2026-12-27', 27, true), weekEnd: e('2026-12-27', 27, true), monthEnd: e('2026-12-31', 27, false) });
   assert.deepEqual(sunday.map((r) => [r.label, r.missing]), [['Täna ja nädala lõpp', ['2026-12-31']]]);
@@ -115,9 +115,9 @@ test('maastik: mõõtkava, puuduvad osad ja möödunud tähtaeg', () => {
 
 test('vastuse pealkiri ei luba rohkem kui andmed', () => {
   const n = (total, market) => ({ total, market });
-  assert.equal(betHeadline(n(10, 0), 'ok'), 'Praegu ei tasu ükski panus.');
-  assert.equal(betHeadline(n(10, 2), 'ok'), 'Kontrollimist väärt erinevus.');
-  for (const [c, s] of [[n(10, 0), 'stale'], [n(0, 0), 'missing'], [n(0, 0), 'ok']]) assert.equal(betHeadline(c, s), 'Vastust praegu ei ole.');
+  assert.equal(betHeadline(n(10, 0), 'ok'), 'Praegu ei tasu ära ükski panus.');
+  assert.equal(betHeadline(n(10, 2), 'ok'), 'Erinevus, mida tasub kontrollida.');
+  for (const [c, s] of [[n(10, 0), 'stale'], [n(0, 0), 'missing'], [n(0, 0), 'ok']]) assert.equal(betHeadline(c, s), 'Praegu ei saa vastata.');
 });
 
 test('inglise keel: vorming, laused ja puuduvad väärtused', (c) => {

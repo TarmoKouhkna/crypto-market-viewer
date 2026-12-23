@@ -122,7 +122,7 @@ Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja
 ## Typography
 Üks pere: **Bricolage Grotesque** (muutuva raskuse ja optilise suurusega), varuks süsteemi kiri. Failid on repos, välist teenust ei kasutata.
 
-- **Display:** ainult vastus maastiku kohal, kuni 11 tähemärki real.
+- **Display:** ainult vastus maastiku kohal, laius kuni 15ch.
 - **Figure:** hind, turu ootuse mediaan (veidi suurem) ja turu seisu arvud.
 - **Headline**, **Title:** osade ja alaosade pealkirjad.
 - **Body:** rida kuni 66 tähemärki. **Label:** selgitused ja sildid; väikseim tekst on 0.8125rem, välja arvatud Z-Score'i graafiku 12px.

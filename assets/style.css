@@ -81,7 +81,7 @@ header p { margin: .5rem 0 0; order: 3; flex-basis: 100%; }
 #summary { margin-top: 1.75rem; min-height: 24rem; }
 #summary-body { display: grid; gap: 1.25rem 3rem; }
 #summary p { margin: 0; }
-#summary .verdict { font-size: min(clamp(2.5rem, 7.4vw, 6rem), 13vw); font-weight: 750; line-height: .98; letter-spacing: -.035em; max-width: 11ch; }
+#summary .verdict { font-size: min(clamp(2.5rem, 7.4vw, 6rem), 13vw); font-weight: 750; line-height: .98; letter-spacing: -.035em; max-width: 15ch; }
 #summary .lead { font-size: 1.1875rem; max-width: 48ch; margin-top: 1.25rem; }
 .price { font-size: 1.125rem; }
 .price strong { display: block; font-size: min(2.75rem, 14vw); line-height: 1.1; letter-spacing: -.02em; }
@@ -209,6 +209,8 @@ table { border-collapse: collapse; width: 100%; }
 .plain :is(th, td) { padding: .625rem 0 .625rem .75rem; border-top: 1px solid var(--line); vertical-align: top; }
 .plain :is(th, td):first-child { padding-left: 0; text-align: left; }
 .plain tbody th { font-weight: 400; }
+#log-body { container-type: inline-size; }
+@container (max-width: 14rem) { .plain :is(th, td) { overflow-wrap: anywhere; } } /* väga suur kiri */
 .plain thead th { font-size: .9375rem; color: var(--muted); font-weight: 400; }
 /* Kitsal ekraanil on iga rida kaart. */
 @media (max-width: 63.99rem) {
