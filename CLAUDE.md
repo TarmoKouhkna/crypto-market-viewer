@@ -63,7 +63,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Osas „Hinnatasemed“ on tähtaegade vahel vähemalt kuu (omaniku soov): kuu turg ja kaugemad „when-will-…-hit“ turud. Nädala turud on ainult panuste võrdluses.
 - Puudutusturu aken loetakse iga turu reeglitest: uuesti avatud turg loeb hinda alates enda loomisest. Välja jääb lahendatud turg, mitte tase.
 - Täpsuse skoor: rida loeb alles pärast tähtaega (varem laheneks puudutusturg ainult „jah“-iga), `close` ja `touch` eraldi, alla 30 tähtaja või alla 5 ajalõigu (14 või 28 päeva) = liiga vähe. Turu ja mudeli vahe usaldusvahemik ajalõikude järgi.
-- Mudeli või logitavate turgude valiku muutmisel suurenda `MODEL_VERSION` (logi väli `v`; puudub = 1). Versioone ei liideta, vanu ridu ei muudeta.
+- Mudeli või logitavate turgude valiku muutmisel suurenda `MODEL_VERSION` (logi väli `v`; puudub = 1). Versioone ei liideta, vanu ridu ei muudeta. Vana mudeli tulemused jäävad lehele eraldi reale „varasem mudel“; turu täpsuses on kõik read, sest see ei sõltu mudelist.
 - Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.
 
 ## Ligipääsetavus

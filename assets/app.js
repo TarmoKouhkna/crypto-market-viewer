@@ -465,13 +465,28 @@ function differenceText(name, c) {
     `${name}: ${result}. The difference between the market and model scores is ${signedScore(c.diff)}, 95% confidence interval ${range} (${c.blocks} periods).`);
 }
 
+const modelName = (m) => (m.current ? t('Mudel', 'Model') : t('Varasem mudel', 'Earlier model'));
+const countText = ({ resolved, deadlines }) => t(`${rowCount(resolved)}, ${deadlines} ${deadlines === 1 ? 'tähtaeg' : 'tähtaega'}`, `${rowCount(resolved)}, ${deadlines} ${deadlines === 1 ? 'deadline' : 'deadlines'}`);
+
+/** Üks rida iga mudeli kohta: turu ja mudeli skoor samadel prognoosidel. Mitme mudeli korral lisandub turu skoor kõigil päevadel. */
+function scoreRows(name, type) {
+  const row = (label, counts, market, model) => el('tr', {},
+    el('th', { attrs: { scope: 'row' } }, label, el('small', {}, countText(counts))),
+    el('td', { className: 'num' }, f.score(market)), el('td', { className: 'num' }, model));
+  if (!type.models.length) return [row(name, type, null, f.score(null))];
+  const rows = type.models.map((m) => row(m.current ? name : t(`${name}, varasem mudel`, `${name}, earlier model`), m, m.brier.market, f.score(m.brier.model)));
+  return type.models.length === 1 ? rows : [...rows, row(t(`${name}, kõik päevad`, `${name}, all days`), type, type.market.brier, '–')];
+}
+
 function calibrationTable(name, type) {
-  const cell = (c) => el('td', { className: 'num' }, c.n ? f.percent(c.actual, 0) : '–', c.n > 0 && el('small', {}, rowCount(c.n)));
-  const bins = type.calibration.market.map((m, i) => ({ i, m, model: type.calibration.model[i] })).filter((b) => b.m.n || b.model.n);
+  const short = type.models.length > 1; // kolm arvuveergu peavad mahtuma ka 320 px laiusele
+  const cell = (c) => el('td', { className: 'num' }, c.n ? f.percent(c.actual, 0) : '–', c.n > 0 && el('small', {}, short ? t(`${c.n} tk`, `n = ${c.n}`) : rowCount(c.n)));
+  const columns = [[t('Turg', 'Market'), type.market.calibration], ...type.models.map((m) => [modelName(m), m.calibration])];
+  const bins = type.market.calibration.map((_, i) => i).filter((i) => columns.some(([, c]) => c[i].n));
   return el('table', { className: 'plain' },
     el('caption', {}, t(`${name}: kui sageli prognoosid täitusid`, `${name}: how often forecasts came true`)),
-    el('thead', {}, el('tr', {}, th(t('Prognoos', 'Forecast'), 'col'), th(t('Turg', 'Market'), 'col', 'num'), th(t('Mudel', 'Model'), 'col', 'num'))),
-    el('tbody', {}, ...bins.map((b) => el('tr', {}, th(`${b.i * 10}–${b.i * 10 + 10}%`, 'row'), cell(b.m), cell(b.model)))));
+    el('thead', {}, el('tr', {}, th(t('Prognoos', 'Forecast'), 'col'), ...columns.map(([label]) => th(label, 'col', 'num')))),
+    el('tbody', {}, ...bins.map((i) => el('tr', {}, th(`${i * 10}–${i * 10 + 10}%`, 'row'), ...columns.map(([, c]) => cell(c[i]))))));
 }
 
 function renderLog(log) {
@@ -492,15 +507,13 @@ function renderLog(log) {
   const few = types.filter(([, type]) => tooFew(type));
   fill('log-body', status,
     few.length > 0 && el('p', {}, el('strong', {}, TOO_FEW),
-      ` (${few.map(([name, type]) => t(`${name.toLowerCase()}: ${type.deadlines} ${type.deadlines === 1 ? 'tähtaeg' : 'tähtaega'} ${log.minDeadlines}-st`, `${name.toLowerCase()}: ${type.deadlines} of ${log.minDeadlines} deadlines`)).join('; ')}). `,
+      few.some(([, type]) => type.models.some((m) => !m.current)) ? t(' praeguse mudeli kohta', ' about the current model') : '',
+      ` (${few.map(([name, type]) => t(`${name.toLowerCase()}: ${type.modelDeadlines} ${type.modelDeadlines === 1 ? 'tähtaeg' : 'tähtaega'} ${log.minDeadlines}-st`, `${name.toLowerCase()}: ${type.modelDeadlines} of ${log.minDeadlines} deadlines`)).join('; ')}). `,
       t('Lisaks peavad tähtajad jagunema vähemalt viiele ajalõigule: lõpphinnal 14 ja puudutusel 28 päeva pikkusele.', 'The deadlines must also spread over at least five periods: 14 days each for close and 28 days each for touch.')),
     el('table', { className: 'plain' },
       el('caption', {}, t('Brieri skoor: mida väiksem, seda täpsem', 'Brier score: lower is more accurate')),
       el('thead', {}, el('tr', {}, th(t('Turu tüüp', 'Market type'), 'col'), th(t('Turg', 'Market'), 'col', 'num'), th(t('Mudel', 'Model'), 'col', 'num'))),
-      el('tbody', {}, ...types.map(([name, type]) => el('tr', {},
-        el('th', { attrs: { scope: 'row' } }, name, el('small', {}, t(`${rowCount(type.resolved)}, ${type.deadlines} ${type.deadlines === 1 ? 'tähtaeg' : 'tähtaega'}`, `${rowCount(type.resolved)}, ${type.deadlines} ${type.deadlines === 1 ? 'deadline' : 'deadlines'}`))),
-        el('td', { className: 'num' }, f.score(type.brier.market)),
-        el('td', { className: 'num' }, f.score(type.brier.model)))))),
+      el('tbody', {}, ...types.flatMap(([name, type]) => scoreRows(name, type)))),
     ...types.filter(([, type]) => type.comparison?.diff != null).map(([name, type]) => el('p', {}, differenceText(name, type.comparison))),
     el('div', { className: 'pair' }, ...types.filter(([, type]) => type.resolved > 0).map(([name, type]) => calibrationTable(name, type))));
 }

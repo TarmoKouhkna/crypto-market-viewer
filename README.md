@@ -65,6 +65,6 @@ Kalshit ei kasutata: selle arendajaleping ei luba API andmeid koguda ega jagada.
 - Ajastatud töö võib hilineda või vahele jääda.
 - GitHub lülitab avalikus repos ajastatud töö välja, kui [60 päeva ei ole olnud tegevust](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Kas haru `data` commit'id loevad tegevusena, ei ole kinnitatud. Uuesti sisse saab töö lülitada Actions-lehelt.
 - Prognoosid logitakse kord päevas kell 8–12 Eesti aja järgi. Kui kõik selle akna käivitused ebaõnnestuvad, jääb päev vahele.
-- Täpsuse logi algab 22.12.2026. Järeldusteks on vaja iga turutüübi kohta vähemalt 30 tähtaega ja viit ajalõiku: lõpphinnal umbes kaks ja pool kuud, puudutusel pool aastat. Mudeli arvutusviisi muutmisel algab loendus uuesti; vanad read jäävad alles.
+- Täpsuse logi algab 22.12.2026. Järeldusteks on vaja iga turutüübi kohta vähemalt 30 tähtaega ja viit ajalõiku: lõpphinnal umbes kaks ja pool kuud, puudutusel pool aastat. Mudeli arvutusviisi muutmisel algab mudeli loendus uuesti; varasemad tulemused jäävad lehele eraldi reale.
 - Platvormide erinevusi leht ei näita, sest teist võrreldavat platvormi ei ole.
 - Andmemaht on hinnanguliselt alla 30 MB aastas (kaks vara).
