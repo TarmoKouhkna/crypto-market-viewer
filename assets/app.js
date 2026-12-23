@@ -223,11 +223,18 @@ function renderState(data, states) {
     flag(states.price)];
 
   const pm = s.puell?.data;
+  const income = () => {
+    const gap = f.percent(Math.abs(pm.value - 1), 0);
+    if (!/[1-9]/.test(gap)) return t('Kaevandajate tulu on tavaline.', 'Miners’ income is at its usual level.');
+    return pm.value < 1 ? t(`Kaevandajate tulu on tavalisest ${gap} väiksem.`, `Miners’ income is ${gap} below its usual level.`)
+      : t(`Kaevandajate tulu on tavalisest ${gap} suurem.`, `Miners’ income is ${gap} above its usual level.`);
+  };
   const miners = !pm ? [none()] : [
-    el('p', { className: 'big' }, f.decimal(pm.value), el('small', {}, `, ${pm.value < 0.5 ? t('madal (alla 0,5)', 'low (below 0.5)') : pm.value > 4 ? t('kõrge (üle 4)', 'high (above 4)') : t('vahepealne (0,5–4)', 'middle (0.5–4)')}`)),
+    el('p', { className: 'big' }, f.decimal(pm.value)),
     scale(pm.value * 20, 10, 80),
+    el('p', {}, income(), pm.value < 0.5 ? t(' Seda peetakse madalaks tasemeks.', ' This is considered a low level.') : pm.value > 4 && t(' Seda peetakse kõrgeks tasemeks.', ' This is considered a high level.')),
     isEth && el('p', {}, el('strong', {}, t('See on Bitcoini näit.', 'This is a Bitcoin reading.')), t(' Ethereumil ei ole alates 2022. aastast kaevandajaid, seega ei saa seda Ethereumi kohta arvutada.', ' Ethereum has had no miners since 2022, so it cannot be calculated for Ethereum.')),
-    el('p', { className: 'muted' }, t('Võrdleb Bitcoini kaevandajate päevatulu viimase aasta keskmisega: 1 tähendab tavalist tulu. Piirid 0,5 ja 4 on kokkulepe, mitte reegel. ', 'Compares the daily income of Bitcoin miners with its average over the last year: 1 is a usual income. The 0.5 and 4 limits are a convention, not a rule. '),
+    el('p', { className: 'muted' }, t('Võrdleb Bitcoini kaevandajate päevatulu viimase aasta keskmisega, mille väärtus on 1. Alla 0,5 peetakse madalaks ja üle 4 kõrgeks (kriipsud skaalal), kuid see on kokkulepe, mitte reegel. ', 'Compares the daily income of Bitcoin miners with its average over the last year, which equals 1. Below 0.5 is considered low and above 4 high (the lines on the scale), but this is a convention, not a rule. '),
       t(`Seisuga ${f.plainDate(pm.observedAt)}. Allikas: BGeometrics, andmed hilinevad seitse päeva.`, `As of ${f.plainDate(pm.observedAt)}. Source: BGeometrics; the data is seven days behind.`)),
     flag(states.puell)];
 

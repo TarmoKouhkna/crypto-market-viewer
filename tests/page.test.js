@@ -56,7 +56,7 @@ test('kokkuvõtte reeglid', () => {
 
 test('Z-Score: tsoonid ja graafik ilma algandmeteta', () => {
   assert.match(zone(-0.2), /^madal/);
-  assert.match(zone(0), /^vahepealne/);
+  assert.match(zone(0), /^ei madal ega kõrge/);
   assert.match(zone(7.1), /^kõrge/);
   const rows = Array.from({ length: 1455 }, (_, i) => ({ d: new Date(Date.UTC(2022, 11, 22 + i)).toISOString().slice(0, 10), mvrvZscore: 1.2345 + Math.sin(i / 90) }));
   const svg = chartSvg(parseHistory(rows), 340);
