@@ -115,11 +115,11 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .next { right: .5rem; bottom: .625rem; }
 .next .wide { display: none; }
 .axis { position: absolute; top: 100%; left: 0; right: 0; height: 2rem; font-size: .9375rem; }
-.axis span { position: absolute; top: .5rem; white-space: nowrap; }
+.axis > span { position: absolute; top: .5rem; white-space: nowrap; }
 .axis .start { left: .75rem; }
 .axis .today { transform: translateX(-50%); }
 .axis .end { right: .75rem; }
-@media (max-width: 24rem) { .axis { font-size: .8125rem; } }
+.axis .year { display: none; }
 @media (max-width: 24rem) { .past { left: .75rem; font-size: .8125rem !important; } }
 @media (max-width: 21rem) { .past { letter-spacing: -.03em; } }
 /* Suure kirjaga ei mahu sildid kõrvuti; samad arvud on allpool tekstina. */
@@ -280,7 +280,7 @@ table { border-collapse: collapse; width: 100%; }
   .now { text-align: right; grid-area: 1 / 2 / span 2; }
   #land { height: 27.5rem; margin-top: -7.5rem; }
   .orb { width: 3.5rem; }
-  .next .wide { display: inline; }
+  .next .wide, .axis .year { display: inline; }
   .days, .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .days { gap: 0; }

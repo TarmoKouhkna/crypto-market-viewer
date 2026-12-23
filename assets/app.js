@@ -90,6 +90,8 @@ function renderLand(data, states, now) {
   const text = [
     ridge ? t(`Hind oli ${ridge.days} päeva tagasi (${f.date(ridge.from)}) ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.`, `The price was ${f.usd(ridge.first)} ${ridge.days} days ago (${f.date(ridge.from)}) and is now ${f.usd(price.value)}; in between it ranged from ${f.usd(ridge.low)} to ${f.usd(ridge.high)}.`) : t('Möödunud päevade hinnad puuduvad.', 'Prices for past days are not available.'),
     fan ? t(`Turu hinnangul on hind ${f.dateTime(fan.last.resolvesAt)} umbes 80% tõenäosusega vahemikus ${f.usd(fan.last.p10)} kuni ${f.usd(fan.last.p90)}.`, `By ${f.dateTime(fan.last.resolvesAt)}, the market expects a price between ${f.usd(fan.last.p10)} and ${f.usd(fan.last.p90)} with about 80% probability.`) : t('Turu ootus puudub.', 'Market expectation not available.')];
+  // Aasta on eraldi, sest väiksemal ekraanil on see peidetud.
+  const day = (value) => { const text = f.date(value); return [text.slice(0, -4).trimEnd(), el('span', { className: 'year' }, text.slice(text.slice(0, -4).trimEnd().length))]; };
   fill('land', el('div', { className: 'scene', attrs: { role: 'img', 'aria-label': text.join(' ') } },
     svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
       fan && svg('polygon', { class: 'fan', points: fan.points }),
@@ -102,9 +104,9 @@ function renderLand(data, states, now) {
     el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, t('Turu ootus ', 'Market expectation, ')), t(`${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, `${fan.days} ${fan.days === 1 ? 'day' : 'days'} ahead`), el('span', { className: 'wide' }, t(', 80% vahemik', ', 80% range'))] : [t('Turu ootus puudub', 'Market expectation not available')]))),
   // Graafiku servad ja praegune hetk; ekraanilugejale on kuupäevad pildi kirjelduses.
   el('div', { className: 'axis muted', attrs: { 'aria-hidden': 'true' } },
-    ridge && el('span', { className: 'start' }, f.date(ridge.from)),
-    percentLeft(el('span', { className: 'today' }, f.date(states.price.time)), SPLIT),
-    fan && el('span', { className: 'end' }, f.date(fan.last.resolvesAt))));
+    ridge && el('span', { className: 'start' }, ...day(ridge.from)),
+    percentLeft(el('span', { className: 'today' }, ...day(states.price.time)), SPLIT),
+    fan && el('span', { className: 'end' }, ...day(fan.last.resolvesAt))));
 }
 
 function rangeText(e) {
