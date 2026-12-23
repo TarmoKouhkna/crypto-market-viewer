@@ -134,7 +134,7 @@ Sisu laius kuni 75rem, taevas ja maastik üle kogu ekraani. Äär 1.25rem, alate
 
 - **Alla 42rem:** kõik ühes veerus.
 - **Alates 42rem:** puudutustasemed kahes, filtrid kolmes veerus.
-- **Alates 56rem:** ootused ja turu seis kolmes veerus, hind vastusest paremal.
+- **Alates 56rem:** ootused ja turu seisu esimene rida kolmes veerus, teine rida (neli näitajat) kahes, alates 72rem neljas veerus, hind vastusest paremal.
 - **Alates 64rem:** panuste võrdlus on tabel; kitsamal ekraanil on iga rida kaart.
 
 Leht toimib alates 360 px laiusest ilma külgsuunas kerimiseta. Jaotiste järjekorra määrab omanik.

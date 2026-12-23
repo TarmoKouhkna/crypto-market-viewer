@@ -14,6 +14,7 @@ const NAMES = ['above-2026-12-25', 'range-2026-12-25', 'touch-week-2026-12-21', 
 const events = (prefix) => NAMES.map((n) => fixture(`polymarket-${prefix}${n}`)[0]);
 const HOUR = 3600000;
 
+let puellCalls = 0;
 /** Mõlema vara päris vastused; tunniküünlad on sünteetilised. */
 function network({ down = [] } = {}) {
   const top = Math.floor(NOW / HOUR) * HOUR;
@@ -22,7 +23,8 @@ function network({ down = [] } = {}) {
     if (down.some((d) => url.includes(d))) throw new Error('HTTP 503');
     const isEth = /ETHUSD|ethereum|eth-/.test(url);
     const pre = isEth ? 'eth-' : '';
-    if (url.includes('binance')) return url.includes('1h') ? hours(1, isEth ? ['1480', '1500', '1470', '1475'] : ['45000', '45900', '44100', '44800']) : fixture(`binance-vision-${pre}daily-60`);
+    if (url.includes('binance')) return url.includes('1M') ? fixture(`binance-vision-${pre}monthly`) : url.includes('1h') ? hours(1, isEth ? ['1480', '1500', '1470', '1475'] : ['45000', '45900', '44100', '44800']) : fixture(`binance-vision-${pre}daily-60`);
+    if (url.includes('puell')) { puellCalls++; return fixture('bgeometrics-puell-multiple-last'); }
     if (url.includes('kraken')) return url.includes('interval=60') ? { error: [], result: { [isEth ? 'XETHZUSD' : 'XXBTZUSD']: hours(1000, isEth ? ['1480', '1500', '1470', '1474'] : ['45000', '45900', '44100', '44700']) } } : fixture(`kraken-${pre}daily-60`);
     if (url.includes('fng')) return fixture('alternative-fng');
     if (url.includes('coingecko')) return fixture(`coingecko-${pre}price`);
@@ -55,7 +57,11 @@ test('ühe vara turud ei satu teise vara alla', () => {
 
 test('mõlemad varad kogutakse eraldi kausta ja logisse', async () => {
   const out = await tmp();
+  puellCalls = 0;
   const { snapshots, failed } = await collectAll({ out, now: NOW, get: network() });
+  assert.equal(puellCalls, 1); // üks päring kahe vara peale
+  assert.deepEqual(snapshots.eth.sources.puell, snapshots.btc.sources.puell);
+  assert.equal(snapshots.eth.sources.price.data.peak.value, 4956.78);
   assert.equal(failed, false);
   assert.ok(Object.values(snapshots).every((s) => Object.values(s.sources).every((x) => x.ok)));
   assert.equal(snapshots.eth.sources.price.data.value, 1475);

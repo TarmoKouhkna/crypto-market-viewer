@@ -55,6 +55,8 @@ Kui GitHubi enda ajastus hakkab tööle, lülita väline töö välja, muidu kog
 | BTC hind, küünlad | Binance `data-api.binance.vision`, varuks Kraken | Sama allika järgi lahenevad Polymarketi turud |
 | Hirmuindeks | alternative.me | Viide peab olema näidu kõrval |
 | Turuväärtus | CoinGecko | Tingimusi ei õnnestunud lugeda |
+| 200 päeva keskmine, kõikumine, langus tipust | arvutatud hinnast | Kuni 1000 päevaküünalt, tipp kuuküünaldest |
+| Puelli kordaja | BGeometrics | 7 päeva vana, ainult Bitcoin |
 | MVRV, Z-Score, realiseeritud väärtus | BGeometrics | 15 päringut päevas; MVRV ja Z-Score 7 päeva vanad, Ethereumil ka realiseeritud väärtus; ajaloo andmefaili avaldamine nõuab litsentsi |
 
 Kalshit ei kasutata: selle arendajaleping ei luba API andmeid koguda ega jagada.

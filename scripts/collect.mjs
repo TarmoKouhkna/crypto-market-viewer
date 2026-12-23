@@ -17,6 +17,7 @@ const GAMMA = 'https://gamma-api.polymarket.com';
 const BINANCE = 'https://data-api.binance.vision/api/v3/klines?symbol=';
 const KRAKEN = 'https://api.kraken.com/0/public/OHLC?pair=';
 const BGEOMETRICS = 'https://bitcoin-data.com/v1';
+const PUELL = ['puell-multiple', 'puellMultiple'];
 const PAGE = 100;
 const MAX_PAGES = 20;
 
@@ -49,7 +50,7 @@ async function appendLines(file, rows) {
   if (rows.length) await appendFile(file, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
 }
 
-export async function collect({ out: root, now = new Date(), get = getJson, fail = [], asset = ASSETS.btc }) {
+export async function collect({ out: root, now = new Date(), get = getJson, fail = [], asset = ASSETS.btc, shared = {} }) {
   const out = join(root, asset.dir);
   const nowIso = now.toISOString();
   const month = nowIso.slice(0, 7);
@@ -69,20 +70,30 @@ export async function collect({ out: root, now = new Date(), get = getJson, fail
     }
   }
 
+  /** Pikad küünlad on ainult tipu jaoks: nende tõrge ei tohi hinda ära võtta. */
+  const longCandles = async (load) => {
+    try { return await load(); } catch (e) {
+      console.warn(`HOIATUS ${asset.id} hinnatipp: ${e.message}`);
+      return null;
+    }
+  };
+
   let hourly = null; // ainult Binance: puudutusturud lahenevad selle järgi
   const loadPrice = async () => {
     try {
       if (fail.includes('binance')) throw new Error('välja lülitatud katseks');
-      const [h, d] = await Promise.all([get(`${BINANCE}${asset.binance}&interval=1h&limit=1000`), get(`${BINANCE}${asset.binance}&interval=1d&limit=40`)]);
+      const [h, d, long] = await Promise.all([get(`${BINANCE}${asset.binance}&interval=1h&limit=1000`), get(`${BINANCE}${asset.binance}&interval=1d&limit=1000`),
+        longCandles(async () => c.parseBinance(await get(`${BINANCE}${asset.binance}&interval=1M&limit=1000`)))]);
       const candles = c.parseBinance(h);
-      const price = c.buildPrice({ source: `Binance ${asset.pair}`, hourly: candles, daily: c.parseBinance(d) }, now);
+      const price = c.buildPrice({ source: `Binance ${asset.pair}`, hourly: candles, daily: c.parseBinance(d), long }, now);
       hourly = candles;
       return price;
     } catch (e) {
       console.warn(`HOIATUS ${asset.id} binance: ${e.message}; kasutan Krakenit`);
       const h = await get(`${KRAKEN}${asset.kraken.pair}&interval=60`);
       const d = await get(`${KRAKEN}${asset.kraken.pair}&interval=1440`);
-      return c.buildPrice({ source: asset.kraken.label, hourly: c.parseKraken(h, asset.kraken.key), daily: c.parseKraken(d, asset.kraken.key) }, now);
+      const long = await longCandles(async () => c.parseKraken(await get(`${KRAKEN}${asset.kraken.pair}&interval=10080`), asset.kraken.key));
+      return c.buildPrice({ source: asset.kraken.label, hourly: c.parseKraken(h, asset.kraken.key), daily: c.parseKraken(d, asset.kraken.key), long }, now);
     }
   };
 
@@ -121,13 +132,14 @@ export async function collect({ out: root, now = new Date(), get = getJson, fail
     throw new Error('Polymarketi loend on oodatust pikem');
   };
 
-  const [price, fearGreed, marketCap, zScore, mvrv, realizedCap] = await Promise.all([
+  const [price, fearGreed, marketCap, zScore, mvrv, realizedCap, puell] = await Promise.all([
     source('price', loadPrice),
     source('fearGreed', async () => c.parseFearGreed(await get('https://api.alternative.me/fng/?limit=1'))),
     source('marketCap', async () => c.parseMarketCap(await get(`https://api.coingecko.com/api/v3/simple/price?ids=${asset.coingecko}&vs_currencies=usd&include_market_cap=true&include_last_updated_at=true`), asset.coingecko)),
     daily('zScore', loadZScore),
     daily('mvrv', metric(asset.metrics.mvrv)),
     daily('realizedCap', metric(asset.metrics.realizedCap)),
+    shared.puell ?? daily('puell', metric(PUELL)), // ainult Bitcoini kohta, seega üks päring kahe vara peale
   ]);
   const freshPrice = price.ok ? price.data : null;
   const markets = await source('markets', async () => {
@@ -140,7 +152,7 @@ export async function collect({ out: root, now = new Date(), get = getJson, fail
   const snapshot = {
     version: 1,
     generatedAt: nowIso,
-    sources: { price, fearGreed, marketCap, zScore, mvrv, realizedCap, markets },
+    sources: { price, fearGreed, marketCap, zScore, mvrv, realizedCap, puell, markets },
     expectations: markets.ok ? c.buildExpectations(markets.data.markets, freshPrice?.value ?? null, now) : previous?.expectations ?? null,
   };
 
@@ -179,7 +191,7 @@ export async function collectAll(options) {
   const snapshots = {};
   for (const asset of Object.values(ASSETS)) {
     try {
-      const s = await collect({ ...options, asset });
+      const s = await collect({ ...options, asset, shared: { puell: snapshots.btc?.sources.puell } });
       snapshots[asset.id] = s;
       for (const [name, x] of Object.entries(s.sources)) console.log(`${x.ok ? 'OK  ' : 'VIGA'} ${asset.id} ${name} ${x.error ?? ''}`);
       console.log(`${asset.id}: turge ${s.sources.markets.data?.markets.length ?? 0}, välja jäetud: ${JSON.stringify(s.sources.markets.data?.skipped)}`);

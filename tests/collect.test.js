@@ -23,12 +23,14 @@ function network({ now = NOW, down = [], resolved = [] } = {}) {
       const top = Math.floor(now / HOUR) * HOUR;
       return Array.from({ length: 48 }, (_, i) => [top - (47 - i) * HOUR, '45000', '45900', '44100', '44800']);
     }
+    if (url.includes('binance') && url.includes('1M')) return fixture('binance-vision-monthly');
     if (url.includes('binance')) return fixture('binance-vision-daily-60');
     if (url.includes('kraken') && url.includes('interval=60')) {
       const top = Math.floor(now / HOUR) * 3600;
       return { error: [], result: { XXBTZUSD: Array.from({ length: 48 }, (_, i) => [top - (47 - i) * 3600, '45000', '45900', '44100', '44700']) } };
     }
     if (url.includes('kraken')) return fixture('kraken-daily-60');
+    if (url.includes('puell')) return fixture('bgeometrics-puell-multiple-last');
     if (url.includes('fng')) return fixture('alternative-fng');
     if (url.includes('coingecko')) return fixture('coingecko-price');
     if (url.includes('mvrv-zscore')) return fixture('bgeometrics-mvrv-zscore-history-5rows');
@@ -98,11 +100,11 @@ test('BGeometricsit päritakse kord päevas, tõrke järel kahe tunni pärast', 
     await collect({ out, now: later(h), get: net.get });
     return net.calls.filter((u) => u.includes('bitcoin-data')).length;
   };
-  assert.equal(await count(0, ['bitcoin-data']), 3);
+  assert.equal(await count(0, ['bitcoin-data']), 4);
   assert.equal(await count(0.5), 0);
-  assert.equal(await count(2), 3);
+  assert.equal(await count(2), 4);
   assert.equal(await count(5), 0);
-  assert.equal(await count(24), 3);
+  assert.equal(await count(24), 4);
 });
 
 test('prognoosid: kord päevas aknas 8–12, varasemaid ridu ei muudeta', async () => {

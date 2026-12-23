@@ -187,6 +187,43 @@ function renderState(data, states) {
       t(` Allikas: BGeometrics, ${f.plainDate(realized.observedAt)}`, ` Source: BGeometrics, ${f.plainDate(realized.observedAt)}`)),
     realized && flag(states.realizedCap)];
 
+  // Hinnast arvutatud näitajad on sama värsked kui hind ise.
+  const p = s.price.data;
+  const from = p && t(`Arvutatud hinnast: ${p.source}`, `Calculated from ${p.source} prices`);
+  const gap = p?.average200 ? p.value / p.average200 - 1 : null;
+  const average = gap === null ? [none()] : [
+    el('p', { className: 'big' }, f.change(gap), el('small', {}, t(' keskmisest', ' vs average'))),
+    scale((gap + 1) * 50, 50),
+    el('p', {}, t(`Viimase 200 päeva keskmine hind on ${f.usd(p.average200)}.`, `The average price of the last 200 days is ${f.usd(p.average200)}.`)),
+    el('p', { className: 'muted' }, t('Näitab, kas hind on pikema aja keskmisest kõrgem või madalam. Kriips skaalal on keskmine. ', 'Shows whether the price is above or below its long-term average. The line on the scale is the average. '), from),
+    flag(states.price)];
+
+  const rank = p?.volatilityRank;
+  const swing = !p || p.volatility === null ? [none()] : [
+    el('p', { className: 'big' }, f.percent(p.volatility, 0), el('small', {}, t(' aasta kohta', ' a year'))),
+    rank && scale(rank.lower * 100),
+    rank && el('p', {}, rank.lower === 1 ? t(`See on suurim kõikumine alates ${f.plainDate(rank.from)}.`, `This is the highest since ${f.plainDate(rank.from)}.`)
+      : t(`Alates ${f.plainDate(rank.from)} on kõikumine olnud praegusest väiksem ${f.percent(Math.floor(rank.lower * 100) / 100, 0)}-l päevadest.`, `Since ${f.plainDate(rank.from)}, swings were smaller than now on ${f.percent(Math.floor(rank.lower * 100) / 100, 0)} of days.`)),
+    el('p', { className: 'muted' }, t('Näitab, kui rahutu on hind viimase 30 päeva jooksul olnud, mitte seda, kuhu see liigub. Skaala parem serv on võrreldud aja rahutuim. Samast arvust lähtub ka katseline mudel. ', 'Shows how restless the price has been over the last 30 days, not where it is heading. The right end of the scale is the most restless time compared. The experimental model uses the same number. '), from),
+    flag(states.price)];
+
+  const peak = p?.peak;
+  const fall = !peak ? [none()] : [
+    el('p', { className: 'big' }, f.change(Math.min(0, p.value / peak.value - 1))),
+    scale((p.value / peak.value) * 100),
+    el('p', {}, t(`Tipp oli ${f.usd(peak.value)} (${peak.day ? f.plainDate(peak.day) : peak.year}).`, `The peak was ${f.usd(peak.value)} (${peak.day ? f.plainDate(peak.day) : peak.year}).`)),
+    el('p', { className: 'muted' }, t(`Näitab, kui palju on hind kõrgeimast tasemest madalam. Skaala parem serv on tipp. Hinnad alates ${peak.since}. aastast. `, `Shows how far the price is below its highest level. The right end of the scale is the peak. Prices since ${peak.since}. `), from),
+    flag(states.price)];
+
+  const pm = s.puell?.data;
+  const miners = !pm ? [none()] : [
+    el('p', { className: 'big' }, f.decimal(pm.value), el('small', {}, `, ${pm.value < 0.5 ? t('madal (alla 0,5)', 'low (below 0.5)') : pm.value > 4 ? t('kõrge (üle 4)', 'high (above 4)') : t('vahepealne (0,5–4)', 'middle (0.5–4)')}`)),
+    scale(pm.value * 20, 10, 80),
+    isEth && el('p', {}, el('strong', {}, t('See on Bitcoini näit.', 'This is a Bitcoin reading.')), t(' Ethereumil ei ole alates 2022. aastast kaevandajaid, seega ei saa seda Ethereumi kohta arvutada.', ' Ethereum has had no miners since 2022, so it cannot be calculated for Ethereum.')),
+    el('p', { className: 'muted' }, t('Võrdleb Bitcoini kaevandajate päevatulu viimase aasta keskmisega: 1 tähendab tavalist tulu. Piirid 0,5 ja 4 on kokkulepe, mitte reegel. ', 'Compares the daily income of Bitcoin miners with its average over the last year: 1 is a usual income. The 0.5 and 4 limits are a convention, not a rule. '),
+      t(`Seisuga ${f.plainDate(pm.observedAt)}. Allikas: BGeometrics, andmed hilinevad seitse päeva.`, `As of ${f.plainDate(pm.observedAt)}. Source: BGeometrics; the data is seven days behind.`)),
+    flag(states.puell)];
+
   const z = s.zScore.data;
   let score = [none()];
   let chart = null;
@@ -211,6 +248,9 @@ function renderState(data, states) {
 
   fill('state-body',
     el('div', { className: 'tiles' }, tile(t('Hirmu ja ahnuse indeks', 'Fear and greed index'), ...fear), tile(t('Turuväärtus', 'Market cap'), ...capital), tile('MVRV Z-Score', ...score)),
+    el('div', { className: 'tiles four' }, tile(t('200 päeva keskmine', '200-day average'), ...average), tile(t('Hinna kõikumine', 'Price swings'), ...swing),
+      tile(t('Langus tipust', 'Fall from the peak'), ...fall), tile(t('Puelli kordaja', 'Puell Multiple'), ...miners)),
+    el('p', { className: 'muted' }, t('Need näitajad kirjeldavad turu seisu, mitte ei ennusta hinda.', 'These readings describe the state of the market; they do not predict the price.')),
     chart);
 }
 

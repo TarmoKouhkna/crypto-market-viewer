@@ -133,6 +133,8 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .big { font-size: min(2.75rem, 12vw); font-weight: 700; letter-spacing: -.025em; line-height: 1.2; margin: .125rem 0; }
 .big small { font-size: 1.0625rem; font-weight: 400; letter-spacing: 0; }
 .days, .tiles, .pair { display: grid; gap: 2rem 3.5rem; grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+.four { margin: 2.5rem 0 1.5rem; }
+.four p { margin-top: .375rem; }
 .days { margin-bottom: 1.25rem; }
 .days p { margin: 0; }
 .days .big { font-size: min(clamp(2.75rem, 4.6vw, 3.25rem), 13vw); margin-top: .5rem; }
@@ -270,6 +272,7 @@ table { border-collapse: collapse; width: 100%; }
   .orb { width: 3.5rem; }
   .next .wide { display: inline; }
   .days, .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .days { gap: 0; }
   .days > div { padding: .25rem 1.75rem; border-left: 2px solid var(--line); }
   .days > div:first-child { padding: .25rem 3.5rem .25rem 0; border: 0; } /* ribad jäävad ühepikkuseks */
@@ -282,3 +285,4 @@ table { border-collapse: collapse; width: 100%; }
   .meter, .scale { border: 1px solid CanvasText; }
   .coins a[aria-current] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
 }
+@media (min-width: 72rem) { .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; } }

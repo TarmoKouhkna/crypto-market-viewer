@@ -22,6 +22,7 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - `lib/lang.js` – keel tuleb `<html lang>` väärtusest; iga nähtav tekst koodis on `t('eesti', 'english')`. Teksti muutes muuda alati mõlemat keelt
 - `lib/landscape.js` – päise maastik: 30 päeva hind (`price.history`), praegune hind, turu 80% vahemik
 - `lib/ranges.js` – turu ootuste 80% vahemiku ribad ühel mõõtkaval
+- `lib/indicators.js` – turu seisu näitajad hinnast: 200 päeva keskmine, kõikumise võrdlus, langus tipust
 - `lib/bets.js` – panuste võrdluse read, filtrid ja järjestus
 - `lib/accuracy.js` – Brieri skoor ja kalibreerimine, arvutatakse kogumisel (`latest.json` väli `log`)
 - `scripts/collect.mjs` – võrk ja failid; puhas osa on `lib/collect.js`
@@ -35,7 +36,9 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Turud: ainult Polymarket. Kalshi arendajaleping ei luba andmeid koguda ega jagada; ära lisa ilma kirjaliku loata.
 - Hind ja päevahinnad: `data-api.binance.vision` (BTC/USDT ja ETH/USDT, sama allikas lahendab Polymarketi turud), varuks Kraken.
 - BGeometrics: tasuta MVRV ja Z-Score on 7 päeva vanad. Ajaloo andmefaili ei tohi avaldada; graafik ainult SVG-pildina (`lib/zscore.js`, tehakse kogumisel); leht paneb selle DOM-i ja värvib ise.
-- Ethereumi MVRV, Z-Score ja realiseeritud väärtus on BGeometricsil beetas, arvutatud aadressi keskmisest soetushinnast ja kõik 7 päeva vanad. Piirang 15 päringut päevas: kaks vara võtavad kuus.
+- Ethereumi MVRV, Z-Score ja realiseeritud väärtus on BGeometricsil beetas, arvutatud aadressi keskmisest soetushinnast ja kõik 7 päeva vanad. Piirang 15 päringut päevas: kaks vara võtavad seitse.
+- Puelli kordaja on ainult Bitcoini kohta (Ethereumil ei ole kaevandajaid) ja 7 päeva vana. Üks päring kahe vara peale; Ethereumi lehel on kirjas, et see on Bitcoini näit.
+- 200 päeva keskmine, hinna kõikumine ja langus tipust arvutatakse hinnaallika küünaldest (`lib/indicators.js`), eraldi allikat ei ole.
 - Hirmuindeks on ainult Bitcoini kohta; Ethereumi lehel on see kirjas.
 - Vananemise piirid on failis `lib/freshness.js`: 2 h, päevased 48 h, MVRV ja Z-Score 9 päeva.
 - Gamma API: üle 50 kirjega lehed nõuavad gzip-päist.
