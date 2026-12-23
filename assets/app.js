@@ -88,7 +88,7 @@ function renderLand(data, states, now) {
   const at = (node, top) => { node.style.top = `${top}%`; return node; };
   const orb = percentLeft(at(el('i', { className: 'orb' }), spot), SPLIT);
   const text = [
-    ridge ? t(`Hind oli ${ridge.days} päeva tagasi ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.`, `The price was ${f.usd(ridge.first)} ${ridge.days} days ago and is now ${f.usd(price.value)}; in between it ranged from ${f.usd(ridge.low)} to ${f.usd(ridge.high)}.`) : t('Möödunud päevade hinnad puuduvad.', 'Prices for past days are not available.'),
+    ridge ? t(`Hind oli ${ridge.days} päeva tagasi (${f.date(ridge.from)}) ${f.usd(ridge.first)} ja on nüüd ${f.usd(price.value)}; vahepeal ${f.usd(ridge.low)} kuni ${f.usd(ridge.high)}.`, `The price was ${f.usd(ridge.first)} ${ridge.days} days ago (${f.date(ridge.from)}) and is now ${f.usd(price.value)}; in between it ranged from ${f.usd(ridge.low)} to ${f.usd(ridge.high)}.`) : t('Möödunud päevade hinnad puuduvad.', 'Prices for past days are not available.'),
     fan ? t(`Turu hinnangul on hind ${f.dateTime(fan.last.resolvesAt)} umbes 80% tõenäosusega vahemikus ${f.usd(fan.last.p10)} kuni ${f.usd(fan.last.p90)}.`, `By ${f.dateTime(fan.last.resolvesAt)}, the market expects a price between ${f.usd(fan.last.p10)} and ${f.usd(fan.last.p90)} with about 80% probability.`) : t('Turu ootus puudub.', 'Market expectation not available.')];
   fill('land', el('div', { className: 'scene', attrs: { role: 'img', 'aria-label': text.join(' ') } },
     svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
@@ -99,7 +99,12 @@ function renderLand(data, states, now) {
     fan && at(el('span', { className: 'tag high' }, f.usd(fan.last.p90)), fan.high),
     fan && at(el('span', { className: 'tag low' }, f.usd(fan.last.p10)), fan.low),
     el('span', { className: ridge ? 'past' : 'past none' }, ridge ? t(`${ridge.days} päeva: `, `${ridge.days} days: `) : t('30 päeva hinnad puuduvad', '30-day prices not available'), ridge && el('span', {}, `${f.usd(ridge.low)} – ${f.usd(ridge.high)}`)),
-    el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, t('Turu ootus ', 'Market expectation, ')), t(`${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, `${fan.days} ${fan.days === 1 ? 'day' : 'days'} ahead`), el('span', { className: 'wide' }, t(', 80% vahemik', ', 80% range'))] : [t('Turu ootus puudub', 'Market expectation not available')]))));
+    el('span', { className: 'next' }, ...(fan ? [el('span', { className: 'wide' }, t('Turu ootus ', 'Market expectation, ')), t(`${fan.days} ${fan.days === 1 ? 'päev' : 'päeva'} ette`, `${fan.days} ${fan.days === 1 ? 'day' : 'days'} ahead`), el('span', { className: 'wide' }, t(', 80% vahemik', ', 80% range'))] : [t('Turu ootus puudub', 'Market expectation not available')]))),
+  // Graafiku servad ja praegune hetk; ekraanilugejale on kuupäevad pildi kirjelduses.
+  el('div', { className: 'axis muted', attrs: { 'aria-hidden': 'true' } },
+    ridge && el('span', { className: 'start' }, f.date(ridge.from)),
+    percentLeft(el('span', { className: 'today' }, f.date(states.price.time)), SPLIT),
+    fan && el('span', { className: 'end' }, f.date(fan.last.resolvesAt))));
 }
 
 function rangeText(e) {

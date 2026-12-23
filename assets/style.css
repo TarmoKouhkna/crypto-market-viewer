@@ -114,15 +114,22 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 .past.none { color: inherit; }
 .next { right: .5rem; bottom: .625rem; }
 .next .wide { display: none; }
-@media (max-width: 24rem) { .past { font-size: .8125rem !important; } }
+.axis { position: absolute; top: 100%; left: 0; right: 0; height: 2rem; font-size: .9375rem; }
+.axis span { position: absolute; top: .5rem; white-space: nowrap; }
+.axis .start { left: .75rem; }
+.axis .today { transform: translateX(-50%); }
+.axis .end { right: .75rem; }
+@media (max-width: 24rem) { .axis { font-size: .8125rem; } }
+@media (max-width: 24rem) { .past { left: .75rem; font-size: .8125rem !important; } }
+@media (max-width: 21rem) { .past { letter-spacing: -.03em; } }
 /* Suure kirjaga ei mahu sildid kõrvuti; samad arvud on allpool tekstina. */
-#land { container-type: inline-size; }
-@container (max-width: 18rem) { .scene > span { display: none; } }
+#land { container-type: inline-size; position: relative; }
+@container (max-width: 18rem) { .scene > span, .axis { display: none; } }
 
 .alert { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: .75rem 1rem; margin-top: 1rem; }
 .alert p, .notice p { margin: 0; max-width: 80ch; }
 .alert p + p, .notice p + p { margin-top: .25rem; }
-.notice { padding-top: 2.5rem; font-size: 1rem; }
+.notice { padding-top: 3.75rem; font-size: 1rem; }
 .jump { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1.5rem; padding-block: .375rem; border-block: 1px solid var(--line); }
 .jump a { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; font-weight: 600; text-decoration: none; }
 .jump a:hover { text-decoration: underline; }

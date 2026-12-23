@@ -97,7 +97,7 @@ Lehe algus on taevas. Viimase 30 päeva hind on mäehari, praegune hind on päik
 
 **Key Characteristics:**
 - Vastus, kas mõni panus tasub, on lehe kõige suurem tekst; hind on kõrval või selle all.
-- Taevas ja maastik on ainus pilt ja see on päris graafik, mitte kaunistus.
+- Taevas ja maastik on ainus pilt ja see on päris graafik, mitte kaunistus. Selle all on alguse, praeguse hetke ja lõpu kuupäev.
 - Hele režiim on päev, tume öö. Mõlemad on võrdselt läbi mõeldud.
 - Osi eraldab õhk, vahelduv taustariba ja peenike joon, mitte raam ega vari.
 - Kitsal ekraanil muutub tabel kaartideks, mitte ei keri külgsuunas.

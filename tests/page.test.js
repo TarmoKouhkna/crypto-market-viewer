@@ -100,6 +100,7 @@ test('maastik: mõõtkava, puuduvad osad ja möödunud tähtaeg', () => {
   const make = (x) => landscape({ price: { value: 45482, history }, time, rows, now: NOW, ...x });
   const { spot, ridge, fan } = make({});
   assert.deepEqual([ridge.first, ridge.high, ridge.low, ridge.days], [70000, 70000, 45482, 30]);
+  assert.equal(ridge.from, history.from);
   assert.equal(ridge.points.split(' ').length, 34);
   assert.ok(ridge.points.includes(` ${SPLIT}.00,${spot.toFixed(2)} `));
   assert.equal(fan.points.split(' ').length, 5); // möödunud ja puuduliku vahemikuga tähtaeg jääb välja
