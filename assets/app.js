@@ -518,6 +518,12 @@ $('bets-more').addEventListener('click', () => {
   const row = document.querySelectorAll('#bets tbody tr')[shown];
   if (row) { row.tabIndex = -1; row.focus(); }
 });
+// Täpsuse osa on vaikimisi suletud; seda osa otsiv link avab selle.
+const openLog = () => { $('log-more').open = true; };
+document.addEventListener('click', (e) => { if (e.target.closest?.('a[href="#log"]')) openLog(); });
+addEventListener('hashchange', () => { if (location.hash === '#log') openLog(); });
+if (location.hash === '#log') openLog();
+
 $('filters').addEventListener('submit', (e) => e.preventDefault());
 
 // Brauser võib lehe uuesti avamisel vana valiku taastada.

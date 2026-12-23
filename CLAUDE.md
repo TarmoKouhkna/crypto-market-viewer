@@ -9,6 +9,7 @@ Enne sisu või välimuse muutmist loe `PRODUCT.md` (eesmärk, kasutajad, põhim�
 - Repos ega brauserikoodis ei ole ühtegi võtit. Kui võti on vajalik, küsi enne luba ja kasuta GitHub Secretsit.
 - Ära kraabi CoinMarketCapi ega Look Into Bitcoini lehti ega hangi tasulist sisu.
 - Jaotiste järjekorda muuda ainult omaniku loal.
+- „Metoodika ja allikad“ ning „Prognooside täpsus“ on vaikimisi suletud (`details`); link `#log` avab täpsuse osa.
 - Impeccable'i oskus (`.claude/skills/impeccable/`) on ilma hook'ide, alamagentide ja `settings.json`-ita; ära neid lisa.
 
 ## Arhitektuur
