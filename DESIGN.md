@@ -43,10 +43,10 @@ colors:
 typography:
   display:
     fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
-    fontSize: "min(clamp(2.5rem, 7.4vw, 6rem), 13vw)"
+    fontSize: "min(clamp(2.125rem, 6vw, 4.75rem), 11vw)"
     fontWeight: 750
-    lineHeight: 0.98
-    letterSpacing: "-0.035em"
+    lineHeight: 1
+    letterSpacing: "-0.03em"
   figure:
     fontFamily: "'Bricolage Grotesque', system-ui, sans-serif"
     fontSize: "min(2.75rem, 12vw)"
@@ -123,7 +123,7 @@ Kõik värvid on `assets/style.css` alguses muutujatena, kaks komplekti: hele ja
 Üks pere: **Bricolage Grotesque** (muutuva raskuse ja optilise suurusega), varuks süsteemi kiri. Failid on repos, välist teenust ei kasutata.
 
 - **Display:** ainult vastus maastiku kohal, laius kuni 15ch.
-- **Figure:** hind, turu ootuse mediaan (veidi suurem) ja turu seisu arvud.
+- **Figure:** hind, turu ootuse mediaan (veidi suurem) ja turu seisu arvud. Alla 56rem laiusel on hind 2rem, et vastus jääks sellest suuremaks.
 - **Headline**, **Title:** osade ja alaosade pealkirjad.
 - **Body:** rida kuni 66 tähemärki. **Label:** selgitused ja sildid; väikseim tekst on 0.8125rem, välja arvatud Z-Score'i graafiku 12px.
 

@@ -81,10 +81,10 @@ header p { margin: .5rem 0 0; order: 3; flex-basis: 100%; }
 #summary { margin-top: 1.75rem; min-height: 24rem; }
 #summary-body { display: grid; gap: 1.25rem 3rem; }
 #summary p { margin: 0; }
-#summary .verdict { font-size: min(clamp(2.5rem, 7.4vw, 6rem), 13vw); font-weight: 750; line-height: .98; letter-spacing: -.035em; max-width: 15ch; }
+#summary .verdict { font-size: min(clamp(2.125rem, 6vw, 4.75rem), 11vw); font-weight: 750; line-height: 1; letter-spacing: -.03em; max-width: 15ch; }
 #summary .lead { font-size: 1.1875rem; max-width: 48ch; margin-top: 1.25rem; }
 .price { font-size: 1.125rem; }
-.price strong { display: block; font-size: min(2.75rem, 14vw); line-height: 1.1; letter-spacing: -.02em; }
+.price strong { display: block; font-size: min(2rem, 11vw); line-height: 1.1; letter-spacing: -.02em; }
 .price :is(.up, .down) { display: inline-block; padding: 0 .5rem; border-radius: 6px; font-weight: 650; }
 .price .up { background: var(--rise); color: var(--on-rise); }
 .price .down { background: var(--fall); color: var(--on-fall); }
@@ -258,6 +258,7 @@ table { border-collapse: collapse; width: 100%; }
 }
 @media (min-width: 56rem) {
   .coins { margin-right: auto; }
+  .price strong { font-size: 2.75rem; }
   :root { --gap: 4.75rem; }
   header .wrap { gap: 0 1.5rem; }
   header h1 { flex: none; }
