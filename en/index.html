@@ -124,8 +124,8 @@
     <summary><h3>How expectations are calculated</h3></summary>
     <ul>
       <li>The basis is Polymarket’s close markets: is the price above a level at a set moment. A market resolves by the Binance BTC/USDT price at 12:00 New York time.</li>
-      <li>The probability is the average of the best bid and ask. If one side is missing or the gap is over 5 percentage points, the level is left out.</li>
-      <li>Neighbouring levels that contradict each other are smoothed with isotonic regression. Values in between are interpolated linearly. A number outside the range of levels is not guessed: the page then says it is not available.</li>
+      <li>The probability is the average of the best bid and ask. If one side is missing or the gap is over 5 percentage points, the level is left out. The bet comparison is stricter at low probabilities: the gap may be at most half of the probability itself.</li>
+      <li>Neighbouring levels that contradict each other are smoothed with isotonic regression. Values in between are interpolated on a normal-distribution scale, because the levels are sparse and a straight line would make the nearest range too wide. A number outside the range of levels is not guessed: the page then says it is not available.</li>
       <li>The 80% range runs from the 10th to the 90th percentile. Rise and fall are relative to the price when the data was collected.</li>
       <li>If the market has no exact deadline, the nearest one is used and this is noted.</li>
     </ul>
@@ -134,8 +134,9 @@
     <summary><h3>How bet returns are calculated</h3></summary>
     <ul>
       <li>Expected return is the probability divided by the ask price, minus one and minus fees. The ask is the price at which a trade fills at once, not the average. It holds for a small amount; a larger bet may move the price.</li>
-      <li>“Market” uses the market’s own probability. This return is almost always negative, because the ask is above the average and a fee is added.</li>
-      <li>“Model” is experimental: a lognormal distribution with no assumed direction and volatility from the last 30 days of prices. Touch markets use a barrier formula. After large price moves it sees distant levels as more likely than the market does. The model is used only for deadlines up to 45 days away: swings over the last 30 days do not show how restless the price will be in half a year or a year.</li>
+      <li>“Market” uses the market’s own probability. This return is always negative, because the ask is higher and a fee is added. The probabilities of ranges are reconciled so that they add up to 100% and each stays between its own bid and ask.</li>
+      <li>The page’s main answer comes from comparing related markets. The page looks for combinations that always pay at least $1 per share and checks whether they cost less than that with fees. Only a gap above 0.5% counts: a smaller one may come from rounding or from quotes not being taken at exactly the same moment. The page does not know the amounts on offer.</li>
+      <li>“Model” is experimental: a lognormal distribution with no assumed direction and volatility from the last 7, 30 and 180 days of prices with equal weights. On daily prices from 2018 to 2026 this was more accurate than 30 days alone, but the difference was small. Over a month the model is overconfident: the price stayed within its 80% range about 73% of the time. Touch markets use a barrier formula. After large price moves it sees distant levels as more likely than the market does. The model is used only for deadlines up to 45 days away: swings over the last 30 days do not show how restless the price will be in half a year or a year.</li>
       <li>By Polymarket’s published formula, the fee is currently 1% × price × (1 − price) per share. The rate is read from each market’s data.</li>
       <li>A reopened touch market counts the price from its own opening. This is noted on the row.</li>
     </ul>
@@ -147,7 +148,7 @@
       <li>A row counts only after its deadline. A touch market can resolve early only if the level was touched, so counting it earlier would skew the result.</li>
       <li>The Brier score is the average squared difference between forecast and outcome (1 or 0). 0 is perfect; always saying 50% scores 0.250. Many levels are far from the price and easy to forecast, so compare the score with the other column, not only with zero.</li>
       <li>Calibration shows how often forecasts came true: of the 80–90% forecasts, about 80–90% should.</li>
-      <li>Levels with the same deadline depend on the same price, so the number of deadlines is shown separately. Deadlines close together are not fully independent either.</li>
+      <li>Levels with the same deadline depend on the same price, so the number of deadlines is shown separately. Deadlines close together are not independent either. The confidence interval for the difference between market and model is therefore calculated from periods of 14 days (close) or 28 days (touch). If it includes zero, neither can be called more accurate.</li>
     </ul>
     </details>
     <details class="terms topic">

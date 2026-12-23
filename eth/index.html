@@ -124,8 +124,8 @@
     <summary><h3>Kuidas turu ootusi arvutatakse</h3></summary>
     <ul>
       <li>Aluseks on Polymarketi lõpphinna turud, kus ennustatakse, kas hind on tähtajal teatud tasemest kõrgem. Tulemuse määrab Binance'i ETH/USDT hind kell 12.00 New Yorgi aja järgi.</li>
-      <li>Tõenäosus on parima ostu- ja müügipakkumise keskmine. Kui üks pakkumine puudub või nende vahe on üle 5 protsendipunkti, jääb tase arvutusest välja.</li>
-      <li>Kui kõrvuti tasemete tõenäosused on omavahel vastuolus, ühtlustatakse need isotoonilise regressiooniga. Tasemete vahele jäävad väärtused arvutatakse lineaarselt. Mis jääb tasemetest väljapoole, seda ei oletata: siis on kirjas „puudub“.</li>
+      <li>Tõenäosus on parima ostu- ja müügipakkumise keskmine. Kui üks pakkumine puudub või nende vahe on üle 5 protsendipunkti, jääb tase arvutusest välja. Panuste võrdluses on piir väikese tõenäosuse juures rangem: vahe võib olla kuni pool tõenäosusest endast.</li>
+      <li>Kui kõrvuti tasemete tõenäosused on omavahel vastuolus, ühtlustatakse need isotoonilise regressiooniga. Tasemete vahele jäävad väärtused arvutatakse normaaljaotuse skaalal, sest tasemed on hõredad ja tavaline sirgjoon teeks lähima tähtaja vahemiku liiga laiaks. Mis jääb tasemetest väljapoole, seda ei oletata: siis on kirjas „puudub“.</li>
       <li>80% vahemik ulatub 10. protsentiilist 90. protsentiilini. Tõusu ja langust arvestatakse andmete kogumise hetke hinnast.</li>
       <li>Kui turul ei ole täpselt seda tähtaega, kasutatakse lähimat ja see on tähtaja juures kirjas.</li>
     </ul>
@@ -134,8 +134,9 @@
     <summary><h3>Kuidas panuste oodatavat tulu arvutatakse</h3></summary>
     <ul>
       <li>Oodatava tulu saamiseks jagatakse tõenäosus ostuhinnaga ning lahutatakse üks ja tasud. Ostuhind on hind, millega saab tehingu kohe teha, mitte pakkumiste keskmine. See kehtib väikese summa puhul, suurem panus võib hinda muuta.</li>
-      <li>„Turg“ kasutab turu enda hinnatud tõenäosust. Nii arvutatud tulu on peaaegu alati negatiivne, sest ostuhind on pakkumiste keskmisest kõrgem ja sellele lisandub tasu.</li>
-      <li>„Mudel“ on katseline. See kasutab lognormaalset jaotust, ei eelda tõusu ega langust ja võtab hinna kõikumise (volatiilsuse) viimase 30 päeva hindadest. Puudutuse tõenäosus arvutatakse barjääri valemiga. Pärast suuri hinnaliikumisi peab mudel kaugeid tasemeid tõenäolisemaks kui turg. Mudelit kasutatakse kuni 45 päeva kaugusel tähtaegade puhul: viimase 30 päeva kõikumisest ei saa järeldada, kui rahutu on hind poole aasta või aasta pärast.</li>
+      <li>„Turg“ kasutab turu enda hinnatud tõenäosust. Nii arvutatud tulu on alati negatiivne, sest ostuhind on sellest kõrgem ja lisandub tasu. Vahemike tõenäosused viiakse kooskõlla nii, et need annavad kokku 100% ja igaüks jääb oma ostu- ja müügipakkumise vahele.</li>
+      <li>Lehe peamine vastus tuleb seotud turgude võrdlusest. Leht otsib kombinatsioone, mille väljamakse on igal juhul vähemalt 1 $ osaku kohta, ja vaatab, kas need maksavad koos tasudega vähem. Arvesse läheb vahe üle 0,5%: väiksem võib tulla ümardamisest või sellest, et pakkumised ei ole täpselt samast hetkest. Pakkumiste kogust leht ei tea.</li>
+      <li>„Mudel“ on katseline. See kasutab lognormaalset jaotust, ei eelda tõusu ega langust ja võtab hinna kõikumise (volatiilsuse) viimase 7, 30 ja 180 päeva hindadest võrdse kaaluga. Päevahindadel 2018–2026 oli see täpsem kui ainult 30 päeva, kuid vahe oli väike. Kuu aja peale on mudel liiga enesekindel: hind jäi selle 80% vahemikku umbes 73% kordadest. Puudutuse tõenäosus arvutatakse barjääri valemiga. Pärast suuri hinnaliikumisi peab mudel kaugeid tasemeid tõenäolisemaks kui turg. Mudelit kasutatakse kuni 45 päeva kaugusel tähtaegade puhul: viimase 30 päeva kõikumisest ei saa järeldada, kui rahutu on hind poole aasta või aasta pärast.</li>
       <li>Polymarketi avaldatud valemi järgi on tasu praegu 1% × hind × (1 − hind) osaku kohta. Tasumäär võetakse iga turu andmetest.</li>
       <li>Kui puudutuse turg on uuesti avatud, läheb arvesse ainult hind pärast avamist. See on taseme juures kirjas.</li>
     </ul>
@@ -147,7 +148,7 @@
       <li>Prognoos läheb arvesse alles pärast tähtaega. Puudutuse turul saab tulemus varem selguda ainult siis, kui hind tasemeni jõudis. Kui selliseid prognoose arvestada enne tähtaega, oleks pilt moonutatud.</li>
       <li>Brieri skoori saamiseks võetakse prognoosi ja tulemuse (1 või 0) vahe ruutu ning arvutatakse keskmine. 0 on täiuslik; kes pakub alati 50%, saab 0,250. Paljud tasemed on hinnast kaugel ja neid on kerge ennustada, seega võrdle turu ja mudeli skoori omavahel, mitte ainult nulliga.</li>
       <li>Kalibreerimine näitab, kui sageli prognoosid täitusid. Kui prognoos oli 80–90%, peaks see täituma umbes 80–90% kordadest.</li>
-      <li>Sama tähtaja tasemed sõltuvad kõik samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku olevad tähtajad ei ole üksteisest täiesti sõltumatud. Bitcoini ja Ethereumi hinnad liiguvad sageli koos, seepärast ei saa nende kahe täpsust pidada teineteisest sõltumatuks tõendiks.</li>
+      <li>Sama tähtaja tasemed sõltuvad kõik samast hinnast, seepärast on eraldi kirjas ka tähtaegade arv. Ka lähestikku olevad tähtajad ei ole üksteisest sõltumatud. Seepärast arvutatakse turu ja mudeli vahe usaldusvahemik 14 päeva (lõpphind) või 28 päeva (puudutus) pikkuste ajalõikude järgi. Kui vahemik sisaldab nulli, ei saa kumbagi täpsemaks pidada. Bitcoini ja Ethereumi hinnad liiguvad sageli koos, seepärast ei saa nende kahe täpsust pidada teineteisest sõltumatuks tõendiks.</li>
     </ul>
     </details>
     <details class="terms topic">

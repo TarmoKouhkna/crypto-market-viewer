@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accuracy } from '../lib/accuracy.js';
+import { MODEL_VERSION } from '../lib/model.js';
 import { near } from './helpers.js';
 
 const NOW = new Date('2026-12-24T18:00:00Z');
-const row = (id, r, p, m, type = 'close', day = '2026-12-22') => ({ id, r: `2026-12-${r}T17:00:00.000Z`, p, m, type, day });
+const row = (id, r, p, m, type = 'close', day = '2026-12-22') => ({ v: MODEL_VERSION, id, r: `2026-12-${r}T17:00:00.000Z`, p, m, type, day });
 const out = (id, y) => ({ id, y });
 
 test('Brieri skoor turule ja mudelile eraldi, tähtajad loetakse üks kord', () => {
@@ -44,4 +45,27 @@ test('kalibreerimise vahemikud', () => {
 test('tühi logi', () => {
   const a = accuracy([], [], NOW);
   assert.deepEqual([a.since, a.forecasts, a.resolved, a.nextDeadline], [null, 0, 0, null]);
+});
+
+test('mudeli vana versioon jääb alles, kuid arvesse ei lähe', () => {
+  const old = row('1', 22, 0.8, 0.6);
+  delete old.v;
+  const a = accuracy([old, row('2', 22, 0.3, 0.5)], [out('1', 1), out('2', 0)], NOW);
+  assert.deepEqual([a.forecasts, a.older, a.resolved], [1, 1, 1]);
+});
+
+test('turu ja mudeli vahe usaldusvahemik ajalõikude järgi', () => {
+  // 70 päeva, iga päev üks tähtaeg ja kolm taset; mudeli viga on alati väiksem, kuid eri määral.
+  const make = (days, m) => Array.from({ length: days * 3 }, (_, i) => {
+    const r = new Date(Date.parse('2026-01-15T17:00:00Z') + Math.floor(i / 3) * 86400000).toISOString();
+    return { v: MODEL_VERSION, id: String(i), r, p: 0.6, m: m(i), type: 'close', day: r.slice(0, 10) };
+  });
+  const run = (rows) => accuracy(rows, rows.map((x) => out(x.id, 1)), NOW).types.close;
+  const better = run(make(70, (i) => 0.7 + (i % 5) / 50));
+  assert.ok(better.comparison.blocks >= 5 && better.enough);
+  assert.ok(better.comparison.low > 0 && better.comparison.low < better.comparison.diff && better.comparison.diff < better.comparison.high);
+  const noise = run(make(70, (i) => (Math.floor(i / 42) % 2 ? 0.75 : 0.4)));
+  assert.ok(noise.comparison.low < 0 && noise.comparison.high > 0);
+  const short = run(make(35, () => 0.7)); // tähtaegu piisab, ajalõike mitte
+  assert.deepEqual([short.deadlines, short.enough, short.comparison.diff], [35, false, null]);
 });

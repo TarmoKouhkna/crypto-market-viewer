@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalCdf, annualVolatility, closeAbove, touch, modelProbability } from '../lib/model.js';
+import { normalCdf, annualVolatility, closeAbove, touch, modelProbability, blendedVolatility } from '../lib/model.js';
 import { fixture, near, NOW } from './helpers.js';
 
 const DAY = 86400000;
@@ -66,4 +66,16 @@ test('mudel: vahemikud summeeruvad üheks, puuduvad sisendid annavad null', () =
   assert.equal(modelProbability({ ...m, windowStart: '2026-12-21T05:00:00Z' }, { ...ctx, sigma: null }), null);
   assert.equal(modelProbability({ ...m, type: 'close', resolvesAt: '2026-12-22T07:00:00Z' }, ctx), null);
   assert.throws(() => modelProbability({ ...m, type: 'muu' }, ctx), TypeError);
+});
+
+test('mudeli kõikumine: segu 7, 30 ja 180 päevast', () => {
+  const series = (n, step) => { let close = 100; return Array.from({ length: n }, (_, i) => ({ time: i * 86400000, close: (close *= Math.exp(step(i) * (i % 2 ? 1 : -1))) })); };
+  near(assert, blendedVolatility(series(200, () => 0.02)), 0.02 * Math.sqrt(365), 1e-9);
+  assert.equal(blendedVolatility(series(180, () => 0.02)), null);
+  // Ainult viimased 7 päeva on rahutud: ruutude keskmised 0,04², (7·0,04² + 23·0,02²)/30, (7·0,04² + 173·0,02²)/180.
+  const mix = [7, 30, 180].map((n) => (7 * 0.0016 + (n - 7) * 0.0004) / n).reduce((a, b) => a + b) / 3;
+  near(assert, blendedVolatility(series(200, (i) => (i >= 193 ? 0.04 : 0.02))), Math.sqrt(mix * 365), 1e-9);
+  const holed = series(200, () => 0.02);
+  holed.splice(100, 1);
+  assert.equal(blendedVolatility(holed), null);
 });

@@ -23,9 +23,9 @@ function network({ down = [] } = {}) {
     if (down.some((d) => url.includes(d))) throw new Error('HTTP 503');
     const isEth = /ETHUSD|ethereum|eth-/.test(url);
     const pre = isEth ? 'eth-' : '';
-    if (url.includes('binance')) return url.includes('1M') ? fixture(`binance-vision-${pre}monthly`) : url.includes('1h') ? hours(1, isEth ? ['1480', '1500', '1470', '1475'] : ['45000', '45900', '44100', '44800']) : fixture(`binance-vision-${pre}daily-60`);
+    if (url.includes('binance')) return url.includes('1M') ? fixture(`binance-vision-${pre}monthly`) : url.includes('1h') ? hours(1, isEth ? ['1480', '1500', '1470', '1475'] : ['45000', '45900', '44100', '44800']) : fixture(`binance-vision-${pre}daily-200`);
     if (url.includes('puell')) { puellCalls++; return fixture('bgeometrics-puell-multiple-last'); }
-    if (url.includes('kraken')) return url.includes('interval=60') ? { error: [], result: { [isEth ? 'XETHZUSD' : 'XXBTZUSD']: hours(1000, isEth ? ['1480', '1500', '1470', '1474'] : ['45000', '45900', '44100', '44700']) } } : fixture(`kraken-${pre}daily-60`);
+    if (url.includes('kraken')) return url.includes('interval=60') ? { error: [], result: { [isEth ? 'XETHZUSD' : 'XXBTZUSD']: hours(1000, isEth ? ['1480', '1500', '1470', '1474'] : ['45000', '45900', '44100', '44700']) } } : fixture(`kraken-${pre}daily-200`);
     if (url.includes('fng')) return fixture('alternative-fng');
     if (url.includes('coingecko')) return fixture(`coingecko-${pre}price`);
     if (url.includes('mvrv-zscore')) return fixture(`bgeometrics-${pre}mvrv-zscore-history-5rows`);

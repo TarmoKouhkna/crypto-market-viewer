@@ -16,7 +16,7 @@ test('sulgemisredel päris vastusest', () => {
   assert.ok(markets.every((m) => m.type === 'close' && m.resolvesAt === '2026-12-25T17:00:00.000Z' && m.windowStart === null));
   assert.equal(markets[0].feeSchedule.rate, 0.01);
   const s = summarizeCloses(markets, 44760);
-  near(assert, s.median, 44918.03, 0.01); // 44000: 0,64 ja 46000: 0,335
+  near(assert, s.median, 44902.71, 0.01); // 44000: 0,64 ja 46000: 0,335
   assert.ok(s.p10 > 40000 && s.p10 < 42000 && s.p90 > 48000 && s.p90 < 50000);
 });
 

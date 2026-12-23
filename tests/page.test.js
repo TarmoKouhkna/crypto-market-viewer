@@ -115,7 +115,7 @@ test('maastik: mõõtkava, puuduvad osad ja möödunud tähtaeg', () => {
 });
 
 test('vastuse pealkiri ei luba rohkem kui andmed', () => {
-  const n = (total, market) => ({ total, market });
+  const n = (total, found) => ({ total, found });
   assert.equal(betHeadline(n(10, 0), 'ok'), 'Praegu ei tasu ära ükski panus.');
   assert.equal(betHeadline(n(10, 2), 'ok'), 'Erinevus, mida tasub kontrollida.');
   for (const [c, s] of [[n(10, 0), 'stale'], [n(0, 0), 'missing'], [n(0, 0), 'ok']]) assert.equal(betHeadline(c, s), 'Praegu ei saa vastata.');
@@ -134,7 +134,7 @@ test('inglise keel: vorming, laused ja puuduvad väärtused', (c) => {
   const e = (median, up) => ({ median, up, resolvesAt: '2026-12-27T17:00:00Z' });
   assert.equal(summarySentence({ price: { value: 45000, change24h: -0.021 }, expectation: e(46350, 0.4), now: NOW }),
     'The price has fallen 2.1% in 24 hours. By 27 Dec 2026, 19:00, prediction markets expect a level 3.0% above the current price and see a fall as more likely than a rise.');
-  assert.equal(betHeadline({ total: 10, market: 0 }, 'ok'), 'No bet pays off right now.');
+  assert.equal(betHeadline({ total: 10, found: 0 }, 'ok'), 'No bet pays off right now.');
 });
 
 test('kõik lehed on sama ehitusega, erinevad ainult keel ja vara', () => {

@@ -6,7 +6,8 @@ import { summarySentence, expectationRows } from '../lib/summary.js';
 import { rangeBars } from '../lib/ranges.js';
 import { landscape, SPLIT } from '../lib/landscape.js';
 import { zone, LOW, HIGH, REF_LABELS } from '../lib/zscore.js';
-import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, closestNote, modelNote, touchGroups, typeName } from '../lib/bets.js';
+import { checkConsistency } from '../lib/consistency.js';
+import { betRows, filterRows, sortRows, positiveCounts, betVerdict, betHeadline, bestNote, modelNote, touchGroups, typeName } from '../lib/bets.js';
 
 const ASSET = ASSETS[document.documentElement.dataset.asset ?? 'btc'];
 const isEth = ASSET === ASSETS.eth;
@@ -58,12 +59,12 @@ function renderSummary(data, states, rows, now) {
     const tone = f.tone(text);
     change = el('span', {}, el('span', { className: tone }, `${{ up: '▲ ', down: '▼ ' }[tone] ?? ''}${text}`), t(' ööpäevaga', ' in 24 hours'));
   }
-  const counts = positiveCounts(rows);
-  const none = usableState(states.markets) && counts.total > 0 && counts.market === 0;
+  const check = checkConsistency(data.sources.markets.data?.markets ?? [], now);
+  const none = usableState(states.markets) && check.total > 0 && check.found === 0;
   fill('summary-body',
     el('div', { className: 'answer' },
-      el('p', { className: 'verdict' }, betHeadline(counts, states.markets.state)),
-      el('p', { className: 'lead' }, none ? t(`Seda näitavad turu hinnad, kui tasud on maha arvatud. ${closestNote(counts)}`, `That is by market prices and after fees. ${closestNote(counts)}`) : betVerdict(counts, states.markets.state),
+      el('p', { className: 'verdict' }, betHeadline(check, states.markets.state)),
+      el('p', { className: 'lead' }, none ? t(`Seotud turgude hinnad ei ole omavahel vastuolus. ${bestNote(check)}`, `The prices of related markets do not contradict each other. ${bestNote(check)}`) : betVerdict(check, states.markets.state),
         ' ', el('a', { href: '#bets' }, t('Vaata panuste võrdlust', 'See the bet comparison')))),
     el('div', { className: 'now' },
       price ? el('p', { className: 'price' }, el('strong', {}, f.usd(price.value)), change)
@@ -211,7 +212,7 @@ function renderState(data, states) {
     rank && scale(rank.lower * 100),
     rank && el('p', {}, rank.lower === 1 ? t(`See on suurim kõikumine alates ${f.plainDate(rank.from)}.`, `This is the highest since ${f.plainDate(rank.from)}.`)
       : t(`Alates ${f.plainDate(rank.from)} on kõikumine olnud praegusest väiksem ${f.percent(Math.floor(rank.lower * 100) / 100, 0)}-l päevadest.`, `Since ${f.plainDate(rank.from)}, swings were smaller than now on ${f.percent(Math.floor(rank.lower * 100) / 100, 0)} of days.`)),
-    el('p', { className: 'muted' }, t('Näitab, kui rahutu on hind viimase 30 päeva jooksul olnud, mitte seda, kuhu see liigub. Skaala parem serv on võrreldud aja rahutuim. Samast arvust lähtub ka katseline mudel. ', 'Shows how restless the price has been over the last 30 days, not where it is heading. The right end of the scale is the most restless time compared. The experimental model uses the same number. '), from),
+    el('p', { className: 'muted' }, t('Näitab, kui rahutu on hind viimase 30 päeva jooksul olnud, mitte seda, kuhu see liigub. Skaala parem serv on võrreldud aja rahutuim. Katseline mudel arvestab ka lühema ja pikema aja kõikumist. ', 'Shows how restless the price has been over the last 30 days, not where it is heading. The right end of the scale is the most restless time compared. The experimental model also uses shorter and longer periods. '), from),
     flag(states.price)];
 
   const peak = p?.peak;
@@ -422,7 +423,7 @@ function renderTable() {
     el('thead', { attrs: { role: 'rowgroup' } }, head), el('tbody', { attrs: { role: 'rowgroup' } }, ...body)));
 }
 
-function renderBets(data, states, rows) {
+function renderBets(data, states, rows, now) {
   view.rows = rows;
   view.log = data.log;
   view.missing = states.markets.state === 'missing';
@@ -431,11 +432,13 @@ function renderBets(data, states, rows) {
   $('f-deadline').replaceChildren(el('option', { value: '' }, t('Kõik', 'All')), ...deadlines.map((d) => el('option', { value: d }, f.dateTime(d))));
   $('f-deadline').value = deadlines.includes(chosen) ? chosen : '';
 
+  const [low, high] = (isEth ? [1500, 1600] : [46000, 48000]).map(f.usd); // näide seletuse jaoks
   const n = positiveCounts(rows);
+  const check = checkConsistency(data.sources.markets.data?.markets ?? [], now);
   const usable = usableState(states.markets);
-  const notes = [el('p', {}, el('strong', {}, betVerdict(n, states.markets.state)), usable && n.total > 0 && t(` Kontrollitud on ${n.total} likviidset panust. ${closestNote(n) ?? ''}`, ` ${n.total} liquid ${n.total === 1 ? 'bet was' : 'bets were'} checked. ${closestNote(n) ?? ''}`))];
+  const notes = [el('p', {}, el('strong', {}, betVerdict(check, states.markets.state)), usable && check.total > 0 && t(` Võrreldud on ${check.total} kombinatsiooni. ${bestNote(check) ?? ''}`, ` ${check.total} combinations were compared. ${bestNote(check) ?? ''}`))];
   if (usable && n.total > 0) {
-    notes.push(n.market === 0 && el('p', {}, t('Nii on see peaaegu alati: ostuhind on turu enda hinnangust veidi kõrgem ja sellele lisandub tasu. Seepärast ei saa eelist näha ainult turu hindade põhjal.', 'This is almost always the case: the ask price is slightly above the market’s own estimate, and a fee is added. Market prices alone therefore cannot show an edge.')),
+    notes.push(el('p', {}, t(`Üksiku panuse oodatav tulu on turu enda tõenäosuse järgi alati miinuses, sest ostuhind on sellest kõrgem ja lisandub tasu. Tabel näitab seega, kui palju panus maksab. Eelist saab turu hindadest otsida ainult seotud turge võrreldes: näiteks „üle ${low}“ ja „mitte üle ${high}“ koos annavad alati vähemalt 1 $, seega ei tohiks need kokku alla selle maksta.`, `By the market’s own probability, a single bet always has a negative expected return, because the ask price is higher and a fee is added. The table therefore shows what a bet costs. Market prices can reveal an edge only when related markets are compared: for example, “above ${low}” and “not above ${high}” together always pay at least $1, so they should not cost less than that.`)),
       el('p', {}, modelNote(n, enoughLog(data.log))));
   }
   if (data.log) notes.push(el('p', {}, logStatus(data.log), ' ', el('a', { href: '#log' }, t('Vaata prognooside täpsust', 'See the log'))));
@@ -444,12 +447,24 @@ function renderBets(data, states, rows) {
 }
 
 const TOO_FEW = t('Järelduste tegemiseks on andmeid veel liiga vähe', 'There is too little data to draw conclusions');
-const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close, log) && !tooFew(log.types.touch, log);
-const logStatus = (log) => t(`Prognoose on kirjas ${log.forecasts}, tulemus on teada ${log.resolved} prognoosil.`, `Accuracy log: ${log.forecasts} forecasts, ${log.resolved} with a known outcome.`)
-  + (enoughLog(log) ? '' : ` ${TOO_FEW}.`);
-const tooFew = (type, log) => type.deadlines < log.minDeadlines;
+const enoughLog = (log) => Boolean(log) && !tooFew(log.types.close) && !tooFew(log.types.touch);
+const logStatus = (log) => (log.older && !log.forecasts ? olderNote(log) : t(`Prognoose on kirjas ${log.forecasts}, tulemus on teada ${log.resolved} prognoosil.`, `Accuracy log: ${log.forecasts} forecasts, ${log.resolved} with a known outcome.`)
+  + (enoughLog(log) ? '' : ` ${TOO_FEW}.`));
+const olderNote = (log) => t(`Mudeli arvutusviisi muudeti. Varasemad ${log.older} prognoosi on alles, kuid neid uutega kokku ei arvestata. Uued prognoosid salvestatakse iga päev kella 8 ja 12 vahel.`,
+  `The model’s method was changed. The ${log.older} earlier forecasts are kept but not combined with new ones. New forecasts are saved every day between 8:00 and 12:00 Estonian time.`);
+const tooFew = (type) => !type.enough;
+const signedScore = (x) => (x > 0 ? '+' : '') + f.score(x);
 const th = (text, scope, className = '') => el('th', { className, attrs: { scope } }, text);
 const rowCount = (n) => t(`${n} ${n === 1 ? 'prognoos' : 'prognoosi'}`, `${n} ${n === 1 ? 'row' : 'rows'}`);
+
+/** Vahe on pluss, kui mudeli viga on väiksem. Kui vahemik sisaldab nulli, ei saa kumbagi täpsemaks pidada. */
+function differenceText(name, c) {
+  const range = `${signedScore(c.low)} … ${signedScore(c.high)}`;
+  const result = c.low > 0 ? t('mudel on olnud täpsem', 'the model has been more accurate') : c.high < 0 ? t('turg on olnud täpsem', 'the market has been more accurate')
+    : t('ei saa öelda, kumb on täpsem', 'it cannot be said which is more accurate');
+  return t(`${name}: ${result}. Turu ja mudeli skoori vahe on ${signedScore(c.diff)}, 95% usaldusvahemik ${range} (${c.blocks} ajalõiku).`,
+    `${name}: ${result}. The difference between the market and model scores is ${signedScore(c.diff)}, 95% confidence interval ${range} (${c.blocks} periods).`);
+}
 
 function calibrationTable(name, type) {
   const cell = (c) => el('td', { className: 'num' }, c.n ? f.percent(c.actual, 0) : '–', c.n > 0 && el('small', {}, rowCount(c.n)));
@@ -462,23 +477,25 @@ function calibrationTable(name, type) {
 
 function renderLog(log) {
   if (!log?.types || log.forecasts === 0) {
-    fill('log-body', el('p', {}, t('Ühtegi prognoosi ei ole veel kirjas.', 'There are no forecasts in the log yet.')));
+    fill('log-body', el('p', {}, log?.older ? olderNote(log) : t('Ühtegi prognoosi ei ole veel kirjas.', 'There are no forecasts in the log yet.')));
     return;
   }
   const status = el('p', {}, t(`Alates ${f.plainDate(log.since)} on kirjas ${log.forecasts} prognoosi ${log.days === 1 ? 'ühe päeva kohta' : `${log.days} päeva kohta`}. `,
     `Since ${f.plainDate(log.since)}, ${log.forecasts} forecasts have been logged on ${log.days} ${log.days === 1 ? 'day' : 'days'}. `),
     t(`Tulemus on teada ${log.resolved} prognoosil, ootel on ${log.waiting}.`, `The outcome is known for ${log.resolved}; ${log.waiting} are pending.`),
-    log.voided > 0 && t(` Tühistatud turge jäi arvestusest välja: ${log.voided}.`, ` Voided markets left out: ${log.voided}.`));
+    log.voided > 0 && t(` Tühistatud turge jäi arvestusest välja: ${log.voided}.`, ` Voided markets left out: ${log.voided}.`),
+    log.older > 0 && t(` Lisaks on alles ${log.older} varasemat prognoosi, mida ei arvestata, sest mudeli arvutusviisi muudeti.`, ` Another ${log.older} earlier forecasts are kept but not counted, because the model’s method was changed.`));
   if (log.resolved === 0) {
     fill('log-body', status, el('p', {}, el('strong', {}, `${TOO_FEW}.`),
       log.nextDeadline && t(` Järgmine tähtaeg on ${f.dateTime(log.nextDeadline)}, tulemused lisanduvad pärast seda.`, ` The next deadline is ${f.dateTime(log.nextDeadline)}; outcomes are added after that.`)));
     return;
   }
   const types = [['close', t('Lõpphind', 'Close')], ['touch', t('Puudutus', 'Touch')]].map(([key, name]) => [name, log.types[key]]);
-  const few = types.filter(([, type]) => tooFew(type, log));
+  const few = types.filter(([, type]) => tooFew(type));
   fill('log-body', status,
     few.length > 0 && el('p', {}, el('strong', {}, TOO_FEW),
-      ` (${few.map(([name, type]) => t(`${name.toLowerCase()}: ${type.deadlines} ${type.deadlines === 1 ? 'tähtaeg' : 'tähtaega'} ${log.minDeadlines}-st`, `${name.toLowerCase()}: ${type.deadlines} of ${log.minDeadlines} deadlines`)).join('; ')}).`),
+      ` (${few.map(([name, type]) => t(`${name.toLowerCase()}: ${type.deadlines} ${type.deadlines === 1 ? 'tähtaeg' : 'tähtaega'} ${log.minDeadlines}-st`, `${name.toLowerCase()}: ${type.deadlines} of ${log.minDeadlines} deadlines`)).join('; ')}). `,
+      t('Lisaks peavad tähtajad jagunema vähemalt viiele ajalõigule: lõpphinnal 14 ja puudutusel 28 päeva pikkusele.', 'The deadlines must also spread over at least five periods: 14 days each for close and 28 days each for touch.')),
     el('table', { className: 'plain' },
       el('caption', {}, t('Brieri skoor: mida väiksem, seda täpsem', 'Brier score: lower is more accurate')),
       el('thead', {}, el('tr', {}, th(t('Turu tüüp', 'Market type'), 'col'), th(t('Turg', 'Market'), 'col', 'num'), th(t('Mudel', 'Model'), 'col', 'num'))),
@@ -486,6 +503,7 @@ function renderLog(log) {
         el('th', { attrs: { scope: 'row' } }, name, el('small', {}, t(`${rowCount(type.resolved)}, ${type.deadlines} ${type.deadlines === 1 ? 'tähtaeg' : 'tähtaega'}`, `${rowCount(type.resolved)}, ${type.deadlines} ${type.deadlines === 1 ? 'deadline' : 'deadlines'}`))),
         el('td', { className: 'num' }, f.score(type.brier.market)),
         el('td', { className: 'num' }, f.score(type.brier.model)))))),
+    ...types.filter(([, type]) => type.comparison?.diff != null).map(([name, type]) => el('p', {}, differenceText(name, type.comparison))),
     el('div', { className: 'pair' }, ...types.filter(([, type]) => type.resolved > 0).map(([name, type]) => calibrationTable(name, type))));
 }
 
@@ -539,7 +557,7 @@ async function load() {
   renderExpectations(current, states, now);
   renderState(current, states);
   keepFocus(() => renderTouch(rows, states));
-  renderBets(current, states, rows);
+  renderBets(current, states, rows, now);
   renderLog(current.log);
   reveal();
 }

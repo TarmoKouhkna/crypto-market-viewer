@@ -24,12 +24,12 @@ function network({ now = NOW, down = [], resolved = [] } = {}) {
       return Array.from({ length: 48 }, (_, i) => [top - (47 - i) * HOUR, '45000', '45900', '44100', '44800']);
     }
     if (url.includes('binance') && url.includes('1M')) return fixture('binance-vision-monthly');
-    if (url.includes('binance')) return fixture('binance-vision-daily-60');
+    if (url.includes('binance')) return fixture('binance-vision-daily-200');
     if (url.includes('kraken') && url.includes('interval=60')) {
       const top = Math.floor(now / HOUR) * 3600;
       return { error: [], result: { XXBTZUSD: Array.from({ length: 48 }, (_, i) => [top - (47 - i) * 3600, '45000', '45900', '44100', '44700']) } };
     }
-    if (url.includes('kraken')) return fixture('kraken-daily-60');
+    if (url.includes('kraken')) return fixture('kraken-daily-200');
     if (url.includes('puell')) return fixture('bgeometrics-puell-multiple-last');
     if (url.includes('fng')) return fixture('alternative-fng');
     if (url.includes('coingecko')) return fixture('coingecko-price');
@@ -54,11 +54,11 @@ test('kõik allikad töötavad', async () => {
   assert.equal(s.sources.zScore.data.observedAt, '2026-12-15T00:00:00.000Z');
   assert.equal(s.expectations.today.exact, false);
   assert.equal(s.expectations.today.date, '2026-12-25');
-  near(assert, s.expectations.today.median, 44918.03, 0.01);
+  near(assert, s.expectations.today.median, 44902.71, 0.01);
   assert.deepEqual(JSON.parse(await readFile(join(out, 'latest.json'), 'utf8')), JSON.parse(JSON.stringify(s)));
   const [row] = await lines(out, 'history/2026-12.jsonl');
   assert.equal(row.price, 44800);
-  assert.equal(row.exp.today.med, 44918);
+  assert.equal(row.exp.today.med, 44903);
 });
 
 test('iga allika tõrge eraldi: töö jätkub ja vana väärtus jääb oma ajaga alles', async () => {
