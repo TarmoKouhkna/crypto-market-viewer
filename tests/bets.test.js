@@ -56,11 +56,11 @@ test('filtrid ja järjestus', () => {
 
 test('puudutustasemed on tähtaja ja suuna kaupa, ilma sulgemisteta', () => {
   const g = touchGroups(betRows(ALL, NOW));
-  assert.deepEqual(g.map((x) => x.resolvesAt), ['2026-12-28T05:00:00.000Z', '2027-01-01T05:00:00.000Z']);
-  assert.deepEqual(g[0].up.slice(0, 2).map((r) => r.market.strike), [46000, 48000]);
-  assert.deepEqual(g[0].down.slice(0, 2).map((r) => r.market.strike), [44000, 42000]);
-  assert.equal(g[1].up.find((r) => r.market.strike === 47500).market.reissued, true);
-  assert.equal(g[1].down.find((r) => r.market.strike === 40000).market.reissued, false);
+  assert.deepEqual(g.map((x) => x.resolvesAt), ['2027-01-01T05:00:00.000Z']); // nädala turg on ainult võrdluses
+  const sorted = (a, sign) => a.every((r, i) => !i || sign * (r.market.strike - a[i - 1].market.strike) >= 0);
+  assert.ok(g[0].up.length > 3 && sorted(g[0].up, 1) && g[0].down.length > 3 && sorted(g[0].down, -1));
+  assert.equal(g[0].up.find((r) => r.market.strike === 47500).market.reissued, true);
+  assert.equal(g[0].down.find((r) => r.market.strike === 40000).market.reissued, false);
 });
 
 test('tulemuse sõnastus eristab turutüüpe', () => {

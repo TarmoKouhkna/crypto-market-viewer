@@ -4,6 +4,8 @@ import { parseEvent } from '../lib/polymarket.js';
 import { summarizeCloses } from '../lib/ladder.js';
 import { oppositeQuote } from '../lib/quotes.js';
 import { fixture, near, NOW } from './helpers.js';
+import { ASSETS } from '../lib/assets.js';
+import { modelProbability } from '../lib/model.js';
 
 const load = (name) => fixture(name)[0];
 
@@ -81,4 +83,19 @@ test('"ei" hind vastab päris raamatule', () => {
   const q = oppositeQuote({ bid: best(yes.bids, Math.max), ask: best(yes.asks, Math.min) });
   assert.equal(q.ask, best(no.asks, Math.min));
   assert.equal(q.bid, best(no.bids, Math.max));
+});
+
+test('kauged tähtajad: üks tase, iga turu tähtaeg on küsimuses', () => {
+  const { markets, skipped } = parseEvent(fixture('polymarket-touch-by-100k')[0], NOW);
+  assert.deepEqual(markets.map((m) => m.resolvesAt).sort(), ['2027-01-01T05:00:00.000Z', '2027-04-01T04:00:00.000Z', '2027-07-01T04:00:00.000Z', '2027-10-01T04:00:00.000Z', '2028-01-01T05:00:00.000Z']);
+  assert.ok(markets.every((m) => m.strike === 100000 && m.direction === 'up' && m.period === 'far' && !m.reissued && m.windowStart.startsWith('2026-08-20')));
+  assert.deepEqual(skipped.map((s) => s.reason), ['lahendatud']);
+  const other = parseEvent(fixture('polymarket-touch-by-150k')[0], NOW).markets; // teine reeglite sõnastus
+  assert.ok(other.length === 5 && other.every((m) => m.strike === 150000));
+  const eth = parseEvent(fixture('polymarket-eth-touch-by-3k')[0], NOW, ASSETS.eth).markets;
+  assert.ok(eth.length === 5 && eth.every((m) => m.strike === 3000));
+  // Mudelit nii kaugele ei kasutata ja prognoosi ei logita.
+  const far = markets.find((m) => m.resolvesAt.startsWith('2027-04'));
+  assert.equal(modelProbability(far, { spot: 47000, sigma: 0.9, now: NOW }), null);
+  assert.ok(modelProbability(markets.find((m) => m.resolvesAt.startsWith('2027-01')), { spot: 47000, sigma: 0.9, now: NOW }) !== null);
 });

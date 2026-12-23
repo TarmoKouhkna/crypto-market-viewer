@@ -56,6 +56,8 @@ Vanilla HTML/CSS/JS, ES-moodulid, Node >= 22, npm-sõltuvusi ei ole. Kõik teed 
 - Vahemikud normaliseeritakse 100%-le ainult siis, kui kõik vahemikud on olemas ja likviidsed.
 - Oodatav tulu = p / ask - 1 - tasu / ask. Tasu määr turu väljast `feeSchedule`; tundmatu tasu = `null`.
 - Mudel: lognormaalne, E[S_T] = S_0, 30 päevatootluse volatiilsus. `touch` barjääri valemiga.
+- Mudelit ei kasutata üle 45 päeva kaugusel tähtaegadel (`MODEL_DAYS`); neid prognoose ka ei logita enne, kui tähtaeg on nii lähedal.
+- Osas „Hinnatasemed“ on tähtaegade vahel vähemalt kuu (omaniku soov): kuu turg ja kaugemad „when-will-…-hit“ turud. Nädala turud on ainult panuste võrdluses.
 - Puudutusturu aken loetakse iga turu reeglitest: uuesti avatud turg loeb hinda alates enda loomisest. Välja jääb lahendatud turg, mitte tase.
 - Täpsuse skoor: rida loeb alles pärast tähtaega (varem laheneks puudutusturg ainult „jah“-iga), `close` ja `touch` eraldi, alla 30 tähtaja = liiga vähe.
 - Ajavööndid IANA nimedega. Puuduvat väärtust ei asendata kunagi oletusega.

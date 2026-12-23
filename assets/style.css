@@ -163,6 +163,9 @@ main:not(.loading):has(#land:empty) #summary { min-height: 0; }
 
 .touch { margin-top: 2rem; }
 .touch .pair { margin-top: .75rem; gap: 1.25rem 3.5rem; }
+.touch .far { gap: 2rem 3.5rem; }
+.after { margin-top: 1.75rem; }
+.far h4 { margin-top: .75rem; }
 .meter { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 6px; background: var(--data); }
 .levels { list-style: none; margin: 0; padding: 0; }

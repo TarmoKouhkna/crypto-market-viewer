@@ -312,9 +312,16 @@ function touchList(direction, title, id, rows) {
 
 function renderTouch(rows, states) {
   const groups = touchGroups(rows);
-  fill('touch-body', flag(states.markets), ...(groups.length ? groups.map((g) => el('div', { className: 'touch' },
-    el('h3', {}, t(`Tähtaeg ${f.dateTime(g.resolvesAt)}`, `Deadline ${f.dateTime(g.resolvesAt)}`)),
-    el('div', { className: 'pair' }, touchList('up', t('Tõuseb tasemeni', 'Rises to'), `${g.resolvesAt} up`, g.up), touchList('down', t('Langeb tasemeni', 'Falls to'), `${g.resolvesAt} down`, g.down))))
+  const heading = (g) => el('h3', {}, t(`Tähtaeg ${f.dateTime(g.resolvesAt)}`, `Deadline ${f.dateTime(g.resolvesAt)}`));
+  const up = (g) => touchList('up', t('Tõuseb tasemeni', 'Rises to'), `${g.resolvesAt} up`, g.up);
+  const both = groups.filter((g) => g.down.length);
+  const upOnly = groups.filter((g) => !g.down.length); // kaugetel tähtaegadel on turul ainult paar tõusutaset
+  fill('touch-body', flag(states.markets), ...(groups.length ? [
+    ...both.map((g) => el('div', { className: 'touch' }, heading(g),
+      el('div', { className: 'pair' }, up(g), touchList('down', t('Langeb tasemeni', 'Falls to'), `${g.resolvesAt} down`, g.down)))),
+    upOnly.length && el('div', { className: 'touch' }, el('div', { className: 'pair far' }, ...upOnly.map((g) => el('div', {}, heading(g), up(g))))),
+    el('p', { className: 'muted after' }, upOnly.length && t('Nii kaugete tähtaegade kohta on turul praegu ainult tõusutasemed, langustasemeid ei ole. ', 'For deadlines this far away the market currently has only levels above the price. '),
+      t('Nädala lõpu tasemed leiab panuste võrdlusest.', 'Levels for the end of the week are in the bet comparison.'))]
     : [el('p', {}, t('Hinnatasemete andmed puuduvad.', 'Touch market data is not available.'))]));
 }
 

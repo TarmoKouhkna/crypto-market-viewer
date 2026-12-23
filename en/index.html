@@ -135,7 +135,7 @@
     <ul>
       <li>Expected return is the probability divided by the ask price, minus one and minus fees. The ask is the price at which a trade fills at once, not the average. It holds for a small amount; a larger bet may move the price.</li>
       <li>“Market” uses the market’s own probability. This return is almost always negative, because the ask is above the average and a fee is added.</li>
-      <li>“Model” is experimental: a lognormal distribution with no assumed direction and volatility from the last 30 days of prices. Touch markets use a barrier formula. After large price moves it sees distant levels as more likely than the market does.</li>
+      <li>“Model” is experimental: a lognormal distribution with no assumed direction and volatility from the last 30 days of prices. Touch markets use a barrier formula. After large price moves it sees distant levels as more likely than the market does. The model is used only for deadlines up to 45 days away: swings over the last 30 days do not show how restless the price will be in half a year or a year.</li>
       <li>By Polymarket’s published formula, the fee is currently 1% × price × (1 − price) per share. The rate is read from each market’s data.</li>
       <li>A reopened touch market counts the price from its own opening. This is noted on the row.</li>
     </ul>
